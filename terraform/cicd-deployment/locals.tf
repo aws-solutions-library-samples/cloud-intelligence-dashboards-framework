@@ -245,15 +245,14 @@ locals {
   # Pricing Change Analysis on CUR 2.0 needs cid 4.4.20 (#1572: the CUR proxy is extended without
   # a terminal; the Lambda layer version follows cid_cfn_version), so it is skipped on older
   # versions instead of failing.
-  # Versions compare as major * 1000000 + minor * 1000 + patch; an unparsable version counts as supported.
-  cid_cfn_version_number = try(
-    tonumber(split(".", var.global_values.cid_cfn_version)[0]) * 1000000 +
-    tonumber(split(".", var.global_values.cid_cfn_version)[1]) * 1000 +
-    tonumber(split(".", var.global_values.cid_cfn_version)[2]),
-    null
-  )
+  # The global_values validation guarantees X.Y.Z or "" (which breaks the template URLs anyway).
+  # A conditional rather than || keeps "" from indexing the empty parts list.
+  pca_min_cid_version   = [4, 4, 20]
+  cid_cfn_version_parts = [for p in split(".", var.global_values.cid_cfn_version) : tonumber(p) if p != ""]
 
-  pca_supported = coalesce(local.cid_cfn_version_number, 4004020) >= 4004020
+  pca_supported = length(local.cid_cfn_version_parts) != 3 ? true : (
+    local.cid_cfn_version_parts[0] * 1000000 + local.cid_cfn_version_parts[1] * 1000 + local.cid_cfn_version_parts[2]
+  ) >= (local.pca_min_cid_version[0] * 1000000 + local.pca_min_cid_version[1] * 1000 + local.pca_min_cid_version[2])
 
   # Common tags for all resources
   common_tags = {
