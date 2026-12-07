@@ -50,7 +50,7 @@ global_values = {
   source_account_ids     = "987654321098"     # Comma-separated list of Payer account IDs
   aws_region            = "us-east-1"         # AWS region for deployment
   quicksight_user       = "user@example.com" # QuickSight username
-  cid_cfn_version       = "4.4.18"          # CID CloudFormation version
+  cid_cfn_version       = "4.4.21"          # CID CloudFormation version
   data_export_version   = "0.12.0"          # Data Export version
   environment           = "prod"              # Environment (dev, staging, prod)
 }
@@ -71,7 +71,7 @@ dashboards = {
   cora         = "yes"  # CORA Dashboard
   focus        = "yes"  # FOCUS Dashboard
   msih         = "yes"  # Media Services Insights
-  pca          = "yes"  # Pricing Change Analysis (requires cid_cfn_version >= 4.4.15)
+  pca          = "yes"  # Pricing Change Analysis (requires cid_cfn_version >= 4.4.20)
 }
 ```
 
@@ -183,7 +183,7 @@ These require a foundational dashboard to be deployed first and use the same CUR
 | Media Services Insights | `msih` | yes | AWS Elemental media services cost, usage and reservations |
 | Pricing Change Analysis | `pca` | yes | Public pricing changes and their cost impact |
 
-Pricing Change Analysis needs `cid_cfn_version` 4.4.15 or later. With an older version the module skips it, deploys the other dashboards, and creates it on the first apply after you upgrade. Media Services Insights only shows data if the payer has AWS Elemental usage, and Pricing Change Analysis only shows SKUs whose public price changed in the last 24 months.
+Pricing Change Analysis needs `cid_cfn_version` 4.4.20 or later. With an older version the module skips it, deploys the other dashboards, and creates it on the first apply after you upgrade. Media Services Insights only shows data if the payer has AWS Elemental usage, and Pricing Change Analysis only shows SKUs whose public price changed in the last 24 months.
 
 ## Advanced Configuration
 
@@ -276,7 +276,7 @@ If you're upgrading from the previous non-modular Terraform configuration, pleas
      source_account_ids     = "your-source-ids"     # From your old config
      aws_region            = "your-region"          # From your old config
      quicksight_user       = "your-qs-user"        # From your old config
-     cid_cfn_version       = "4.4.18"              # Updated version
+     cid_cfn_version       = "4.4.21"              # Updated version
      data_export_version   = "0.12.0"              # Updated version
      environment           = "prod"                 # From your old config
    }
@@ -334,7 +334,7 @@ While the cross-account setup is recommended for production environments, you ca
      source_account_ids     = "123456789012"      # Same Payer account ID
      aws_region             = "us-east-1"         # AWS region for deployment
      quicksight_user        = "user/example"      # QuickSight username
-     cid_cfn_version        = "4.4.18"            # CID CloudFormation version
+     cid_cfn_version        = "4.4.21"            # CID CloudFormation version
      data_export_version    = "0.12.0"            # Data Export version
      environment            = "dev"               # Environment (dev, staging, prod)
    }

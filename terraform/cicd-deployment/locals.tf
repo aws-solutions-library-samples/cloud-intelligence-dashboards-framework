@@ -242,8 +242,9 @@ locals {
     for k, v in local.additional_dashboards : k => v if v.enabled
   }
 
-  # Pricing Change Analysis needs the CUR 2.0 proxy fix from cid 4.4.15 (the Lambda layer
-  # version follows cid_cfn_version), so it is skipped on older versions instead of failing.
+  # Pricing Change Analysis on CUR 2.0 needs cid 4.4.20 (#1572: the CUR proxy is extended without
+  # a terminal; the Lambda layer version follows cid_cfn_version), so it is skipped on older
+  # versions instead of failing.
   # Versions compare as major * 1000000 + minor * 1000 + patch; an unparsable version counts as supported.
   cid_cfn_version_number = try(
     tonumber(split(".", var.global_values.cid_cfn_version)[0]) * 1000000 +
@@ -252,7 +253,7 @@ locals {
     null
   )
 
-  pca_supported = coalesce(local.cid_cfn_version_number, 4004015) >= 4004015
+  pca_supported = coalesce(local.cid_cfn_version_number, 4004020) >= 4004020
 
   # Common tags for all resources
   common_tags = {
