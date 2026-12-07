@@ -70,7 +70,7 @@ dashboards = {
   containers   = "yes"  # SCAD Containers Cost Allocation
   cora         = "yes"  # CORA Dashboard
   focus        = "yes"  # FOCUS Dashboard
-  msih         = "yes"  # Media Services Insights
+  msih         = "no"   # Media Services Insights (only shows data with AWS Elemental usage)
   pca          = "yes"  # Pricing Change Analysis (requires cid_cfn_version >= 4.4.20)
 }
 ```
@@ -181,7 +181,7 @@ These require a foundational dashboard to be deployed first and use the same CUR
 | Containers | `containers` | yes | SCAD Containers Cost Allocation |
 | CORA | `cora` | yes | CORA Dashboard |
 | FOCUS | `focus` | yes | FOCUS Dashboard |
-| Media Services Insights | `msih` | yes | AWS Elemental media services cost, usage and reservations |
+| Media Services Insights | `msih` | no | AWS Elemental media services cost, usage and reservations |
 | Pricing Change Analysis | `pca` | yes | Public pricing changes and their cost impact |
 
 Pricing Change Analysis needs `cid_cfn_version` 4.4.20 or later. With `pca = "yes"` and an older version, `terraform plan` fails with an error asking you to upgrade `cid_cfn_version` or set `pca = "no"`. Media Services Insights only shows data if the payer has AWS Elemental usage, and Pricing Change Analysis only shows SKUs whose public price changed in the last 24 months.

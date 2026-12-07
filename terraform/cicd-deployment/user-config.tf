@@ -108,7 +108,7 @@ variable "dashboards" {
     containers   = "yes"
     focus        = "yes"
     cora         = "yes"
-    msih         = "yes"
+    msih         = "no" # Shows data only for payers with AWS Elemental usage
     pca          = "yes"
   }
 
