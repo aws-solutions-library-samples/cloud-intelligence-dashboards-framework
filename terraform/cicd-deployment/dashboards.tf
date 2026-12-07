@@ -129,7 +129,7 @@ module "msih_dashboard" {
 }
 
 # 9. Pricing Change Analysis Dashboard - Public pricing changes and their cost impact
-# Deployed last so a failure cannot block other dashboards. Skipped when cid_cfn_version < 4.4.20 (see locals.tf).
+# Deployed last so a failure cannot block other dashboards. Requires cid_cfn_version >= 4.4.20 (validated in user-config.tf).
 module "pca_dashboard" {
   source = "./modules/cloudformation_stack"
   providers = {

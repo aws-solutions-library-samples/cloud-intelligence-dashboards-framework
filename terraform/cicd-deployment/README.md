@@ -14,7 +14,7 @@ This architecture follows AWS best practices by separating the Payer account (So
 
 ## Prerequisites
 
-* Terraform >= 1.0
+* Terraform >= 1.9
 * Access to deploy resources in both accounts:
   * **Payer account**: Permissions to create IAM roles, S3 buckets, and access billing data
   * **Data Collection account**: Permissions to create CloudFormation stacks, S3 buckets, and manage QuickSight
@@ -104,7 +104,7 @@ terraform {
 #### Create `providers.tf`
 ```hcl
 terraform {
-  required_version = ">= 1.0.0"
+  required_version = ">= 1.9.0"
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -136,6 +136,7 @@ provider "aws" {
 - **`dashboards.tf`** - 🏗️ **Don't edit** - Resource definitions
 - **`locals.tf`** - 🏗️ **Don't edit** - Internal logic and configurations
 - **`outputs.tf`** - 📊 **Don't edit** - Output definitions
+- **`versions.tf`** - 🏗 **Don't edit** - Minimum Terraform version
 - **`backend.tf`** - 💾 **CREATE THIS** - Backend configuration
 - **`providers.tf`** - 🔧 **CREATE THIS** - Provider configurations
 
@@ -183,7 +184,7 @@ These require a foundational dashboard to be deployed first and use the same CUR
 | Media Services Insights | `msih` | yes | AWS Elemental media services cost, usage and reservations |
 | Pricing Change Analysis | `pca` | yes | Public pricing changes and their cost impact |
 
-Pricing Change Analysis needs `cid_cfn_version` 4.4.20 or later. With an older version the module skips it, deploys the other dashboards, and creates it on the first apply after you upgrade. Media Services Insights only shows data if the payer has AWS Elemental usage, and Pricing Change Analysis only shows SKUs whose public price changed in the last 24 months.
+Pricing Change Analysis needs `cid_cfn_version` 4.4.20 or later. With `pca = "yes"` and an older version, `terraform plan` fails with an error asking you to upgrade `cid_cfn_version` or set `pca = "no"`. Media Services Insights only shows data if the payer has AWS Elemental usage, and Pricing Change Analysis only shows SKUs whose public price changed in the last 24 months.
 
 ## Advanced Configuration
 

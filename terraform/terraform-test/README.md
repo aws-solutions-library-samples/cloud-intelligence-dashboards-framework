@@ -65,7 +65,7 @@ The test automatically extracts dashboard settings from `user-config.tf` (or fal
 
 ### Required Tools
 - **AWS CLI** - Configured with appropriate credentials
-- **Terraform** >= 1.0.0
+- **Terraform** >= 1.9.0
 - **BATS** - Bash Automated Testing System
 - **jq** - JSON processor for parsing AWS responses
 - **Python 3.x** - For lambda layer building

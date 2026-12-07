@@ -160,6 +160,13 @@ variable "dashboards" {
     )
     error_message = "Additional dashboards require at least one foundational dashboard (cudos_v5, cost_intelligence, or kpi) to be enabled, OR set 'allow_standalone_dashboard = true' if foundational dashboards are already deployed elsewhere."
   }
+
+  # Pricing Change Analysis on CUR 2.0 needs cid 4.4.20 or later (see pca_supported in locals.tf).
+  # Referring to var.global_values here needs Terraform >= 1.9 (versions.tf).
+  validation {
+    condition     = var.dashboards.pca != "yes" || local.pca_supported
+    error_message = "Pricing Change Analysis (pca = \"yes\") requires cid_cfn_version 4.4.20 or later. Set global_values.cid_cfn_version to 4.4.20 or later, or set pca = \"no\""
+  }
 }
 
 variable "destination_role_arn" {
