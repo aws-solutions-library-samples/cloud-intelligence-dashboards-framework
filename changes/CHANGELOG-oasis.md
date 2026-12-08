@@ -1,0 +1,21 @@
+# What's new in the OASIS Dashboard
+
+OASIS (Ops Agent Spaces, Insights & Statistics) shows how AWS Ops Agent is used across your accounts and Regions: the agent runs it carried out, the investigations it handled and what they produced, and how your teams work with the agent through chat.
+
+## Key Features and Capabilities
+
+1. **Adoption across the organization**: Agent runs, accounts and Agent Spaces using the agent, and active agent hours, with month-over-month trends and a Group By control (run type, account, Region, Agent Space, payer, status)
+2. **Investigation results**: Investigations handled, root causes identified, time to first finding and to conclusion, and a flow chart between two dimensions of your choice (for example Account → Result or Origin → Result)
+3. **How investigations start**: Agent recommendation, integration or alarm through a webhook, or a person in the console
+4. **Actions that take investigations further**: Gaps recorded by the agent grouped by the action you can take, patterns across investigations, and tool errors grouped by cause
+5. **Outcomes to act on**: Investigation progress by stage, resources that appear most often across investigations, mitigations proposed by the agent, and the reasoning trail of each investigation
+6. **Chat usage**: Chats started, intent, conversation depth, time of day, tools, AWS services, skills and custom agents used, and actions taken from chat
+
+## OASIS Dashboard - v1.0.0
+
+* Initial release
+* 3 tabs: Executive Summary, Investigations, Chats
+* Plus an About tab with dashboard information and credits
+* 64 visuals: 26 KPIs, 19 bar charts, 7 pie charts, 7 tables (including 5 pivot tables), 1 flow chart, 1 line chart, 1 heat map, 1 word cloud and 1 insight
+* 7 SPICE datasets on a daily refresh, with account names from `account_map`
+* Requires the AWS Ops Agent module of CID Data Collection (`IncludeDevOpsAgentModule`)
