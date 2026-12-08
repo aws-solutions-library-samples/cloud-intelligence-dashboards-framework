@@ -1,0 +1,1588 @@
+dashboards:
+  OASIS:
+    dependsOn:
+      datasets:
+      - devops_agent_account_usage_view
+      - devops_agent_chats_view
+      - devops_agent_findings_view
+      - devops_agent_investigation_funnel_view
+      - devops_agent_resources_view
+      - devops_agent_task_summary_view
+      - devops_agent_tool_usage_view
+    name: OASIS - Ops Agent Spaces, Insights & Statistics
+    dashboardId: oasis
+    category: Advanced
+    theme: MIDNIGHT
+    version: v1.0.0
+    file: ./oasis-definition.yaml
+    nonTaxonomyColumns:
+    - payer_id
+    - account_id
+    - account_name
+    - region
+datasets:
+  devops_agent_tool_usage_view:
+    data:
+      DataSetId: devops_agent_tool_usage_view
+      Name: devops_agent_tool_usage_view
+      PhysicalTableMap:
+        834ede54-dde6-45cd-a4bc-e348c5550224:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: devops_agent_tool_usage_view
+            InputColumns:
+            - Name: payer_id
+              Type: STRING
+            - Name: account_id
+              Type: STRING
+            - Name: region
+              Type: STRING
+            - Name: agent_space_id
+              Type: STRING
+            - Name: agent_space_name
+              Type: STRING
+            - Name: task_id
+              Type: STRING
+            - Name: task_type
+              Type: STRING
+            - Name: execution_id
+              Type: STRING
+            - Name: agent_type
+              Type: STRING
+            - Name: record_id
+              Type: STRING
+            - Name: record_type
+              Type: STRING
+            - Name: created_at
+              Type: DATETIME
+            - Name: message_role
+              Type: STRING
+            - Name: tool_name
+              Type: STRING
+            - Name: tool_use_id
+              Type: STRING
+            - Name: status
+              Type: STRING
+            - Name: is_error
+              Type: INTEGER
+            - Name: aws_service
+              Type: STRING
+            - Name: aws_operation
+              Type: STRING
+            - Name: aws_region
+              Type: STRING
+            - Name: tool_category
+              Type: STRING
+            - Name: skill_name
+              Type: STRING
+            - Name: skill_source
+              Type: STRING
+            - Name: error_class
+              Type: STRING
+            - Name: denied_action
+              Type: STRING
+            - Name: error_message
+              Type: STRING
+            - Name: error_group
+              Type: STRING
+            - Name: log_group
+              Type: STRING
+            - Name: logs_query_id
+              Type: STRING
+            - Name: query_window_hours
+              Type: DECIMAL
+              SubType: FIXED
+            - Name: logs_bytes_scanned
+              Type: DECIMAL
+              SubType: FIXED
+            - Name: logs_records_scanned
+              Type: DECIMAL
+              SubType: FIXED
+            - Name: logs_records_matched
+              Type: DECIMAL
+              SubType: FIXED
+            - Name: call_count
+              Type: INTEGER
+            - Name: task_label
+              Type: STRING
+        95b90f93-fe2d-4564-aa05-9a08f46f71b2:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: account_map
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: account_name
+              Type: STRING
+      ImportMode: SPICE
+      LogicalTableMap:
+        196ce930-56d4-4eec-bd28-0d5845a7611f:
+          Alias: Intermediate Table
+          DataTransforms:
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: account_name
+                ColumnId: 2d9d0758-f59d-407d-97e9-243ea703b604
+                Expression: ifelse(strlen({account_name[account_map]}) > 0, {account_name[account_map]}, {account_id})
+          - ProjectOperation:
+              ProjectedColumns:
+              - payer_id
+              - account_id
+              - region
+              - agent_space_id
+              - agent_space_name
+              - task_id
+              - task_type
+              - execution_id
+              - agent_type
+              - record_id
+              - record_type
+              - created_at
+              - message_role
+              - tool_name
+              - tool_use_id
+              - status
+              - is_error
+              - aws_service
+              - aws_operation
+              - aws_region
+              - tool_category
+              - skill_name
+              - skill_source
+              - error_class
+              - denied_action
+              - error_message
+              - error_group
+              - log_group
+              - logs_query_id
+              - query_window_hours
+              - logs_bytes_scanned
+              - logs_records_scanned
+              - logs_records_matched
+              - call_count
+              - task_label
+              - account_name
+          Source:
+            JoinInstruction:
+              LeftOperand: c05671a3-63b7-4084-8d92-4a53be46439f
+              RightOperand: 1d0cb190-3046-4434-bdf5-769d0bc7e774
+              Type: LEFT
+              OnClause: '{account_id} = {account_id[account_map]}'
+        1d0cb190-3046-4434-bdf5-769d0bc7e774:
+          Alias: account_map
+          DataTransforms:
+          - RenameColumnOperation:
+              ColumnName: account_id
+              NewColumnName: account_id[account_map]
+          - RenameColumnOperation:
+              ColumnName: account_name
+              NewColumnName: account_name[account_map]
+          Source:
+            PhysicalTableId: 95b90f93-fe2d-4564-aa05-9a08f46f71b2
+        c05671a3-63b7-4084-8d92-4a53be46439f:
+          Alias: devops_agent_tool_usage_view
+          Source:
+            PhysicalTableId: 834ede54-dde6-45cd-a4bc-e348c5550224
+    dependsOn:
+      views:
+      - devops_agent_tool_usage_view
+      - account_map
+    schedules:
+    - default
+  devops_agent_account_usage_view:
+    data:
+      DataSetId: devops_agent_account_usage_view
+      Name: devops_agent_account_usage_view
+      PhysicalTableMap:
+        5e585d0c-f9aa-4473-a3cd-d9fd3aa6e241:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: devops_agent_account_usage_view
+            InputColumns:
+            - Name: payer_id
+              Type: STRING
+            - Name: account_id
+              Type: STRING
+            - Name: region
+              Type: STRING
+            - Name: usage_period_start
+              Type: DATETIME
+            - Name: investigation_hours
+              Type: DECIMAL
+              SubType: FIXED
+            - Name: evaluation_hours
+              Type: DECIMAL
+              SubType: FIXED
+            - Name: system_learning_hours
+              Type: DECIMAL
+              SubType: FIXED
+            - Name: on_demand_hours
+              Type: DECIMAL
+              SubType: FIXED
+            - Name: grader_hours
+              Type: DECIMAL
+              SubType: FIXED
+            - Name: total_hours
+              Type: DECIMAL
+              SubType: FIXED
+        f7caf008-834a-4372-9bbe-ff9bcde10642:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: account_map
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: account_name
+              Type: STRING
+      ImportMode: SPICE
+      LogicalTableMap:
+        7e9f314a-6c1b-496c-9af8-f71f975ae732:
+          Alias: Intermediate Table
+          DataTransforms:
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: account_name
+                ColumnId: dc672203-6e63-4463-a9a9-545a2ee3b262
+                Expression: ifelse(strlen({account_name[account_map]}) > 0, {account_name[account_map]}, {account_id})
+          - ProjectOperation:
+              ProjectedColumns:
+              - payer_id
+              - account_id
+              - region
+              - usage_period_start
+              - investigation_hours
+              - evaluation_hours
+              - system_learning_hours
+              - on_demand_hours
+              - grader_hours
+              - total_hours
+              - account_name
+          Source:
+            JoinInstruction:
+              LeftOperand: d4675485-c540-475b-aff2-720704b310ea
+              RightOperand: a3ab8e2b-f276-4160-afbe-d719d50dc476
+              Type: LEFT
+              OnClause: '{account_id} = {account_id[account_map]}'
+        a3ab8e2b-f276-4160-afbe-d719d50dc476:
+          Alias: account_map
+          DataTransforms:
+          - RenameColumnOperation:
+              ColumnName: account_id
+              NewColumnName: account_id[account_map]
+          - RenameColumnOperation:
+              ColumnName: account_name
+              NewColumnName: account_name[account_map]
+          Source:
+            PhysicalTableId: f7caf008-834a-4372-9bbe-ff9bcde10642
+        d4675485-c540-475b-aff2-720704b310ea:
+          Alias: devops_agent_account_usage_view
+          Source:
+            PhysicalTableId: 5e585d0c-f9aa-4473-a3cd-d9fd3aa6e241
+    dependsOn:
+      views:
+      - devops_agent_account_usage_view
+      - account_map
+    schedules:
+    - default
+  devops_agent_investigation_funnel_view:
+    data:
+      DataSetId: devops_agent_investigation_funnel_view
+      Name: devops_agent_investigation_funnel_view
+      PhysicalTableMap:
+        0ddda36e-19b1-4a91-8296-502cd4aa4a29:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: account_map
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: account_name
+              Type: STRING
+        123f759b-22c0-4b88-85a7-ace7bbc25f2c:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: devops_agent_investigation_funnel_view
+            InputColumns:
+            - Name: payer_id
+              Type: STRING
+            - Name: account_id
+              Type: STRING
+            - Name: region
+              Type: STRING
+            - Name: agent_space_id
+              Type: STRING
+            - Name: agent_space_name
+              Type: STRING
+            - Name: task_id
+              Type: STRING
+            - Name: task_type
+              Type: STRING
+            - Name: task_title
+              Type: STRING
+            - Name: status
+              Type: STRING
+            - Name: result
+              Type: STRING
+            - Name: created_at
+              Type: DATETIME
+            - Name: stage_order
+              Type: INTEGER
+            - Name: stage
+              Type: STRING
+            - Name: value
+              Type: INTEGER
+            - Name: task_label
+              Type: STRING
+      ImportMode: SPICE
+      LogicalTableMap:
+        1a5d411a-1e31-4646-8828-5d6907e06455:
+          Alias: Intermediate Table
+          DataTransforms:
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: account_name
+                ColumnId: 1e6ee71a-3667-4bae-8989-9873ebbb6f7b
+                Expression: ifelse(strlen({account_name[account_map]}) > 0, {account_name[account_map]}, {account_id})
+          - ProjectOperation:
+              ProjectedColumns:
+              - payer_id
+              - account_id
+              - region
+              - agent_space_id
+              - agent_space_name
+              - task_id
+              - task_type
+              - task_title
+              - status
+              - result
+              - created_at
+              - stage_order
+              - stage
+              - value
+              - task_label
+              - account_name
+          Source:
+            JoinInstruction:
+              LeftOperand: 345baeac-5958-476e-8c79-350538fe3431
+              RightOperand: 37410d54-e601-4357-8435-3e7a56966cf5
+              Type: LEFT
+              OnClause: '{account_id} = {account_id[account_map]}'
+        345baeac-5958-476e-8c79-350538fe3431:
+          Alias: devops_agent_investigation_funnel_view
+          Source:
+            PhysicalTableId: 123f759b-22c0-4b88-85a7-ace7bbc25f2c
+        37410d54-e601-4357-8435-3e7a56966cf5:
+          Alias: account_map
+          DataTransforms:
+          - RenameColumnOperation:
+              ColumnName: account_id
+              NewColumnName: account_id[account_map]
+          - RenameColumnOperation:
+              ColumnName: account_name
+              NewColumnName: account_name[account_map]
+          Source:
+            PhysicalTableId: 0ddda36e-19b1-4a91-8296-502cd4aa4a29
+    dependsOn:
+      views:
+      - devops_agent_investigation_funnel_view
+      - account_map
+    schedules:
+    - default
+  devops_agent_findings_view:
+    data:
+      DataSetId: devops_agent_findings_view
+      Name: devops_agent_findings_view
+      PhysicalTableMap:
+        a7c23404-7d78-46cf-ad4f-7a0798a52ee5:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: account_map
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: account_name
+              Type: STRING
+        d5f46126-be60-4247-b6a6-8450cbd40c7f:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: devops_agent_findings_view
+            InputColumns:
+            - Name: payer_id
+              Type: STRING
+            - Name: account_id
+              Type: STRING
+            - Name: region
+              Type: STRING
+            - Name: agent_space_id
+              Type: STRING
+            - Name: agent_space_name
+              Type: STRING
+            - Name: task_id
+              Type: STRING
+            - Name: task_type
+              Type: STRING
+            - Name: task_title
+              Type: STRING
+            - Name: task_status
+              Type: STRING
+            - Name: task_label
+              Type: STRING
+            - Name: record_id
+              Type: STRING
+            - Name: record_type
+              Type: STRING
+            - Name: created_at
+              Type: DATETIME
+            - Name: finding_title
+              Type: STRING
+            - Name: text
+              Type: STRING
+            - Name: finding_type
+              Type: STRING
+            - Name: resolution
+              Type: STRING
+            - Name: resolution_reason
+              Type: STRING
+            - Name: supporting_observations
+              Type: INTEGER
+            - Name: plan_steps
+              Type: INTEGER
+            - Name: gap_category
+              Type: STRING
+            - Name: gap_text
+              Type: STRING
+            - Name: action
+              Type: STRING
+            - Name: action_category
+              Type: STRING
+            - Name: root_cause
+              Type: STRING
+      ImportMode: SPICE
+      LogicalTableMap:
+        8665d551-34f4-4e6a-99ef-324438fc8f9b:
+          Alias: Intermediate Table
+          DataTransforms:
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: account_name
+                ColumnId: a41168e1-2ccc-49f5-a39f-4b906838cd52
+                Expression: ifelse(strlen({account_name[account_map]}) > 0, {account_name[account_map]}, {account_id})
+          - ProjectOperation:
+              ProjectedColumns:
+              - payer_id
+              - account_id
+              - region
+              - agent_space_id
+              - agent_space_name
+              - task_id
+              - task_type
+              - task_title
+              - task_status
+              - task_label
+              - record_id
+              - record_type
+              - created_at
+              - finding_title
+              - text
+              - finding_type
+              - resolution
+              - resolution_reason
+              - supporting_observations
+              - plan_steps
+              - gap_category
+              - gap_text
+              - action
+              - action_category
+              - root_cause
+              - account_name
+          Source:
+            JoinInstruction:
+              LeftOperand: 9eb45518-80bd-44ee-871e-c6b28510d8dd
+              RightOperand: d804fdff-d20a-48f1-843a-62ce39f16da2
+              Type: LEFT
+              OnClause: '{account_id} = {account_id[account_map]}'
+        9eb45518-80bd-44ee-871e-c6b28510d8dd:
+          Alias: devops_agent_findings_view
+          Source:
+            PhysicalTableId: d5f46126-be60-4247-b6a6-8450cbd40c7f
+        d804fdff-d20a-48f1-843a-62ce39f16da2:
+          Alias: account_map
+          DataTransforms:
+          - RenameColumnOperation:
+              ColumnName: account_id
+              NewColumnName: account_id[account_map]
+          - RenameColumnOperation:
+              ColumnName: account_name
+              NewColumnName: account_name[account_map]
+          Source:
+            PhysicalTableId: a7c23404-7d78-46cf-ad4f-7a0798a52ee5
+    dependsOn:
+      views:
+      - devops_agent_findings_view
+      - account_map
+    schedules:
+    - default
+  devops_agent_resources_view:
+    data:
+      DataSetId: devops_agent_resources_view
+      Name: devops_agent_resources_view
+      PhysicalTableMap:
+        37114410-0c22-4dda-bb06-fdc5f1470c41:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: account_map
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: account_name
+              Type: STRING
+        4c32f5ef-cf5e-47be-94ca-e136fe2d0c98:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: devops_agent_resources_view
+            InputColumns:
+            - Name: payer_id
+              Type: STRING
+            - Name: account_id
+              Type: STRING
+            - Name: region
+              Type: STRING
+            - Name: agent_space_id
+              Type: STRING
+            - Name: agent_space_name
+              Type: STRING
+            - Name: task_id
+              Type: STRING
+            - Name: task_type
+              Type: STRING
+            - Name: task_title
+              Type: STRING
+            - Name: record_type
+              Type: STRING
+            - Name: created_at
+              Type: DATETIME
+            - Name: resource
+              Type: STRING
+            - Name: resource_investigations
+              Type: INTEGER
+            - Name: resource_service
+              Type: STRING
+            - Name: resource_name
+              Type: STRING
+            - Name: recurrence
+              Type: STRING
+            - Name: task_label
+              Type: STRING
+      ImportMode: SPICE
+      LogicalTableMap:
+        0ef107c7-e46b-4c88-a8bc-be7343c829e3:
+          Alias: account_map
+          DataTransforms:
+          - RenameColumnOperation:
+              ColumnName: account_id
+              NewColumnName: account_id[account_map]
+          - RenameColumnOperation:
+              ColumnName: account_name
+              NewColumnName: account_name[account_map]
+          Source:
+            PhysicalTableId: 37114410-0c22-4dda-bb06-fdc5f1470c41
+        3853b300-0f2a-4021-ad02-1cabe7386994:
+          Alias: Intermediate Table
+          DataTransforms:
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: account_name
+                ColumnId: 90f5996a-a773-42bf-9ad9-01ad68f4f2d7
+                Expression: ifelse(strlen({account_name[account_map]}) > 0, {account_name[account_map]}, {account_id})
+          - ProjectOperation:
+              ProjectedColumns:
+              - payer_id
+              - account_id
+              - region
+              - agent_space_id
+              - agent_space_name
+              - task_id
+              - task_type
+              - task_title
+              - record_type
+              - created_at
+              - resource
+              - resource_investigations
+              - resource_service
+              - resource_name
+              - recurrence
+              - task_label
+              - account_name
+          Source:
+            JoinInstruction:
+              LeftOperand: a0f3f990-9fdf-4263-b96d-a4f8f5f6db15
+              RightOperand: 0ef107c7-e46b-4c88-a8bc-be7343c829e3
+              Type: LEFT
+              OnClause: '{account_id} = {account_id[account_map]}'
+        a0f3f990-9fdf-4263-b96d-a4f8f5f6db15:
+          Alias: devops_agent_resources_view
+          Source:
+            PhysicalTableId: 4c32f5ef-cf5e-47be-94ca-e136fe2d0c98
+    dependsOn:
+      views:
+      - devops_agent_resources_view
+      - account_map
+    schedules:
+    - default
+  devops_agent_task_summary_view:
+    data:
+      DataSetId: devops_agent_task_summary_view
+      Name: devops_agent_task_summary_view
+      PhysicalTableMap:
+        1a788004-54c5-4b2e-9fda-8676790960dc:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: devops_agent_task_summary_view
+            InputColumns:
+            - Name: payer_id
+              Type: STRING
+            - Name: account_id
+              Type: STRING
+            - Name: region
+              Type: STRING
+            - Name: agent_space_id
+              Type: STRING
+            - Name: agent_space_name
+              Type: STRING
+            - Name: task_id
+              Type: STRING
+            - Name: task_type
+              Type: STRING
+            - Name: title
+              Type: STRING
+            - Name: status
+              Type: STRING
+            - Name: status_reason
+              Type: STRING
+            - Name: priority
+              Type: STRING
+            - Name: reference_system
+              Type: STRING
+            - Name: reference_url
+              Type: STRING
+            - Name: created_at
+              Type: DATETIME
+            - Name: agent_type
+              Type: STRING
+            - Name: execution_status
+              Type: STRING
+            - Name: execution_started_at
+              Type: DATETIME
+            - Name: execution_ended_at
+              Type: DATETIME
+            - Name: duration_minutes
+              Type: DECIMAL
+              SubType: FIXED
+            - Name: all_active_minutes
+              Type: DECIMAL
+              SubType: FIXED
+            - Name: billable_flag
+              Type: INTEGER
+            - Name: billing_category
+              Type: STRING
+            - Name: journal_records
+              Type: INTEGER
+            - Name: symptoms
+              Type: INTEGER
+            - Name: observations
+              Type: INTEGER
+            - Name: findings
+              Type: INTEGER
+            - Name: hypotheses
+              Type: INTEGER
+            - Name: hypotheses_ruled_out
+              Type: INTEGER
+            - Name: investigation_gaps
+              Type: INTEGER
+            - Name: mitigations
+              Type: INTEGER
+            - Name: summaries
+              Type: INTEGER
+            - Name: tool_calls
+              Type: INTEGER
+            - Name: tool_errors
+              Type: INTEGER
+            - Name: user_messages
+              Type: INTEGER
+            - Name: agent_responses
+              Type: INTEGER
+            - Name: questions_to_user
+              Type: INTEGER
+            - Name: subagent_runs
+              Type: INTEGER
+            - Name: chat_title
+              Type: STRING
+            - Name: first_user_message
+              Type: STRING
+            - Name: custom_agents_used
+              Type: STRING
+            - Name: origin
+              Type: STRING
+            - Name: cause_found_flag
+              Type: INTEGER
+            - Name: outcome
+              Type: STRING
+            - Name: minutes_to_first_finding
+              Type: INTEGER
+            - Name: minutes_to_conclusion
+              Type: INTEGER
+            - Name: top_aws_service
+              Type: STRING
+            - Name: aws_services_touched
+              Type: INTEGER
+            - Name: skills_used
+              Type: INTEGER
+            - Name: top_skill
+              Type: STRING
+            - Name: skills_used_list
+              Type: STRING
+            - Name: result
+              Type: STRING
+            - Name: pattern
+              Type: STRING
+            - Name: burst_flag
+              Type: STRING
+            - Name: completed_flag
+              Type: INTEGER
+            - Name: not_passed_flag
+              Type: INTEGER
+            - Name: investigation_flag
+              Type: INTEGER
+            - Name: task_label
+              Type: STRING
+            - Name: cause_title
+              Type: STRING
+        2ac9dd6c-4f35-4466-aead-d4184d3be8fb:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: account_map
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: account_name
+              Type: STRING
+      ImportMode: SPICE
+      LogicalTableMap:
+        43d99784-ae85-4dca-aff7-f5f9b17d390b:
+          Alias: Intermediate Table
+          DataTransforms:
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: account_name
+                ColumnId: 567acc14-20c8-4238-856d-6e7199664d8a
+                Expression: ifelse(strlen({account_name[account_map]}) > 0, {account_name[account_map]}, {account_id})
+          - ProjectOperation:
+              ProjectedColumns:
+              - payer_id
+              - account_id
+              - region
+              - agent_space_id
+              - agent_space_name
+              - task_id
+              - task_type
+              - title
+              - status
+              - status_reason
+              - priority
+              - reference_system
+              - reference_url
+              - created_at
+              - agent_type
+              - execution_status
+              - execution_started_at
+              - execution_ended_at
+              - duration_minutes
+              - all_active_minutes
+              - billable_flag
+              - billing_category
+              - journal_records
+              - symptoms
+              - observations
+              - findings
+              - hypotheses
+              - hypotheses_ruled_out
+              - investigation_gaps
+              - mitigations
+              - summaries
+              - tool_calls
+              - tool_errors
+              - user_messages
+              - agent_responses
+              - questions_to_user
+              - subagent_runs
+              - chat_title
+              - first_user_message
+              - custom_agents_used
+              - origin
+              - cause_found_flag
+              - outcome
+              - minutes_to_first_finding
+              - minutes_to_conclusion
+              - top_aws_service
+              - aws_services_touched
+              - skills_used
+              - top_skill
+              - skills_used_list
+              - result
+              - pattern
+              - burst_flag
+              - completed_flag
+              - not_passed_flag
+              - investigation_flag
+              - task_label
+              - cause_title
+              - account_name
+          Source:
+            JoinInstruction:
+              LeftOperand: 9d79303a-798c-43e2-b3ab-00b3c2ef9434
+              RightOperand: ab500973-35fe-40dc-92bf-3cb09fcc7681
+              Type: LEFT
+              OnClause: '{account_id} = {account_id[account_map]}'
+        9d79303a-798c-43e2-b3ab-00b3c2ef9434:
+          Alias: devops_agent_task_summary_view
+          Source:
+            PhysicalTableId: 1a788004-54c5-4b2e-9fda-8676790960dc
+        ab500973-35fe-40dc-92bf-3cb09fcc7681:
+          Alias: account_map
+          DataTransforms:
+          - RenameColumnOperation:
+              ColumnName: account_id
+              NewColumnName: account_id[account_map]
+          - RenameColumnOperation:
+              ColumnName: account_name
+              NewColumnName: account_name[account_map]
+          Source:
+            PhysicalTableId: 2ac9dd6c-4f35-4466-aead-d4184d3be8fb
+    dependsOn:
+      views:
+      - devops_agent_task_summary_view
+      - account_map
+    schedules:
+    - default
+  devops_agent_chats_view:
+    data:
+      DataSetId: devops_agent_chats_view
+      Name: devops_agent_chats_view
+      PhysicalTableMap:
+        24dbda6f-1bec-4278-96dd-0a7e56a15d3a:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: account_map
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: account_name
+              Type: STRING
+        9645e2c1-de73-4884-bf1c-586d742962d5:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: devops_agent_chats_view
+            InputColumns:
+            - Name: payer_id
+              Type: STRING
+            - Name: account_id
+              Type: STRING
+            - Name: region
+              Type: STRING
+            - Name: agent_space_id
+              Type: STRING
+            - Name: agent_space_name
+              Type: STRING
+            - Name: chat_id
+              Type: STRING
+            - Name: created_at
+              Type: DATETIME
+            - Name: channel
+              Type: STRING
+            - Name: chat_title
+              Type: STRING
+            - Name: first_user_message
+              Type: STRING
+            - Name: user_messages
+              Type: INTEGER
+            - Name: agent_responses
+              Type: INTEGER
+            - Name: tool_calls
+              Type: INTEGER
+            - Name: tool_errors
+              Type: INTEGER
+            - Name: questions_to_user
+              Type: INTEGER
+            - Name: subagent_runs
+              Type: INTEGER
+            - Name: skills_used
+              Type: STRING
+            - Name: custom_agents_used
+              Type: STRING
+            - Name: active_minutes
+              Type: DECIMAL
+              SubType: FIXED
+            - Name: journal_records
+              Type: INTEGER
+            - Name: intent
+              Type: STRING
+            - Name: depth
+              Type: STRING
+            - Name: error_state
+              Type: STRING
+            - Name: clarification
+              Type: STRING
+            - Name: skill_state
+              Type: STRING
+            - Name: agent_state
+              Type: STRING
+            - Name: hour_of_day
+              Type: INTEGER
+            - Name: weekday
+              Type: STRING
+      ImportMode: SPICE
+      LogicalTableMap:
+        483a71d2-b611-4fe8-827e-e9ac75b573e3:
+          Alias: Intermediate Table
+          DataTransforms:
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: account_name
+                ColumnId: 71c1e31c-85db-4205-bf05-dd7e4428adf9
+                Expression: ifelse(strlen({account_name[account_map]}) > 0, {account_name[account_map]}, {account_id})
+          - ProjectOperation:
+              ProjectedColumns:
+              - payer_id
+              - account_id
+              - region
+              - agent_space_id
+              - agent_space_name
+              - chat_id
+              - created_at
+              - channel
+              - chat_title
+              - first_user_message
+              - user_messages
+              - agent_responses
+              - tool_calls
+              - tool_errors
+              - questions_to_user
+              - subagent_runs
+              - skills_used
+              - custom_agents_used
+              - active_minutes
+              - journal_records
+              - intent
+              - depth
+              - error_state
+              - clarification
+              - skill_state
+              - agent_state
+              - hour_of_day
+              - weekday
+              - account_name
+          Source:
+            JoinInstruction:
+              LeftOperand: d96359f3-b06f-4de6-860b-0b1b14a2402d
+              RightOperand: d86ab906-d17b-4385-869d-7d04a2016458
+              Type: LEFT
+              OnClause: '{account_id} = {account_id[account_map]}'
+        d86ab906-d17b-4385-869d-7d04a2016458:
+          Alias: account_map
+          DataTransforms:
+          - RenameColumnOperation:
+              ColumnName: account_id
+              NewColumnName: account_id[account_map]
+          - RenameColumnOperation:
+              ColumnName: account_name
+              NewColumnName: account_name[account_map]
+          Source:
+            PhysicalTableId: 24dbda6f-1bec-4278-96dd-0a7e56a15d3a
+        d96359f3-b06f-4de6-860b-0b1b14a2402d:
+          Alias: devops_agent_chats_view
+          Source:
+            PhysicalTableId: 9645e2c1-de73-4884-bf1c-586d742962d5
+    dependsOn:
+      views:
+      - devops_agent_chats_view
+      - account_map
+    schedules:
+    - default
+crawlers: {}
+views:
+  devops_agent_tool_usage_view:
+    dependsOn:
+      views:
+      - devops_agent_tasks_view
+    data: |-
+      CREATE OR REPLACE VIEW "${athena_database_name}".devops_agent_tool_usage_view AS
+      WITH
+        ranked AS (
+         SELECT
+           *
+         , ROW_NUMBER() OVER (PARTITION BY record_id, COALESCE(tool_use_id, tool_name) ORDER BY collection_time DESC) rn
+         FROM
+           "${data_collection_database_name}".devops_agent_tool_usage_data
+      )
+      , ki AS (
+         SELECT
+           text knowledge_item_id
+         , arbitrary(title) ki_name
+         FROM
+           "${data_collection_database_name}".devops_agent_journal_records_data
+         WHERE ((record_type IN ('skill_reference', 'custom_agent_reference')) AND (text IS NOT NULL) AND (title IS NOT NULL))
+         GROUP BY 1
+      )
+      SELECT
+        r.payer_id
+      , r.account_id
+      , r.region
+      , r.agent_space_id
+      , r.agent_space_name
+      , r.task_id
+      , r.task_type
+      , r.execution_id
+      , r.agent_type
+      , r.record_id
+      , r.record_type
+      , CAST(from_iso8601_timestamp(r.created_at) AS timestamp) created_at
+      , r.message_role
+      , r.tool_name
+      , r.tool_use_id
+      , r.status
+      , r.is_error
+      , r.aws_service
+      , r.aws_operation
+      , r.aws_region
+      , r.tool_category
+      , COALESCE(ki.ki_name, (CASE WHEN regexp_like(r.skill_name, '^ki-[0-9a-f]{8}-') THEN r.skill_name ELSE regexp_replace(r.skill_name, '^ki-', '') END)) skill_name
+      , (CASE WHEN (ki.ki_name IS NOT NULL) THEN 'Custom skill' WHEN regexp_like(r.skill_name, '^ki-[0-9a-f]{8}-') THEN 'Custom skill (name unknown)' WHEN (r.skill_name IS NOT NULL) THEN 'System skill' END) skill_source
+      , r.error_class
+      , r.denied_action
+      , r.error_message
+      , (CASE WHEN (r.error_class = 'Blocked by guardrail') THEN 'Guardrail: operator approval required' WHEN (r.error_message LIKE '%not allowed%') THEN 'Guardrail: service not allowed' WHEN (r.error_class IN ('Bad query or filter syntax', 'Invalid input')) THEN 'Agent mistake: wrong parameters or syntax' WHEN (r.error_class = 'Not found') THEN 'Missing file or resource' WHEN (r.error_class = 'Permission denied') THEN 'IAM: access denied' WHEN (r.error_class IN ('Output too large', 'Timeout', 'Throttled')) THEN 'Query range, output or rate limits' WHEN (r.error_class IN ('Rejected by self-check', 'Template resolution failed', 'Skill or knowledge lookup failed')) THEN 'Agent self-check or template failure' WHEN (r.tool_name = 'shell') THEN 'Shell command failed' WHEN (r.is_error = 1) THEN 'Other' END) error_group
+      , r.log_group
+      , r.logs_query_id
+      , r.query_window_hours
+      , r.logs_bytes_scanned
+      , r.logs_records_scanned
+      , r.logs_records_matched
+      , 1 call_count
+      , concat(concat(concat(COALESCE(t.title, r.task_id), ' ('), substr(r.task_id, 1, 8)), ')') task_label
+      FROM
+        ((ranked r
+      LEFT JOIN ki ON (ki.knowledge_item_id = r.skill_name))
+      LEFT JOIN "${athena_database_name}".devops_agent_tasks_view t ON (t.task_id = r.task_id))
+      WHERE (r.rn = 1)
+    parameters:
+      data_collection_database_name:
+        type: athena
+        query: SELECT DISTINCT table_schema FROM information_schema.columns WHERE table_name = 'devops_agent_tool_usage_data'
+        error: Prerequisites not found. Enable the AWS Ops Agent module in CID Data Collection (IncludeDevOpsAgentModule) and ensure its Step Function has run.
+        default: optimization_data
+        description: Enter the name of the data collection database
+        global: true
+  devops_agent_account_usage_view:
+    data: |-
+      CREATE OR REPLACE VIEW "${athena_database_name}".devops_agent_account_usage_view AS
+      WITH
+        ranked AS (
+         SELECT
+           *
+         , ROW_NUMBER() OVER (PARTITION BY account_id, region, usage_period_start ORDER BY collection_time DESC) rn
+         FROM
+           "${data_collection_database_name}".devops_agent_account_usage_data
+      )
+      SELECT
+        payer_id
+      , account_id
+      , region
+      , CAST(from_iso8601_timestamp(usage_period_start) AS timestamp) usage_period_start
+      , investigation_hours
+      , evaluation_hours
+      , system_learning_hours
+      , on_demand_hours
+      , grader_hours
+      , ((((investigation_hours + evaluation_hours) + system_learning_hours) + on_demand_hours) + grader_hours) total_hours
+      FROM
+        ranked
+      WHERE (rn = 1)
+    parameters:
+      data_collection_database_name:
+        type: athena
+        query: SELECT DISTINCT table_schema FROM information_schema.columns WHERE table_name = 'devops_agent_account_usage_data'
+        error: Prerequisites not found. Enable the AWS Ops Agent module in CID Data Collection (IncludeDevOpsAgentModule) and ensure its Step Function has run.
+        default: optimization_data
+        description: Enter the name of the data collection database
+        global: true
+  devops_agent_investigation_funnel_view:
+    dependsOn:
+      views:
+      - devops_agent_task_summary_view
+    data: |-
+      CREATE OR REPLACE VIEW "${athena_database_name}".devops_agent_investigation_funnel_view AS
+      SELECT
+        s.payer_id
+      , s.account_id
+      , s.region
+      , s.agent_space_id
+      , s.agent_space_name
+      , s.task_id
+      , s.task_type
+      , s.title task_title
+      , s.task_label
+      , s.status
+      , s.result
+      , s.created_at
+      , st.stage_order
+      , st.stage
+      , st.value
+      FROM
+        ("${athena_database_name}".devops_agent_task_summary_view s
+      CROSS JOIN UNNEST(ARRAY[1,2,3,4,5,6], ARRAY['1. Started','2. Gathered evidence (tool calls)','3. Recorded observations','4. Produced findings','5. Identified root cause','6. Proposed a mitigation'], ARRAY[1,(CASE WHEN (s.tool_calls > 0) THEN 1 ELSE 0 END),(CASE WHEN (s.observations > 0) THEN 1 ELSE 0 END),(CASE WHEN (s.findings > 0) THEN 1 ELSE 0 END),s.cause_found_flag,(CASE WHEN (s.mitigations > 0) THEN 1 ELSE 0 END)]) st (stage_order, stage, value))
+      WHERE (s.task_type = 'INVESTIGATION')
+  devops_agent_task_summary_view:
+    dependsOn:
+      views:
+      - devops_agent_journal_records_view
+      - devops_agent_tasks_view
+      - devops_agent_tool_usage_view
+    data: |-
+      CREATE OR REPLACE VIEW "${athena_database_name}".devops_agent_task_summary_view AS
+      WITH
+        gaps AS (
+         SELECT
+           task_id
+         , created_at
+         , record_type
+         , finding_type
+         , resolution
+         , tool_use_count
+         , tool_error_count
+         , message_role
+         , text_preview
+         , title
+         , date_diff('second', LAG(created_at) OVER (PARTITION BY task_id ORDER BY created_at ASC), created_at) gap_seconds
+         FROM
+           "${athena_database_name}".devops_agent_journal_records_view
+      )
+      , j AS (
+         SELECT
+           task_id
+         , (SUM((CASE WHEN (gap_seconds <= 1800) THEN gap_seconds ELSE 0 END)) / 6E1) active_minutes
+         , COUNT(*) journal_records
+         , COUNT_IF((record_type = 'symptom')) symptoms
+         , COUNT_IF((record_type = 'observation')) observations
+         , COUNT_IF((record_type = 'finding')) findings
+         , COUNT_IF(((record_type = 'finding') AND (finding_type IN ('Root cause', 'Cause')))) causes
+         , COUNT_IF(((record_type = 'finding') AND (finding_type = 'Hypothesis'))) hypotheses
+         , COUNT_IF(((record_type = 'finding') AND (resolution = 'Ruled out'))) hypotheses_ruled_out
+         , COUNT_IF((record_type = 'investigation_gap')) investigation_gaps
+         , COUNT_IF((record_type = 'mitigation_summary')) mitigations
+         , COUNT_IF((record_type IN ('investigation_summary', 'evaluation_summary', 'mitigation_summary'))) summaries
+         , SUM(tool_use_count) tool_calls
+         , SUM(tool_error_count) tool_errors
+         , MIN((CASE WHEN (record_type = 'finding') THEN created_at END)) first_finding_at
+         , MAX((CASE WHEN (record_type IN ('investigation_summary', 'mitigation_summary')) THEN created_at END)) summary_at
+         , MIN(created_at) first_record_at
+         , MAX(created_at) last_record_at
+         , COUNT_IF(((record_type = 'message') AND (message_role = 'user') AND (text_preview IS NOT NULL))) user_messages
+         , COUNT_IF((record_type = 'final_response')) agent_responses
+         , MAX((CASE WHEN (record_type = 'chat_title') THEN title END)) chat_title
+         , max_by((CASE WHEN ((record_type = 'finding') AND (finding_type = 'Root cause')) THEN title END), (CASE WHEN ((record_type = 'finding') AND (finding_type = 'Root cause')) THEN created_at END)) root_cause_title
+         , max_by((CASE WHEN ((record_type = 'finding') AND (finding_type = 'Cause')) THEN title END), (CASE WHEN ((record_type = 'finding') AND (finding_type = 'Cause')) THEN created_at END)) other_cause_title
+         , MIN_BY((CASE WHEN ((record_type = 'message') AND (message_role = 'user')) THEN text_preview END), (CASE WHEN ((record_type = 'message') AND (message_role = 'user') AND (text_preview IS NOT NULL)) THEN created_at END)) first_user_message
+         FROM
+           gaps
+         GROUP BY task_id
+      )
+      , svc AS (
+         SELECT
+           task_id
+         , max_by(aws_service, n) top_aws_service
+         , count(*) aws_services_touched
+         FROM
+           (
+            SELECT
+              task_id
+            , aws_service
+            , count(*) n
+            FROM
+              "${athena_database_name}".devops_agent_tool_usage_view
+            WHERE (aws_service IS NOT NULL)
+            GROUP BY 1, 2
+         )
+         GROUP BY 1
+      )
+      , sk AS (
+         SELECT
+           task_id
+         , count(DISTINCT skill_name) skills_used
+         , max_by(skill_name, n) top_skill
+         , array_join(array_agg(DISTINCT skill_name), ', ') skills_list
+         FROM
+           (
+            SELECT
+              task_id
+            , skill_name
+            , count(*) n
+            FROM
+              "${athena_database_name}".devops_agent_tool_usage_view
+            WHERE (skill_name IS NOT NULL)
+            GROUP BY 1, 2
+         )
+         GROUP BY 1
+      )
+      , asked AS (
+         SELECT
+           task_id
+         , count_if((tool_name = 'ask_user')) questions_to_user
+         , count_if((tool_name IN ('subagent', 'run_subagent'))) subagent_runs
+         FROM
+           "${athena_database_name}".devops_agent_tool_usage_view
+         GROUP BY 1
+      )
+      , refs AS (
+         SELECT
+           task_id
+         , array_join(array_agg(DISTINCT (CASE WHEN (record_type = 'custom_agent_reference') THEN title END)), ', ') custom_agents_used
+         , array_join(array_agg(DISTINCT (CASE WHEN (record_type = 'skill_reference') THEN title END)), ', ') referenced_skills
+         FROM
+           "${athena_database_name}".devops_agent_journal_records_view
+         WHERE (record_type IN ('custom_agent_reference', 'skill_reference'))
+         GROUP BY 1
+      )
+      , bursts AS (
+         SELECT
+           account_id
+         , agent_space_id
+         , date_trunc('hour', created_at) burst_hour
+         , count(*) burst_size
+         FROM
+           "${athena_database_name}".devops_agent_tasks_view
+         WHERE ((task_type = 'INVESTIGATION') AND (status <> 'COMPLETED'))
+         GROUP BY 1, 2, 3
+      )
+      SELECT
+        t.payer_id
+      , t.account_id
+      , t.region
+      , t.agent_space_id
+      , t.agent_space_name
+      , t.task_id
+      , t.task_type
+      , t.title
+      , concat(concat(concat(COALESCE(t.title, t.task_id), ' ('), substr(t.task_id, 1, 8)), ')') task_label
+      , COALESCE(j.root_cause_title, j.other_cause_title) cause_title
+      , t.status
+      , t.status_reason
+      , t.priority
+      , t.reference_system
+      , t.reference_url
+      , t.created_at
+      , t.agent_type
+      , t.execution_status
+      , t.execution_started_at
+      , t.execution_ended_at
+      , (CASE WHEN (t.task_type IN ('SYSTEM_LEARNING', 'GRADER')) THEN 0 ELSE COALESCE(j.active_minutes, t.execution_duration_minutes, 0) END) duration_minutes
+      , COALESCE(j.active_minutes, t.execution_duration_minutes, 0) all_active_minutes
+      , (CASE WHEN (t.task_type IN ('SYSTEM_LEARNING', 'GRADER')) THEN 0 ELSE 1 END) billable_flag
+      , (CASE t.task_type WHEN 'INVESTIGATION' THEN 'Investigations' WHEN 'EVALUATION' THEN 'Evaluations' WHEN 'SYSTEM_LEARNING' THEN 'System learning (not billed)' WHEN 'GRADER' THEN 'Grader (not billed)' ELSE 'On-demand (chats, custom agents, reviews)' END) billing_category
+      , COALESCE(j.journal_records, 0) journal_records
+      , COALESCE(j.symptoms, 0) symptoms
+      , COALESCE(j.observations, 0) observations
+      , COALESCE(j.findings, 0) findings
+      , COALESCE(j.hypotheses, 0) hypotheses
+      , COALESCE(j.hypotheses_ruled_out, 0) hypotheses_ruled_out
+      , COALESCE(j.investigation_gaps, 0) investigation_gaps
+      , COALESCE(j.mitigations, 0) mitigations
+      , COALESCE(j.summaries, 0) summaries
+      , COALESCE(j.tool_calls, 0) tool_calls
+      , COALESCE(j.tool_errors, 0) tool_errors
+      , COALESCE(j.user_messages, 0) user_messages
+      , COALESCE(j.agent_responses, 0) agent_responses
+      , COALESCE(a.questions_to_user, 0) questions_to_user
+      , COALESCE(a.subagent_runs, 0) subagent_runs
+      , j.chat_title
+      , j.first_user_message
+      , NULLIF(rf.custom_agents_used, '') custom_agents_used
+      , t.origin
+      , (CASE WHEN (COALESCE(j.causes, 0) > 0) THEN 1 ELSE 0 END) cause_found_flag
+      , (CASE WHEN (COALESCE(j.causes, 0) > 0) THEN '1. Root cause identified' WHEN (COALESCE(j.hypotheses, 0) > 0) THEN '3. Only hypotheses' WHEN (COALESCE(j.investigation_gaps, 0) > 0) THEN '4. Only gaps recorded' ELSE '5. No findings' END) outcome
+      , date_diff('minute', t.created_at, j.first_finding_at) minutes_to_first_finding
+      , date_diff('minute', t.created_at, COALESCE(j.summary_at, (CASE WHEN (t.status = 'COMPLETED') THEN j.last_record_at END))) minutes_to_conclusion
+      , COALESCE(v.top_aws_service, 'none') top_aws_service
+      , COALESCE(v.aws_services_touched, 0) aws_services_touched
+      , COALESCE(k.skills_used, 0) skills_used
+      , COALESCE(k.top_skill, 'none') top_skill
+      , COALESCE(k.skills_list, NULLIF(rf.referenced_skills, '')) skills_used_list
+      , (CASE WHEN (t.task_type <> 'INVESTIGATION') THEN null WHEN ((t.status = 'COMPLETED') AND (COALESCE(j.causes, 0) > 0)) THEN '1. Passed - cause identified' WHEN (t.status = 'COMPLETED') THEN '2. Passed - no cause identified' WHEN (t.status IN ('CANCELED', 'CANCELLED')) THEN '3. Canceled' WHEN (t.status = 'FAILED') THEN '4. Failed' ELSE concat('5. ', t.status) END) result
+      , (CASE WHEN (t.task_type <> 'INVESTIGATION') THEN null WHEN ((t.status = 'FAILED') AND (COALESCE(j.journal_records, 0) = 0)) THEN 'Failed before first step (no journal written)' WHEN (t.status = 'FAILED') THEN 'Failed while running' WHEN ((t.status IN ('CANCELED', 'CANCELLED')) AND (COALESCE(j.journal_records, 0) <= 2)) THEN 'Canceled before first step' WHEN ((t.status IN ('CANCELED', 'CANCELLED')) AND (COALESCE(j.tool_errors, 0) > 0)) THEN 'Canceled after tool errors' WHEN ((t.status IN ('CANCELED', 'CANCELLED')) AND (COALESCE(j.findings, 0) > 0)) THEN 'Canceled after findings were recorded' WHEN (t.status IN ('CANCELED', 'CANCELLED')) THEN 'Canceled while running (user stop)' WHEN ((t.status = 'COMPLETED') AND (COALESCE(j.causes, 0) > 0)) THEN 'Completed - cause identified' WHEN ((t.status = 'COMPLETED') AND (COALESCE(j.findings, 0) = 0) AND (COALESCE(j.journal_records, 0) < 10)) THEN 'Completed early - nothing to investigate' WHEN ((t.status = 'COMPLETED') AND (COALESCE(j.tool_errors, 0) > 0)) THEN 'Completed - no cause, had tool errors' WHEN ((t.status = 'COMPLETED') AND (COALESCE(j.investigation_gaps, 0) > 0)) THEN 'Completed - no cause, gaps recorded' WHEN (t.status = 'COMPLETED') THEN 'Completed - no cause identified' ELSE t.status END) pattern
+      , (CASE WHEN (b.burst_size >= 3) THEN concat(concat('Burst (', CAST(b.burst_size AS varchar)), ' in one hour)') ELSE 'Isolated' END) burst_flag
+      , (CASE WHEN (t.status = 'COMPLETED') THEN 1 ELSE 0 END) completed_flag
+      , (CASE WHEN (t.task_type = 'CHAT') THEN 0 WHEN (t.status = 'COMPLETED') THEN 0 ELSE 1 END) not_passed_flag
+      , (CASE WHEN (t.task_type = 'INVESTIGATION') THEN 1 ELSE 0 END) investigation_flag
+      FROM
+        (((((("${athena_database_name}".devops_agent_tasks_view t
+      LEFT JOIN j ON (j.task_id = t.task_id))
+      LEFT JOIN svc v ON (v.task_id = t.task_id))
+      LEFT JOIN sk k ON (k.task_id = t.task_id))
+      LEFT JOIN asked a ON (a.task_id = t.task_id))
+      LEFT JOIN refs rf ON (rf.task_id = t.task_id))
+      LEFT JOIN bursts b ON ((b.account_id = t.account_id) AND (b.agent_space_id = t.agent_space_id) AND (b.burst_hour = date_trunc('hour', t.created_at)) AND (t.status <> 'COMPLETED')))
+  devops_agent_journal_records_view:
+    data: |-
+      CREATE OR REPLACE VIEW "${athena_database_name}".devops_agent_journal_records_view AS
+      WITH
+        ranked AS (
+         SELECT
+           *
+         , ROW_NUMBER() OVER (PARTITION BY record_id ORDER BY collection_time DESC) rn
+         FROM
+           "${data_collection_database_name}".devops_agent_journal_records_data
+      )
+      SELECT
+        payer_id
+      , account_id
+      , region
+      , agent_space_id
+      , agent_space_name
+      , task_id
+      , task_type
+      , execution_id
+      , agent_type
+      , record_id
+      , record_type
+      , CAST(from_iso8601_timestamp(created_at) AS timestamp) created_at
+      , user_type
+      , message_role
+      , agent_name
+      , text_preview
+      , tool_use_count
+      , tool_error_count
+      , title
+      , text
+      , finding_type
+      , resolution
+      , resolution_reason
+      , related_resources
+      , supporting_observations
+      , plan_steps
+      FROM
+        ranked
+      WHERE (rn = 1)
+    parameters:
+      data_collection_database_name:
+        type: athena
+        query: SELECT DISTINCT table_schema FROM information_schema.columns WHERE table_name = 'devops_agent_journal_records_data'
+        error: Prerequisites not found. Enable the AWS Ops Agent module in CID Data Collection (IncludeDevOpsAgentModule) and ensure its Step Function has run.
+        default: optimization_data
+        description: Enter the name of the data collection database
+        global: true
+  devops_agent_tasks_view:
+    data: |-
+      CREATE OR REPLACE VIEW "${athena_database_name}".devops_agent_tasks_view AS
+      WITH
+        ranked AS (
+         SELECT
+           *
+         , ROW_NUMBER() OVER (PARTITION BY task_id ORDER BY collection_time DESC) rn
+         FROM
+           "${data_collection_database_name}".devops_agent_tasks_data
+      )
+      SELECT
+        payer_id
+      , account_id
+      , region
+      , agent_space_id
+      , agent_space_name
+      , task_id
+      , task_type
+      , title
+      , status
+      , status_reason
+      , priority
+      , primary_task_id
+      , reference_system
+      , reference_id
+      , reference_url
+      , linked_recommendations
+      , (CASE WHEN (task_type <> 'INVESTIGATION') THEN task_type WHEN (COALESCE(linked_recommendations, 0) > 0) THEN 'Recommendation' WHEN ((reference_system IS NOT NULL) OR (reference_id IS NOT NULL)) THEN 'Integration / alarm' ELSE 'Console' END) origin
+      , CAST(from_iso8601_timestamp(created_at) AS timestamp) created_at
+      , CAST(from_iso8601_timestamp(updated_at) AS timestamp) updated_at
+      , execution_id
+      , agent_type
+      , execution_status
+      , CAST(from_iso8601_timestamp(execution_created_at) AS timestamp) execution_started_at
+      , CAST(from_iso8601_timestamp(execution_updated_at) AS timestamp) execution_ended_at
+      , (execution_duration_seconds / 6E1) execution_duration_minutes
+      , collection_time
+      FROM
+        ranked
+      WHERE (rn = 1)
+    parameters:
+      data_collection_database_name:
+        type: athena
+        query: SELECT DISTINCT table_schema FROM information_schema.columns WHERE table_name = 'devops_agent_tasks_data'
+        error: Prerequisites not found. Enable the AWS Ops Agent module in CID Data Collection (IncludeDevOpsAgentModule) and ensure its Step Function has run.
+        default: optimization_data
+        description: Enter the name of the data collection database
+        global: true
+  devops_agent_findings_view:
+    dependsOn:
+      views:
+      - devops_agent_journal_records_view
+      - devops_agent_tasks_view
+    data: |-
+      CREATE OR REPLACE VIEW "${athena_database_name}".devops_agent_findings_view AS
+      SELECT
+        j.payer_id
+      , j.account_id
+      , j.region
+      , j.agent_space_id
+      , j.agent_space_name
+      , j.task_id
+      , j.task_type
+      , t.title task_title
+      , t.status task_status
+      , concat(concat(concat(COALESCE(t.title, j.task_id), ' ('), substr(j.task_id, 1, 8)), ')') task_label
+      , j.record_id
+      , j.record_type
+      , j.created_at
+      , j.title finding_title
+      , j.text
+      , j.finding_type
+      , j.resolution
+      , j.resolution_reason
+      , j.supporting_observations
+      , j.plan_steps
+      , (CASE WHEN (j.record_type = 'investigation_gap') THEN (CASE WHEN ((lower(j.text) LIKE '%no specific%') OR (lower(j.text) LIKE '%no investigation target%') OR (lower(j.text) LIKE '%no incident%') OR (lower(j.text) LIKE '%not provided%') OR (lower(j.text) LIKE '%no alarm%') OR (lower(j.text) LIKE '%could not be fulfilled%')) THEN '1. No target given - start from an alarm or resource' WHEN ((lower(j.text) LIKE '%access denied%') OR (lower(j.text) LIKE '%denied%') OR (lower(j.text) LIKE '%approval%') OR (lower(j.text) LIKE '%blocked%') OR (lower(j.text) LIKE '%not allowed%') OR (lower(j.text) LIKE '%permission%')) THEN '2. Access blocked - grant permission or approve the action' WHEN ((lower(j.text) LIKE '%data event%') OR (lower(j.text) LIKE '%expired%') OR (lower(j.text) LIKE '%retention%') OR (lower(j.text) LIKE '%not readable%') OR (lower(j.text) LIKE '%unmeasurable%') OR (lower(j.text) LIKE '%no log%') OR (lower(j.text) LIKE '%not traced%') OR (lower(j.text) LIKE '%not logged%')) THEN '3. Telemetry missing - enable CloudTrail data events or logs' WHEN ((lower(j.text) LIKE '%no code repository%') OR (lower(j.text) LIKE '%repository connected%') OR (lower(j.text) LIKE '%pipeline context%') OR (lower(j.text) LIKE '%not registered%') OR (lower(j.text) LIKE '%not connected%') OR (lower(j.text) LIKE '%configuration details%') OR (lower(j.text) LIKE '%unknown%') OR (lower(j.text) LIKE '%not confirmed%') OR (lower(j.text) LIKE '%tools absent%') OR (lower(j.text) LIKE '%not reachable%')) THEN '4. Integration or config missing - connect repo, pipeline or settings' WHEN ((lower(j.text) LIKE '%not verified%') OR (lower(j.text) LIKE '%unverified%') OR (lower(j.text) LIKE '%untested%') OR (lower(j.text) LIKE '%not proven%') OR (lower(j.text) LIKE '%cannot be validated%') OR (lower(j.text) LIKE '%not validated%') OR (lower(j.text) LIKE '%only exercised%') OR (lower(j.text) LIKE '%coverage%')) THEN '5. Could not verify - evidence out of reach' ELSE '6. Other gap' END) END) gap_category
+      , (CASE WHEN (j.record_type = 'investigation_gap') THEN COALESCE(j.text, j.title) END) gap_text
+      , (CASE WHEN (j.record_type = 'mitigation_summary') THEN j.title END) action
+      , (CASE WHEN (j.record_type = 'mitigation_summary') THEN (CASE WHEN ((lower(j.title) LIKE '%monitor%') OR (lower(j.title) LIKE '%alarm%') OR (lower(j.title) LIKE '%cloudwatch%')) THEN 'Monitoring & alarms' WHEN ((lower(j.title) LIKE '%iam%') OR (lower(j.title) LIKE '%permission%') OR (lower(j.title) LIKE '%role%') OR (lower(j.title) LIKE '%policy%')) THEN 'IAM & permissions' WHEN ((lower(j.title) LIKE '%scale%') OR (lower(j.title) LIKE '%desired count%') OR (lower(j.title) LIKE '%capacity%') OR (lower(j.title) LIKE '%restart%') OR (lower(j.title) LIKE '%rebuild%')) THEN 'Capacity & restart' WHEN ((lower(j.title) LIKE '%code%') OR (lower(j.title) LIKE '%fix%') OR (lower(j.title) LIKE '%deploy%') OR (lower(j.title) LIKE '%handler%') OR (lower(j.title) LIKE '%bug%')) THEN 'Code fix & redeploy' WHEN ((lower(j.title) LIKE '%config%') OR (lower(j.title) LIKE '%agents.md%') OR (lower(j.title) LIKE '%skill%') OR (lower(j.title) LIKE '%readme%') OR (lower(j.title) LIKE '%setting%')) THEN 'Configuration' WHEN ((lower(j.title) LIKE '%delet%') OR (lower(j.title) LIKE '%remove%') OR (lower(j.title) LIKE '%clean%') OR (lower(j.title) LIKE '%orphan%')) THEN 'Cleanup' ELSE 'Other' END) END) action_category
+      , rc.root_cause
+      FROM
+        (("${athena_database_name}".devops_agent_journal_records_view j
+      LEFT JOIN "${athena_database_name}".devops_agent_tasks_view t ON (t.task_id = j.task_id))
+      LEFT JOIN (
+         SELECT
+           task_id
+         , max_by(title, created_at) root_cause
+         FROM
+           "${athena_database_name}".devops_agent_journal_records_view
+         WHERE ((record_type = 'finding') AND (finding_type = 'Root cause'))
+         GROUP BY 1
+      )  rc ON (rc.task_id = j.task_id))
+      WHERE (j.record_type IN ('symptom', 'observation', 'finding', 'investigation_gap', 'mitigation_summary'))
+  devops_agent_resources_view:
+    dependsOn:
+      views:
+      - devops_agent_journal_records_view
+      - devops_agent_tasks_view
+    data: |-
+      CREATE OR REPLACE VIEW "${athena_database_name}".devops_agent_resources_view AS
+      WITH
+        r AS (
+         SELECT
+           j.payer_id
+         , j.account_id
+         , j.region
+         , j.agent_space_id
+         , j.agent_space_name
+         , j.task_id
+         , j.task_type
+         , t.title task_title
+         , concat(concat(concat(COALESCE(t.title, j.task_id), ' ('), substr(j.task_id, 1, 8)), ')') task_label
+         , j.record_type
+         , j.created_at
+         , res resource
+         FROM
+           (("${athena_database_name}".devops_agent_journal_records_view j
+         CROSS JOIN UNNEST(j.related_resources) u (res))
+         LEFT JOIN "${athena_database_name}".devops_agent_tasks_view t ON (t.task_id = j.task_id))
+         WHERE ((j.record_type IN ('symptom', 'finding', 'investigation_gap')) AND (res IS NOT NULL) AND (res <> ''))
+      )
+      , per_res AS (
+         SELECT
+           account_id
+         , resource
+         , count(DISTINCT task_id) resource_investigations
+         FROM
+           r
+         GROUP BY 1, 2
+      )
+      SELECT
+        r.*
+      , p.resource_investigations
+      , (CASE WHEN (r.resource LIKE 'arn:%') THEN split_part(r.resource, ':', 3) ELSE 'non-ARN' END) resource_service
+      , (CASE WHEN (r.resource LIKE 'arn:%') THEN regexp_extract(r.resource, '[^:/]+$') ELSE r.resource END) resource_name
+      , (CASE WHEN (p.resource_investigations >= 3) THEN '1. Chronic (3+ investigations)' WHEN (p.resource_investigations = 2) THEN '2. Recurring (2)' ELSE '3. Seen once' END) recurrence
+      FROM
+        (r
+      INNER JOIN per_res p ON ((p.account_id = r.account_id) AND (p.resource = r.resource)))
+  devops_agent_chats_view:
+    dependsOn:
+      views:
+      - devops_agent_task_summary_view
+    data: |-
+      CREATE OR REPLACE VIEW "${athena_database_name}".devops_agent_chats_view AS
+      SELECT
+        s.payer_id
+      , s.account_id
+      , s.region
+      , s.agent_space_id
+      , s.agent_space_name
+      , s.task_id chat_id
+      , s.created_at
+      , (CASE WHEN ((s.agent_responses = 0) AND (s.user_messages = 0)) THEN 'Agent-initiated' ELSE 'Operator web app' END) channel
+      , COALESCE(s.chat_title, s.title, '(no title)') chat_title
+      , substr(regexp_replace(COALESCE(s.first_user_message, ''), '\s+', ' '), 1, 300) first_user_message
+      , s.user_messages
+      , s.agent_responses
+      , s.tool_calls
+      , s.tool_errors
+      , s.questions_to_user
+      , s.subagent_runs
+      , NULLIF(s.skills_used_list, '') skills_used
+      , s.custom_agents_used
+      , s.duration_minutes active_minutes
+      , s.journal_records
+      , (CASE WHEN (s.user_messages = 0) THEN 'Agent-initiated (sub-task chat)' WHEN ((lower(s.first_user_message) LIKE '%production risk analysis%') OR (lower(s.first_user_message) LIKE '%release%') OR (lower(s.first_user_message) LIKE '%deploy%')) THEN 'Release readiness review' WHEN (lower(s.first_user_message) LIKE '%skill%') THEN 'Build or edit a skill' WHEN (lower(s.first_user_message) LIKE '%custom agent%') THEN 'Build or edit a custom agent' WHEN (lower(s.first_user_message) LIKE '%investigat%') THEN 'Ask for an investigation' WHEN ((lower(s.first_user_message) LIKE '%cost%') OR (lower(s.first_user_message) LIKE '%pricing%') OR (lower(s.first_user_message) LIKE '%price%') OR (lower(s.first_user_message) LIKE '%bill%')) THEN 'Cost question' WHEN ((lower(s.first_user_message) LIKE '%alarm%') OR (lower(s.first_user_message) LIKE '%error%') OR (lower(s.first_user_message) LIKE '%lambda%') OR (lower(s.first_user_message) LIKE '%log%') OR (lower(s.first_user_message) LIKE '%cloudtrail%') OR (lower(s.first_user_message) LIKE '%metric%') OR (lower(s.first_user_message) LIKE '%event%')) THEN 'Operational question' WHEN (COALESCE(s.first_user_message, '') = '') THEN 'No user message' ELSE 'Other question' END) intent
+      , (CASE WHEN (s.user_messages = 0) THEN '0 messages' WHEN (s.user_messages = 1) THEN '1 message' WHEN (s.user_messages <= 3) THEN '2-3 messages' WHEN (s.user_messages <= 10) THEN '4-10 messages' ELSE '10+ messages' END) depth
+      , (CASE WHEN (s.tool_errors > 0) THEN 'With tool errors' ELSE 'No tool errors' END) error_state
+      , (CASE WHEN (s.questions_to_user > 0) THEN 'Agent asked back' ELSE 'No clarification needed' END) clarification
+      , (CASE WHEN (s.skills_used_list IS NOT NULL) THEN 'Used a skill' ELSE 'No skill' END) skill_state
+      , (CASE WHEN (s.custom_agents_used IS NOT NULL) THEN 'Used a custom agent' ELSE 'Built-in agent only' END) agent_state
+      , hour(s.created_at) hour_of_day
+      , concat(concat(CAST(day_of_week(s.created_at) AS varchar), ' '), date_format(s.created_at, '%a')) weekday
+      FROM
+        "${athena_database_name}".devops_agent_task_summary_view s
+      WHERE (s.task_type = 'CHAT')
