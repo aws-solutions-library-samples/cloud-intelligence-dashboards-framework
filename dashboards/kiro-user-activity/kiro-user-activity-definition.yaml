@@ -1,120 +1,189 @@
 CalculatedFields:
+- DataSetIdentifier: kiro_cur_view
+  Expression: distinctCountOver(ifelse({charge_type} = 'FlatRateSubscription' AND {is_pool_line} = 0, truncDate("MM", {usage_date}),
+    NULL), [{account_id}, {region}, {resource_id}], PRE_AGG)
+  Name: billed_months_in_period
+- DataSetIdentifier: kiro_cur_view
+  Expression: minOver(ifelse({charge_type} = 'FlatRateSubscription', {usage_date}, NULL), [{account_id}, {region}, {resource_id}],
+    PRE_FILTER)
+  Name: first_billed_date
+- DataSetIdentifier: kiro_cur_view
+  Expression: ifelse({inactive_in_period} = 1 AND {charge_type} = 'FlatRateSubscription' AND {is_pool_line} = 0, {unblended_cost},
+    0)
+  Name: idle_subscription_spend
+- DataSetIdentifier: kiro_cur_view
+  Expression: ifelse({period_subscription_cost} > 0 AND {period_active_flag} = 0, 1, 0)
+  Name: inactive_in_period
+- DataSetIdentifier: kiro_cur_view
+  Expression: '{monthly_fee} * {months_idle}'
+  Name: inactivity_cost
+- DataSetIdentifier: kiro_cur_view
+  Expression: ifelse({charge_type} = 'FlatRateSubscription' OR toLower({operation}) = 'credits' OR {charge_type} = 'Fee',
+    {unblended_cost}, 0)
+  Name: kiro_spend
+- DataSetIdentifier: kiro_cur_view
+  Expression: maxOver(ifelse(toLower({operation}) = 'credits' AND {usage_quantity} > 0, {usage_date}, {charge_type} = 'FlatRatePlanCoveredUsage'
+    AND {usage_quantity} > 0, {usage_date}, {activity_credits} > 0, {activity_last_date}, NULL), [{account_id}, {region},
+    {resource_id}], PRE_FILTER)
+  Name: last_activity_date
+- DataSetIdentifier: kiro_cur_view
+  Expression: ifelse({billed_months_in_period} > 0, {period_subscription_cost} / {billed_months_in_period}, 0)
+  Name: monthly_fee
+- DataSetIdentifier: kiro_cur_view
+  Expression: ifelse({months_licensed} - {months_idle} > 0, {months_licensed} - {months_idle}, 0)
+  Name: months_active
+- DataSetIdentifier: kiro_cur_view
+  Expression: "ifelse(\n  isNull({last_activity_date}), dateDiff(truncDate(\"MM\", {first_billed_date}), truncDate(\"MM\"\
+    , {period_end}), \"MM\") + 1,\n  {last_activity_date} < {first_billed_date}, dateDiff(truncDate(\"MM\", {first_billed_date}),\
+    \ truncDate(\"MM\", {period_end}), \"MM\") + 1,\n  {last_activity_date} > {period_end}, {months_in_period},\n  dateDiff(truncDate(\"\
+    MM\", {last_activity_date}), truncDate(\"MM\", {period_end}), \"MM\")\n)"
+  Name: months_idle
+- DataSetIdentifier: kiro_cur_view
+  Expression: dateDiff(truncDate("MM", {period_start}), truncDate("MM", {period_end}), "MM") + 1
+  Name: months_in_period
+- DataSetIdentifier: kiro_cur_view
+  Expression: dateDiff(truncDate("MM", {first_billed_date}), truncDate("MM", {period_end}), "MM") + 1
+  Name: months_licensed
+- DataSetIdentifier: kiro_cur_view
+  Expression: ifelse(toLower({operation}) = 'credits', {unblended_cost}, 0)
+  Name: overage_cost
+- DataSetIdentifier: kiro_cur_view
+  Expression: maxOver(ifelse((toLower({operation}) = 'credits' AND {usage_quantity} > 0) OR ({charge_type} = 'FlatRatePlanCoveredUsage'
+    AND {usage_quantity} > 0) OR {activity_credits} > 0, 1, 0), [{account_id}, {region}, {resource_id}], PRE_AGG)
+  Name: period_active_flag
+- DataSetIdentifier: kiro_cur_view
+  Expression: addDateTime(-1, "DD", addDateTime(1, "MM", truncDate("MM", maxOver({usage_date}, [], PRE_AGG))))
+  Name: period_end
+- DataSetIdentifier: kiro_cur_view
+  Expression: sumOver(ifelse({is_pool_line} = 0, {unblended_cost}, 0), [{account_id}, {region}, {resource_id}], PRE_AGG)
+  Name: period_individual_cost
+- DataSetIdentifier: kiro_cur_view
+  Expression: truncDate("MM", minOver({usage_date}, [], PRE_AGG))
+  Name: period_start
+- DataSetIdentifier: kiro_cur_view
+  Expression: sumOver(ifelse({charge_type} = 'FlatRateSubscription' AND {is_pool_line} = 0, {unblended_cost}, 0), [{account_id},
+    {region}, {resource_id}], PRE_AGG)
+  Name: period_subscription_cost
+- DataSetIdentifier: kiro_cur_view
+  Expression: ifelse({is_pool_line} = 1 AND {charge_type} = 'FlatRateSubscription', {unblended_cost} * 25, 0)
+  Name: pool_credit_grant
+- DataSetIdentifier: kiro_cur_view
+  Expression: sumOver({pool_month_unused}, [{account_id}, {region}], PRE_AGG) + {pool_purchased_balance}
+  Name: pool_credits_available
+- DataSetIdentifier: kiro_cur_view
+  Expression: ifelse({charge_type} = 'FlatRatePlanCoveredUsage', {usage_quantity}, 0)
+  Name: pool_credits_consumed
+- DataSetIdentifier: kiro_cur_view
+  Expression: ifelse({is_credit_addon} = 1, {usage_quantity}, 0)
+  Name: pool_credits_purchased
+- DataSetIdentifier: kiro_cur_view
+  Expression: ifelse(sum({pool_credit_grant}) - sum({pool_credits_consumed}) > 0, sum({pool_credit_grant}) - sum({pool_credits_consumed}),
+    0)
+  Name: pool_credits_unused
+- DataSetIdentifier: kiro_cur_view
+  Expression: ifelse(sum({pool_seat_months}) - distinct_count({pool_seat_key}) > 0, sum({pool_seat_months}) - distinct_count({pool_seat_key}),
+    0)
+  Name: pool_idle_seats
+- DataSetIdentifier: kiro_cur_view
+  Expression: ifelse({is_credit_addon} = 1, {unblended_cost}, 0)
+  Name: pool_purchase_cost
+- DataSetIdentifier: kiro_cur_view
+  Expression: sumOver({pool_credits_purchased}, [{account_id}, {region}], PRE_FILTER) - sumOver({pool_month_purchased_used},
+    [{account_id}, {region}], PRE_FILTER)
+  Name: pool_purchased_balance
+- DataSetIdentifier: kiro_cur_view
+  Expression: ifelse({is_pool_line} = 1 AND {charge_type} = 'FlatRateSubscription', {unblended_cost}, 0)
+  Name: pool_seat_cost
+- DataSetIdentifier: kiro_cur_view
+  Expression: ifelse({charge_type} = 'FlatRatePlanCoveredUsage' AND {usage_quantity} > 0, concat({account_id}, '|', {region},
+    '|', {resource_id}), NULL)
+  Name: pool_seat_key
+- DataSetIdentifier: kiro_cur_view
+  Expression: ifelse({is_pool_line} = 1 AND {charge_type} = 'FlatRateSubscription', {usage_quantity}, 0)
+  Name: pool_seat_months
+- DataSetIdentifier: kiro_cur_view
+  Expression: sum({pool_credit_grant}) + sum({pool_credits_purchased})
+  Name: pool_total_credits
+- DataSetIdentifier: kiro_cur_view
+  Expression: '{pool_credits_unused} * 0.04'
+  Name: pool_unused_value
+- DataSetIdentifier: kiro_cur_view
+  Expression: ifelse(sum({pool_credit_grant}) > 0, sum({pool_credits_consumed}) / sum({pool_credit_grant}), 0)
+  Name: pool_utilization_pct
+- DataSetIdentifier: kiro_cur_view
+  Expression: concat({account_id}, '|', {region}, '|', {resource_id})
+  Name: subscription_key
+- DataSetIdentifier: kiro_cur_view
+  Expression: ifelse({is_pool_line} = 1, 'Credit Pool', 'Individual Subscription')
+  Name: subscription_model
 - DataSetIdentifier: kiro_user_activity
-  Expression: ifelse({monthly_plan_credits} > 0 AND {monthly_plan_utilization_pct} >= 0.75, 1, 0)
+  Expression: '{credits_used_num}'
+  Name: Credits used
+- DataSetIdentifier: kiro_user_activity
+  Expression: '{overage_credits_used_num}'
+  Name: Overage credits
+- DataSetIdentifier: kiro_user_activity
+  Expression: ifelse({monthly_plan_credits} > 0 AND {monthly_plan_utilization_pct} >= 0.80, 1, 0)
   Name: at_risk_flag
 - DataSetIdentifier: kiro_user_activity
-  Expression: ifelse({monthly_plan_credits} > 0 AND {monthly_plan_utilization_pct} < 0.25, 1,
-    0)
-  Name: underutilized_flag
+  Expression: ifelse(truncDate("MM", {usage_date}) < truncDate("MM", now()), 1, 0)
+  Name: month_is_closed
 - DataSetIdentifier: kiro_user_activity
-  Expression: maxOver({plan_credits}, [{userid}, truncDate("MM", {usage_date})], PRE_AGG)
+  Expression: ifelse(sumOver({total_messages_num}, [{account_id}, {region}, userid, truncDate("MM", {usage_date})], PRE_AGG)
+    > 0, sumOver({credits_used_num}, [{account_id}, {region}, userid, truncDate("MM", {usage_date})], PRE_AGG) / sumOver({total_messages_num},
+    [{account_id}, {region}, userid, truncDate("MM", {usage_date})], PRE_AGG), 0)
+  Name: monthly_credits_per_message
+- DataSetIdentifier: kiro_user_activity
+  Expression: maxOver({is_pooled}, [{account_id}, {region}, {userid}, truncDate("MM", {usage_date})], PRE_AGG)
+  Name: monthly_is_pooled
+- DataSetIdentifier: kiro_user_activity
+  Expression: sumOver({overage_credits_used_num}, [{account_id}, {region}, userid, truncDate("MM", {usage_date})], PRE_AGG)
+  Name: monthly_overage_credits
+- DataSetIdentifier: kiro_user_activity
+  Expression: ifelse({monthly_tier_key} = 'free', 'Kiro Free', {monthly_tier_key} = 'pro', 'Kiro Pro', {monthly_tier_key}
+    = 'proplus', 'Kiro Pro+', {monthly_tier_key} = 'promax', 'Kiro Pro Max', {monthly_tier_key} = 'power', 'Kiro Power', {monthly_tier_key}
+    = 'pooling', 'Credit pooling', 'Unknown plan')
+  Name: monthly_plan
+- DataSetIdentifier: kiro_user_activity
+  Expression: maxOver({plan_credits}, [{account_id}, {region}, {userid}, truncDate("MM", {usage_date})], PRE_AGG)
   Name: monthly_plan_credits
 - DataSetIdentifier: kiro_user_activity
-  Expression: >-
-    ifelse(
-      {monthly_plan_credits} = 10000, 'POWER',
-      {monthly_plan_credits} = 5000, 'PRO_MAX',
-      {monthly_plan_credits} = 2000, 'PRO_PLUS',
-      {monthly_plan_credits} = 1000, 'PRO',
-      {monthly_plan_credits} = 50, 'FREE',
-      'Unknown Tier'
-    )
+  Expression: ifelse({monthly_plan_credits} > 0, sumOver({credits_used_num}, [{account_id}, {region}, userid, truncDate("MM",
+    {usage_date})], PRE_AGG) / {monthly_plan_credits}, 0)
+  Name: monthly_plan_utilization_pct
+- DataSetIdentifier: kiro_user_activity
+  Expression: maxOver({pooled_no_limit_flag}, [{account_id}, {region}, {userid}, truncDate("MM", {usage_date})], PRE_AGG)
+  Name: monthly_pooled_no_limit
+- DataSetIdentifier: kiro_user_activity
+  Expression: "ifelse(\n  {monthly_is_pooled} = 1, 'POOLING',\n  {monthly_plan_credits} = 10000, 'POWER',\n  {monthly_plan_credits}\
+    \ = 5000, 'PRO_MAX',\n  {monthly_plan_credits} = 2000, 'PRO_PLUS',\n  {monthly_plan_credits} = 1000, 'PRO',\n  {monthly_plan_credits}\
+    \ = 50, 'FREE',\n  'Unknown Tier'\n)"
   Name: monthly_tier
 - DataSetIdentifier: kiro_user_activity
   Expression: replace(replace(replace(toLower({monthly_tier}), '_', ''), '-', ''), ' ', '')
   Name: monthly_tier_key
 - DataSetIdentifier: kiro_user_activity
-  Expression: ifelse({monthly_plan_credits} > 0, sumOver({credits_used_num}, [userid, truncDate("MM",
-    {usage_date})], PRE_AGG) / {monthly_plan_credits}, 0)
-  Name: monthly_plan_utilization_pct
+  Expression: ifelse({tier_key} = 'free', 'Kiro Free', {tier_key} = 'pro', 'Kiro Pro', {tier_key} = 'proplus', 'Kiro Pro+',
+    {tier_key} = 'promax', 'Kiro Pro Max', {tier_key} = 'power', 'Kiro Power', {tier_key} = 'pooling', 'Credit pooling', 'Unknown
+    plan')
+  Name: plan
 - DataSetIdentifier: kiro_user_activity
-  Expression: sumOver({overage_credits_used_num}, [userid, truncDate("MM", {usage_date})],
-    PRE_AGG)
-  Name: monthly_overage_credits
+  Expression: concat({account_id}, '|', {region})
+  Name: profile_key
 - DataSetIdentifier: kiro_user_activity
-  Expression: ifelse(sumOver({total_messages_num}, [userid, truncDate("MM", {usage_date})],
-    PRE_AGG) > 0, sumOver({credits_used_num}, [userid, truncDate("MM", {usage_date})],
-    PRE_AGG) / sumOver({total_messages_num}, [userid, truncDate("MM", {usage_date})],
-    PRE_AGG), 0)
-  Name: monthly_credits_per_message
+  Expression: distinctCountOver({profile_key}, [{userid}], PRE_AGG)
+  Name: profiles_per_user
 - DataSetIdentifier: kiro_user_activity
-  Expression: >-
-    ifelse(
-      {monthly_plan_credits} = 0, 'Unknown Tier',
-      {monthly_overage_credits} > 0,
-        ifelse({monthly_tier_key} = 'power', 'Review Overage Settings', 'Upgrade Candidate'),
-      {monthly_plan_utilization_pct} < 0.3 AND {monthly_tier_key} <> 'pro' AND {monthly_tier_key} <> 'free',
-        'Downgrade Candidate',
-      'Right-Sized'
-    )
+  Expression: "ifelse(\n  {monthly_is_pooled} = 1,\n    ifelse(\n      {monthly_pooled_no_limit} = 1, 'Pooled - Set Limit',\n\
+    \      {monthly_plan_utilization_pct} >= 0.80, 'Pooled - Raise Limit',\n      {monthly_plan_utilization_pct} < 0.25 AND\
+    \ {month_is_closed} = 1, 'Pooled - Lower Limit',\n      'Pooled - Right-Sized'\n    ),\n  {monthly_plan_credits} = 0,\
+    \ 'Unknown Tier',\n  {monthly_overage_credits} > 0,\n    ifelse({monthly_tier_key} = 'power', 'Review Overage Settings',\
+    \ 'Upgrade Candidate'),\n  {monthly_plan_utilization_pct} < 0.25 AND {month_is_closed} = 1 AND {monthly_tier_key} <> 'pro'\
+    \ AND {monthly_tier_key} <> 'free',\n    'Downgrade Candidate',\n  'Right-Sized'\n)"
   Name: tier_recommendation_monthly
-- DataSetIdentifier: kiro_cur_view
-  Expression: concat({account_id}, '|', {resource_id})
-  Name: subscription_key
-- DataSetIdentifier: kiro_cur_view
-  Expression: sumOver(ifelse(toLower({operation}) = 'monthly-subscription', {unblended_cost}, 0), [{account_id},
-    {resource_id}], PRE_AGG)
-  Name: period_subscription_cost
-- DataSetIdentifier: kiro_cur_view
-  Expression: maxOver(ifelse((toLower({operation}) = 'credits' AND {usage_quantity} > 0) OR {activity_credits}
-    > 0, 1, 0), [{account_id}, {resource_id}], PRE_AGG)
-  Name: period_active_flag
-- DataSetIdentifier: kiro_cur_view
-  Expression: ifelse({period_total_cost} > 0 AND {period_active_flag} = 0, 1, 0)
-  Name: inactive_in_period
-- DataSetIdentifier: kiro_cur_view
-  Expression: sumOver({unblended_cost}, [{account_id}, {resource_id}], PRE_AGG)
-  Name: period_total_cost
-- DataSetIdentifier: kiro_cur_view
-  Expression: ifelse(toLower({operation}) = 'credits', {unblended_cost}, 0)
-  Name: overage_cost
-- DataSetIdentifier: kiro_cur_view
-  Expression: maxOver(ifelse(toLower({operation}) = 'credits' AND {usage_quantity} > 0, {usage_date},
-    {activity_credits} > 0, {activity_last_date}, NULL), [{account_id}, {resource_id}], PRE_FILTER)
-  Name: last_activity_date
-- DataSetIdentifier: kiro_cur_view
-  Expression: truncDate("MM", minOver({usage_date}, [], PRE_AGG))
-  Name: period_start
-- DataSetIdentifier: kiro_cur_view
-  Expression: addDateTime(-1, "DD", addDateTime(1, "MM", truncDate("MM", maxOver({usage_date},
-    [], PRE_AGG))))
-  Name: period_end
-- DataSetIdentifier: kiro_cur_view
-  Expression: minOver(ifelse(toLower({operation}) = 'monthly-subscription', {usage_date}, NULL), [{account_id},
-    {resource_id}], PRE_FILTER)
-  Name: first_billed_date
-- DataSetIdentifier: kiro_cur_view
-  Expression: distinctCountOver(ifelse(toLower({operation}) = 'monthly-subscription', truncDate("MM", {usage_date}),
-    NULL), [{account_id}, {resource_id}], PRE_AGG)
-  Name: billed_months_in_period
-- DataSetIdentifier: kiro_cur_view
-  Expression: ifelse({billed_months_in_period} > 0, {period_subscription_cost} / {billed_months_in_period},
-    0)
-  Name: monthly_fee
-- DataSetIdentifier: kiro_cur_view
-  Expression: >-
-    ifelse(
-      isNull({last_activity_date}), dateDiff(truncDate("MM", {first_billed_date}), truncDate("MM", {period_end}), "MM") + 1,
-      {last_activity_date} < {first_billed_date}, dateDiff(truncDate("MM", {first_billed_date}), truncDate("MM", {period_end}), "MM") + 1,
-      {last_activity_date} > {period_end}, {months_in_period},
-      dateDiff(truncDate("MM", {last_activity_date}), truncDate("MM", {period_end}), "MM")
-    )
-  Name: months_idle
-- DataSetIdentifier: kiro_cur_view
-  Expression: dateDiff(truncDate("MM", {period_start}), truncDate("MM", {period_end}), "MM")
-    + 1
-  Name: months_in_period
-- DataSetIdentifier: kiro_cur_view
-  Expression: '{monthly_fee} * {months_idle}'
-  Name: inactivity_cost
-- DataSetIdentifier: kiro_cur_view
-  Expression: dateDiff(truncDate("MM", {first_billed_date}), truncDate("MM", {period_end}),
-    "MM") + 1
-  Name: months_licensed
-- DataSetIdentifier: kiro_cur_view
-  Expression: ifelse({months_licensed} - {months_idle} > 0, {months_licensed} - {months_idle},
-    0)
-  Name: months_active
+- DataSetIdentifier: kiro_user_activity
+  Expression: ifelse({monthly_plan_credits} > 0 AND {monthly_plan_utilization_pct} < 0.25, 1, 0)
+  Name: underutilized_flag
 ColumnConfigurations:
 - Column:
     ColumnName: credits_per_message
@@ -244,6 +313,35 @@ FilterGroups:
     AllSheets: {}
   Status: ENABLED
 - CrossDataset: ALL_DATASETS
+  FilterGroupId: fg-region
+  Filters:
+  - CategoryFilter:
+      Column:
+        ColumnName: region
+        DataSetIdentifier: kiro_user_activity
+      Configuration:
+        FilterListConfiguration:
+          MatchOperator: CONTAINS
+          NullOption: NON_NULLS_ONLY
+          SelectAllOptions: FILTER_ALL_VALUES
+      DefaultFilterControlConfiguration:
+        ControlOptions:
+          DefaultDropdownOptions:
+            DisplayOptions:
+              SelectAllOptions:
+                Visibility: VISIBLE
+              TitleOptions:
+                FontConfiguration:
+                  FontSize:
+                    Relative: MEDIUM
+                Visibility: VISIBLE
+            Type: MULTI_SELECT
+        Title: Region
+      FilterId: filter-region
+  ScopeConfiguration:
+    AllSheets: {}
+  Status: ENABLED
+- CrossDataset: ALL_DATASETS
   FilterGroupId: fg-user
   Filters:
   - CategoryFilter:
@@ -302,6 +400,35 @@ FilterGroups:
     AllSheets: {}
   Status: ENABLED
 - CrossDataset: SINGLE_DATASET
+  FilterGroupId: fg-subscription-model
+  Filters:
+  - CategoryFilter:
+      Column:
+        ColumnName: subscription_model
+        DataSetIdentifier: kiro_user_activity
+      Configuration:
+        FilterListConfiguration:
+          MatchOperator: CONTAINS
+          NullOption: NON_NULLS_ONLY
+          SelectAllOptions: FILTER_ALL_VALUES
+      DefaultFilterControlConfiguration:
+        ControlOptions:
+          DefaultDropdownOptions:
+            DisplayOptions:
+              SelectAllOptions:
+                Visibility: VISIBLE
+              TitleOptions:
+                FontConfiguration:
+                  FontSize:
+                    Relative: MEDIUM
+                Visibility: VISIBLE
+            Type: MULTI_SELECT
+        Title: Subscription model
+      FilterId: filter-subscription-model
+  ScopeConfiguration:
+    AllSheets: {}
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
   FilterGroupId: fg-client-type
   Filters:
   - CategoryFilter:
@@ -348,6 +475,46 @@ FilterGroups:
         SheetId: 40968fcc-5b4e-4e37-990e-0b4d73d00a1d
         VisualIds:
         - a50caeef-2e66-4531-b4a1-45dc3647be77
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: fg-pool-lines-only
+  Filters:
+  - NumericEqualityFilter:
+      Column:
+        ColumnName: is_pool_line
+        DataSetIdentifier: kiro_cur_view
+      FilterId: filter-is-pool-line
+      MatchOperator: EQUALS
+      NullOption: NON_NULLS_ONLY
+      Value: 1.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: c3f1a7d2-5e84-4b16-9a03-7d2e8f41b6c9
+        VisualIds:
+        - table-pool-by-account
+        - table-credit-ledger
+        - chart-pool-ring
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: fg-exec-under
+  Filters:
+  - NumericEqualityFilter:
+      Column:
+        ColumnName: underutilized_flag
+        DataSetIdentifier: kiro_user_activity
+      FilterId: filter-exec-under
+      MatchOperator: EQUALS
+      NullOption: NON_NULLS_ONLY
+      Value: 1.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: 8b044d5a-3941-4e30-be58-fa08a3770aba
+        VisualIds:
+        - kpi-exec-under
   Status: ENABLED
 - CrossDataset: SINGLE_DATASET
   FilterGroupId: fg-users-at-risk
@@ -417,7 +584,7 @@ FilterGroups:
   Filters:
   - NumericRangeFilter:
       Column:
-        ColumnName: period_total_cost
+        ColumnName: period_individual_cost
         DataSetIdentifier: kiro_cur_view
       FilterId: filter-kiro-current-subs-exec
       IncludeMinimum: false
@@ -431,15 +598,35 @@ FilterGroups:
         SheetId: 8b044d5a-3941-4e30-be58-fa08a3770aba
         VisualIds:
         - kpi-total-subs
-        - kpi-active-users
         - kpi-inactive-users
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: fg-kiro-current-subs-exec-s1
+  Filters:
+  - NumericRangeFilter:
+      Column:
+        ColumnName: period_individual_cost
+        DataSetIdentifier: kiro_cur_view
+      FilterId: filter-kiro-current-subs-exec-s1
+      IncludeMinimum: false
+      NullOption: NON_NULLS_ONLY
+      RangeMinimum:
+        StaticValue: 0.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: 6be25593-1f88-4d18-891d-5b8aa3828fa6
+        VisualIds:
+        - kpi-active-users
+        - kpi-ue-total-subs
   Status: ENABLED
 - CrossDataset: SINGLE_DATASET
   FilterGroupId: fg-kiro-current-subs-engagement
   Filters:
   - NumericRangeFilter:
       Column:
-        ColumnName: period_total_cost
+        ColumnName: period_individual_cost
         DataSetIdentifier: kiro_cur_view
       FilterId: filter-kiro-current-subs-engagement
       IncludeMinimum: false
@@ -470,7 +657,7 @@ FilterGroups:
     SelectedSheets:
       SheetVisualScopingConfigurations:
       - Scope: SELECTED_VISUALS
-        SheetId: 8b044d5a-3941-4e30-be58-fa08a3770aba
+        SheetId: 6be25593-1f88-4d18-891d-5b8aa3828fa6
         VisualIds:
         - kpi-active-users
   Status: ENABLED
@@ -512,6 +699,122 @@ FilterGroups:
         VisualIds:
         - table-inactive-users
   Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: fg-pool-active-seats
+  Filters:
+  - NumericEqualityFilter:
+      Column:
+        ColumnName: is_pooled
+        DataSetIdentifier: kiro_user_activity
+      FilterId: filter-pool-active-seats
+      MatchOperator: EQUALS
+      NullOption: NON_NULLS_ONLY
+      Value: 1.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: c3f1a7d2-5e84-4b16-9a03-7d2e8f41b6c9
+        VisualIds:
+        - chart-pool-by-user
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: fg-credit-purchases-only
+  Filters:
+  - NumericEqualityFilter:
+      Column:
+        ColumnName: is_credit_addon
+        DataSetIdentifier: kiro_cur_view
+      FilterId: filter-is-credit-addon
+      MatchOperator: EQUALS
+      NullOption: NON_NULLS_ONLY
+      Value: 1.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: c3f1a7d2-5e84-4b16-9a03-7d2e8f41b6c9
+        VisualIds:
+        - table-credit-purchases
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: fg-pool-lines-only-ue
+  Filters:
+  - NumericEqualityFilter:
+      Column:
+        ColumnName: is_pool_line
+        DataSetIdentifier: kiro_cur_view
+      FilterId: filter-is-pool-line-ue
+      MatchOperator: EQUALS
+      NullOption: NON_NULLS_ONLY
+      Value: 1.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: 6be25593-1f88-4d18-891d-5b8aa3828fa6
+        VisualIds:
+        - kpi-ue-total-seats
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: fg-pool-active-seats-ue
+  Filters:
+  - NumericEqualityFilter:
+      Column:
+        ColumnName: is_pooled
+        DataSetIdentifier: kiro_user_activity
+      FilterId: filter-pool-active-seats-ue
+      MatchOperator: EQUALS
+      NullOption: NON_NULLS_ONLY
+      Value: 1.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: 6be25593-1f88-4d18-891d-5b8aa3828fa6
+        VisualIds:
+        - kpi-ue-active-seats
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: fg-seats-consumed
+  Filters:
+  - NumericRangeFilter:
+      Column:
+        ColumnName: credits_used_num
+        DataSetIdentifier: kiro_user_activity
+      FilterId: filter-seats-consumed
+      IncludeMinimum: false
+      NullOption: NON_NULLS_ONLY
+      RangeMinimum:
+        StaticValue: 0.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: 6be25593-1f88-4d18-891d-5b8aa3828fa6
+        VisualIds:
+        - kpi-ue-active-seats
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: fg-duplicate-users
+  Filters:
+  - NumericRangeFilter:
+      Column:
+        ColumnName: profiles_per_user
+        DataSetIdentifier: kiro_user_activity
+      FilterId: filter-duplicate-users
+      IncludeMinimum: true
+      NullOption: NON_NULLS_ONLY
+      RangeMinimum:
+        StaticValue: 2.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: 6be25593-1f88-4d18-891d-5b8aa3828fa6
+        VisualIds:
+        - table-duplicate-users
+  Status: ENABLED
 ParameterDeclarations: []
 Sheets:
 - ContentType: INTERACTIVE
@@ -520,8 +823,14 @@ Sheets:
       FilterControlId: fc-date-1
       SourceFilterId: filter-date
   - CrossSheet:
+      FilterControlId: fc-subscription-model-1
+      SourceFilterId: filter-subscription-model
+  - CrossSheet:
       FilterControlId: fc-account-1
       SourceFilterId: filter-account-id
+  - CrossSheet:
+      FilterControlId: fc-region-1
+      SourceFilterId: filter-region
   - CrossSheet:
       FilterControlId: fc-user-1
       SourceFilterId: filter-user
@@ -544,94 +853,221 @@ Sheets:
           ElementId: bf7f0bcb-5618-40f2-b256-c858633a5218
           ElementType: TEXT_BOX
           RowIndex: 0
-          RowSpan: 3
+          RowSpan: 4
         - ColumnIndex: 0
-          ColumnSpan: 6
-          ElementId: kpi-total-subs
+          ColumnSpan: 9
+          ElementId: kpi-kiro-spend
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 4
           RowSpan: 3
-        - ColumnIndex: 6
-          ColumnSpan: 6
-          ElementId: kpi-active-users
+        - ColumnIndex: 9
+          ColumnSpan: 9
+          ElementId: kpi-idle-spend
           ElementType: VISUAL
-          RowIndex: 3
-          RowSpan: 3
-        - ColumnIndex: 12
-          ColumnSpan: 6
-          ElementId: kpi-inactive-users
-          ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 4
           RowSpan: 3
         - ColumnIndex: 18
-          ColumnSpan: 6
-          ElementId: 5ed267ef-42db-4175-ae58-15852829ce13
+          ColumnSpan: 9
+          ElementId: kpi-exec-under
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 4
           RowSpan: 3
-        - ColumnIndex: 24
-          ColumnSpan: 6
-          ElementId: de966e5f-2d57-4931-8e15-dc8bd47cbdea
+        - ColumnIndex: 27
+          ColumnSpan: 9
+          ElementId: kpi-pool-util-exec
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 4
           RowSpan: 3
-        - ColumnIndex: 30
-          ColumnSpan: 6
-          ElementId: a400ed3d-9038-4a09-a22d-4a9c92a2da12
+        - ColumnIndex: 0
+          ColumnSpan: 9
+          ElementId: kpi-total-subs
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 7
+          RowSpan: 3
+        - ColumnIndex: 9
+          ColumnSpan: 9
+          ElementId: kpi-inactive-users
+          ElementType: VISUAL
+          RowIndex: 7
+          RowSpan: 3
+        - ColumnIndex: 18
+          ColumnSpan: 9
+          ElementId: kpi-exec-total-seats
+          ElementType: VISUAL
+          RowIndex: 7
+          RowSpan: 3
+        - ColumnIndex: 27
+          ColumnSpan: 9
+          ElementId: kpi-exec-idle-seats
+          ElementType: VISUAL
+          RowIndex: 7
           RowSpan: 3
         - ColumnIndex: 0
           ColumnSpan: 8
           ElementId: 7910f186-0b2e-4d42-8ca1-3f61968e7c21
           ElementType: VISUAL
-          RowIndex: 6
+          RowIndex: 10
           RowSpan: 10
         - ColumnIndex: 8
           ColumnSpan: 28
           ElementId: b8f44aa5-2af1-4796-940f-8d7de571b595
           ElementType: VISUAL
-          RowIndex: 6
+          RowIndex: 10
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 8
           ElementId: f7f9dcd6-2572-4849-a5c8-c037454edbfc
           ElementType: VISUAL
-          RowIndex: 16
+          RowIndex: 20
           RowSpan: 9
         - ColumnIndex: 8
           ColumnSpan: 28
           ElementId: 48b9b262-67d7-4e07-bd1f-5442f1374645
           ElementType: VISUAL
-          RowIndex: 16
+          RowIndex: 20
           RowSpan: 9
         - ColumnIndex: 0
           ColumnSpan: 8
           ElementId: 7a8495fb-ee61-4876-a8e3-39fbaa223aeb
           ElementType: VISUAL
-          RowIndex: 25
+          RowIndex: 29
           RowSpan: 9
         - ColumnIndex: 8
           ColumnSpan: 28
           ElementId: b7ef9535-2a44-404f-92c4-6c17b3b231ab
           ElementType: VISUAL
-          RowIndex: 25
+          RowIndex: 29
           RowSpan: 9
   Name: Executive Summary
   SheetId: 8b044d5a-3941-4e30-be58-fa08a3770aba
   TextBoxes:
-  - Content: |-
-      <text-box>
-        &#128197; Kiro bills per calendar month - plans and credit allowances reset on the 1st.
-        <br/>
-        &#128270; Billing period scopes every widget here and opens on the previous month. Use whole months; partial windows understate usage and can miss billing lines.
-        <br/>
-        &#128179; From billing: Total = licences billed in the period, Active = consumed credits, Idle = billed but unused. Active + Idle = Total.
-        <br/>
-        &#128100; From the activity report: Active Users, Total Messages, Credits Used, Overage Credits. A different population from the licence counts, so they will not tie.
-      </text-box>
+  - Content: "<text-box>\n  &#128197; Kiro bills per calendar month; allowances reset on the 1st. Billing period opens on\
+      \ last month - the current month reads as month-to-date.\n  <br/>\n  &#128176; <b>Kiro Spend</b> is subscription charges\
+      \ under both models plus credit charges. <b>Idle Subscription Spend</b> is what unused individual subscriptions cost;\
+      \ a pool seat carries no user, so it cannot be judged idle this way.\n  <br/>\n  &#128101; <b>Subscriptions</b> are\
+      \ the individual plans, priced per user; <b>Seats</b> are credit pooling, priced per seat and counted as seat-months.\
+      \ Total against idle is the reclaim gap in each, and a part-month shows <b>Idle Seats</b> as 0 rather than negative.\n\
+      \  <br/>\n  &#128202; <b>Pool Utilization %</b> covers pools only; <b>Users Below 25% of Plan</b> is the individual\
+      \ equivalent, meaningful once a month has closed. Subscription counts come from billing and usage from the activity\
+      \ report, so the two do not tie.\n</text-box>"
     SheetTextBoxId: bf7f0bcb-5618-40f2-b256-c858633a5218
   Visuals:
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              AggregationFunction:
+                SimpleNumericalAggregation: SUM
+              Column:
+                ColumnName: kiro_spend
+                DataSetIdentifier: kiro_cur_view
+              FieldId: kpi-kiro-spend-val
+              FormatConfiguration:
+                FormatConfiguration:
+                  CurrencyDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 0
+                    SeparatorConfiguration:
+                      DecimalSeparator: DOT
+                      ThousandsSeparator:
+                        Symbol: COMMA
+                        Visibility: VISIBLE
+                    Symbol: USD
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Kiro Spend</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: kpi-kiro-spend
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              AggregationFunction:
+                SimpleNumericalAggregation: SUM
+              Column:
+                ColumnName: idle_subscription_spend
+                DataSetIdentifier: kiro_cur_view
+              FieldId: kpi-idle-spend-val
+              FormatConfiguration:
+                FormatConfiguration:
+                  CurrencyDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 0
+                    SeparatorConfiguration:
+                      DecimalSeparator: DOT
+                      ThousandsSeparator:
+                        Symbol: COMMA
+                        Visibility: VISIBLE
+                    Symbol: USD
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Idle Subscription Spend</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: kpi-idle-spend
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              Column:
+                ColumnName: pool_utilization_pct
+                DataSetIdentifier: kiro_cur_view
+              FieldId: kpi-pool-util-exec-val
+              FormatConfiguration:
+                FormatConfiguration:
+                  PercentageDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 1
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Pool Utilization %</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: kpi-pool-util-exec
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - CategoricalMeasureField:
+              AggregationFunction: DISTINCT_COUNT
+              Column:
+                ColumnName: userid
+                DataSetIdentifier: kiro_user_activity
+              FieldId: kpi-exec-under-val
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Users Below 25% of Plan</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: kpi-exec-under
   - KPIVisual:
       Actions: []
       ChartConfiguration:
@@ -653,39 +1089,9 @@ Sheets:
         Visibility: HIDDEN
       Title:
         FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Total Kiro Subscriptions</inline>
-            </visual-title>
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Total Kiro Subscriptions</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: kpi-total-subs
-  - KPIVisual:
-      Actions: []
-      ChartConfiguration:
-        FieldWells:
-          TargetValues: []
-          TrendGroups: []
-          Values:
-          - CategoricalMeasureField:
-              AggregationFunction: DISTINCT_COUNT
-              Column:
-                ColumnName: subscription_key
-                DataSetIdentifier: kiro_cur_view
-              FieldId: kpi-active-users-val
-        KPIOptions:
-          PrimaryValueDisplayType: ACTUAL
-        SortConfiguration: {}
-      ColumnHierarchies: []
-      Subtitle:
-        Visibility: HIDDEN
-      Title:
-        FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Active Kiro Licences</inline>
-            </visual-title>
-        Visibility: VISIBLE
-      VisualId: kpi-active-users
   - KPIVisual:
       Actions: []
       ChartConfiguration:
@@ -714,10 +1120,7 @@ Sheets:
         Visibility: HIDDEN
       Title:
         FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Idle Kiro Licences</inline>
-            </visual-title>
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Idle Subscriptions</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: kpi-inactive-users
   - BarChartVisual:
@@ -736,6 +1139,15 @@ Sheets:
         Trigger: DATA_POINT_CLICK
       ChartConfiguration:
         BarsArrangement: STACKED
+        CategoryLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: usage_date
+                DataSetIdentifier: kiro_user_activity
+              FieldId: col-report-date.2.1783435216420
+            CustomLabel: Date
+          Visibility: VISIBLE
         DataLabels:
           Overlap: DISABLE_OVERLAP
           Visibility: VISIBLE
@@ -763,7 +1175,8 @@ Sheets:
                   DataSetIdentifier: kiro_user_activity
                 FieldId: field-model-msgs-d1
         Legend:
-          Width: 64px
+          Position: BOTTOM
+          Visibility: VISIBLE
         Orientation: VERTICAL
         SortConfiguration:
           CategoryItemsLimit:
@@ -796,6 +1209,15 @@ Sheets:
             TooltipTitleType: PRIMARY_VALUE
           SelectedTooltipType: BASIC
           TooltipVisibility: VISIBLE
+        ValueLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: model_messages_num
+                DataSetIdentifier: kiro_user_activity
+              FieldId: field-model-msgs-d1
+            CustomLabel: Messages
+          Visibility: VISIBLE
       ColumnHierarchies:
       - DateTimeHierarchy:
           DrillDownFilters: []
@@ -804,10 +1226,7 @@ Sheets:
         Visibility: VISIBLE
       Title:
         FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Messages by Model</inline>
-            </visual-title>
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Messages by Model</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: b7ef9535-2a44-404f-92c4-6c17b3b231ab
   - BarChartVisual:
@@ -826,6 +1245,15 @@ Sheets:
         Trigger: DATA_POINT_CLICK
       ChartConfiguration:
         BarsArrangement: STACKED
+        CategoryLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: usage_date
+                DataSetIdentifier: kiro_user_activity
+              FieldId: col-report-date.1.1783435188825
+            CustomLabel: Date
+          Visibility: VISIBLE
         DataLabels:
           Overlap: DISABLE_OVERLAP
           Visibility: VISIBLE
@@ -841,7 +1269,7 @@ Sheets:
             Colors:
             - CategoricalDimensionField:
                 Column:
-                  ColumnName: subscription_tier
+                  ColumnName: plan
                   DataSetIdentifier: kiro_user_activity
                 FieldId: 143318b6-a4fb-4a0d-9a98-e510a387c36c.subscription_tier.2.1783435360952
             Values:
@@ -853,7 +1281,8 @@ Sheets:
                   DataSetIdentifier: kiro_user_activity
                 FieldId: field-credits-d1
         Legend:
-          Width: 64px
+          Position: BOTTOM
+          Visibility: VISIBLE
         Orientation: VERTICAL
         SortConfiguration:
           CategoryItemsLimit:
@@ -882,6 +1311,15 @@ Sheets:
             TooltipTitleType: PRIMARY_VALUE
           SelectedTooltipType: BASIC
           TooltipVisibility: VISIBLE
+        ValueLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: credits_used_num
+                DataSetIdentifier: kiro_user_activity
+              FieldId: field-credits-d1
+            CustomLabel: Credits used
+          Visibility: VISIBLE
       ColumnHierarchies:
       - DateTimeHierarchy:
           DrillDownFilters: []
@@ -890,10 +1328,7 @@ Sheets:
         Visibility: VISIBLE
       Title:
         FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Credits by Subscription Tier</inline>
-            </visual-title>
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Credits by Plan</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: 48b9b262-67d7-4e07-bd1f-5442f1374645
   - PieChartVisual:
@@ -962,100 +1397,9 @@ Sheets:
         Visibility: HIDDEN
       Title:
         FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Active Users by Client Type</inline>
-            </visual-title>
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Active Users by Client Type</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: 7910f186-0b2e-4d42-8ca1-3f61968e7c21
-  - KPIVisual:
-      Actions: []
-      ChartConfiguration:
-        FieldWells:
-          TargetValues: []
-          TrendGroups: []
-          Values:
-          - NumericalMeasureField:
-              AggregationFunction:
-                SimpleNumericalAggregation: SUM
-              Column:
-                ColumnName: total_messages_num
-                DataSetIdentifier: kiro_user_activity
-              FieldId: kpi-msgs-val
-        SortConfiguration: {}
-      ColumnHierarchies: []
-      Subtitle:
-        Visibility: VISIBLE
-      Title:
-        FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Total Messages</inline>
-            </visual-title>
-        Visibility: VISIBLE
-      VisualId: 5ed267ef-42db-4175-ae58-15852829ce13
-  - KPIVisual:
-      Actions: []
-      ChartConfiguration:
-        FieldWells:
-          TargetValues: []
-          TrendGroups: []
-          Values:
-          - NumericalMeasureField:
-              AggregationFunction:
-                SimpleNumericalAggregation: SUM
-              Column:
-                ColumnName: credits_used_num
-                DataSetIdentifier: kiro_user_activity
-              FieldId: kpi-credits-val
-              FormatConfiguration:
-                FormatConfiguration:
-                  NumberDisplayFormatConfiguration:
-                    DecimalPlacesConfiguration:
-                      DecimalPlaces: 0
-        SortConfiguration: {}
-      ColumnHierarchies: []
-      Subtitle:
-        Visibility: VISIBLE
-      Title:
-        FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Credits Used</inline>
-            </visual-title>
-        Visibility: VISIBLE
-      VisualId: de966e5f-2d57-4931-8e15-dc8bd47cbdea
-  - KPIVisual:
-      Actions: []
-      ChartConfiguration:
-        FieldWells:
-          TargetValues: []
-          TrendGroups: []
-          Values:
-          - NumericalMeasureField:
-              AggregationFunction:
-                SimpleNumericalAggregation: SUM
-              Column:
-                ColumnName: overage_credits_used_num
-                DataSetIdentifier: kiro_user_activity
-              FieldId: kpi-overage-val
-              FormatConfiguration:
-                FormatConfiguration:
-                  NumberDisplayFormatConfiguration:
-                    DecimalPlacesConfiguration:
-                      DecimalPlaces: 0
-        SortConfiguration: {}
-      ColumnHierarchies: []
-      Subtitle:
-        Visibility: VISIBLE
-      Title:
-        FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Overage Credits</inline>
-            </visual-title>
-        Visibility: VISIBLE
-      VisualId: a400ed3d-9038-4a09-a22d-4a9c92a2da12
   - BarChartVisual:
       Actions:
       - ActionOperations:
@@ -1074,6 +1418,15 @@ Sheets:
         BarsArrangement: STACKED
         CategoryAxis:
           AxisOffset: 22px
+        CategoryLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: usage_date
+                DataSetIdentifier: kiro_user_activity
+              FieldId: field-date-1
+            CustomLabel: Date
+          Visibility: VISIBLE
         DataLabels:
           Overlap: DISABLE_OVERLAP
           Visibility: VISIBLE
@@ -1130,6 +1483,15 @@ Sheets:
             TooltipTitleType: PRIMARY_VALUE
           SelectedTooltipType: BASIC
           TooltipVisibility: VISIBLE
+        ValueLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: userid
+                DataSetIdentifier: kiro_user_activity
+              FieldId: field-users-1
+            CustomLabel: Active users
+          Visibility: VISIBLE
       ColumnHierarchies:
       - DateTimeHierarchy:
           DrillDownFilters: []
@@ -1138,10 +1500,7 @@ Sheets:
         Visibility: HIDDEN
       Title:
         FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Daily Active Users by Client Type</inline>
-            </visual-title>
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Daily Active Users by Client Type</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: b8f44aa5-2af1-4796-940f-8d7de571b595
   - PieChartVisual:
@@ -1169,7 +1528,7 @@ Sheets:
             Category:
             - CategoricalDimensionField:
                 Column:
-                  ColumnName: subscription_tier
+                  ColumnName: plan
                   DataSetIdentifier: kiro_user_activity
                 FieldId: field-tier-d1
             Values:
@@ -1196,10 +1555,7 @@ Sheets:
         Visibility: VISIBLE
       Title:
         FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Credits by Subscription Tier</inline>
-            </visual-title>
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Credits by Plan</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: f7f9dcd6-2572-4849-a5c8-c037454edbfc
   - PieChartVisual:
@@ -1267,578 +1623,98 @@ Sheets:
         Visibility: VISIBLE
       Title:
         FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Messages by Model</inline>
-            </visual-title>
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Messages by Model</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: 7a8495fb-ee61-4876-a8e3-39fbaa223aeb
-- ContentType: INTERACTIVE
-  FilterControls:
-  - CrossSheet:
-      FilterControlId: fc-date-2
-      SourceFilterId: filter-date
-  - CrossSheet:
-      FilterControlId: fc-account-2
-      SourceFilterId: filter-account-id
-  - CrossSheet:
-      FilterControlId: fc-user-2
-      SourceFilterId: filter-user
-  - CrossSheet:
-      FilterControlId: fc-model-2
-      SourceFilterId: filter-model
-  - CrossSheet:
-      FilterControlId: fc-client-2
-      SourceFilterId: filter-client-type
-  Layouts:
-  - Configuration:
-      GridLayout:
-        CanvasSizeOptions:
-          ScreenCanvasSizeOptions:
-            OptimizedViewPortWidth: 1600px
-            ResizeOption: FIXED
-        Elements:
-        - ColumnIndex: 0
-          ColumnSpan: 36
-          ElementId: 5182d033-0600-4690-8e0f-1e9579b6f965
-          ElementType: TEXT_BOX
-          RowIndex: 0
-          RowSpan: 3
-        - ColumnIndex: 0
-          ColumnSpan: 11
-          ElementId: 1d7afd39-eec5-40fc-9da3-2f060a0648a8
-          ElementType: VISUAL
-          RowIndex: 3
-          RowSpan: 14
-        - ColumnIndex: 11
-          ColumnSpan: 25
-          ElementId: 6b84f07f-bbec-4c8b-943b-d44e99e62682
-          ElementType: VISUAL
-          RowIndex: 3
-          RowSpan: 14
-        - ColumnIndex: 0
-          ColumnSpan: 36
-          ElementId: 193498d7-0142-423d-95cc-606c5d86c46f
-          ElementType: VISUAL
-          RowIndex: 17
-          RowSpan: 14
-        - ColumnIndex: 0
-          ColumnSpan: 36
-          ElementId: table-inactive-users
-          ElementType: VISUAL
-          RowIndex: 31
-          RowSpan: 14
-  Name: User Engagement
-  SheetId: 6be25593-1f88-4d18-891d-5b8aa3828fa6
-  TextBoxes:
-  - Content: |-
-      <text-box>
-        &#128197; Kiro bills per calendar month - plans and credit allowances reset on the 1st.
-        <br/>
-        &#128270; Billing period scopes every widget here and opens on the previous month. Use whole months.
-        <br/>
-        &#128336; Licence Since and Months Active come from billing data, retained for 18 months - read Months Active as a minimum, not an exact tenure.
-        <br/>
-        &#128161; Weigh Months Active against the idle figures: a year of use then two quiet months is not the same case as a licence barely touched since purchase.
-      </text-box>
-    SheetTextBoxId: 5182d033-0600-4690-8e0f-1e9579b6f965
-  Visuals:
-  - BarChartVisual:
-      Actions:
-      - ActionOperations:
-        - FilterOperation:
-            SelectedFieldsConfiguration:
-              SelectedFields:
-              - field-user-b1
-            TargetVisualsConfiguration:
-              SameSheetTargetVisualConfiguration:
-                TargetVisualOptions: ALL_VISUALS
-        CustomActionId: 34004f81-3776-44a6-9025-ecf11dcaf57d
-        Name: Action 1
-        Status: ENABLED
-        Trigger: DATA_POINT_CLICK
+  - KPIVisual:
+      Actions: []
       ChartConfiguration:
-        BarsArrangement: STACKED
-        DataLabels:
-          Overlap: DISABLE_OVERLAP
-          Visibility: VISIBLE
         FieldWells:
-          BarChartAggregatedFieldWells:
-            Category:
-            - DateDimensionField:
-                Column:
-                  ColumnName: usage_date
-                  DataSetIdentifier: kiro_user_activity
-                FieldId: col-report-date.2.1783423442399
-                HierarchyId: 5046d5c3-2002-4442-a153-42fa8e1e66f8
-            Colors:
-            - CategoricalDimensionField:
-                Column:
-                  ColumnName: user
-                  DataSetIdentifier: kiro_user_activity
-                FieldId: field-user-b1
-            Values:
-            - NumericalMeasureField:
-                AggregationFunction:
-                  SimpleNumericalAggregation: SUM
-                Column:
-                  ColumnName: model_messages_num
-                  DataSetIdentifier: kiro_user_activity
-                FieldId: field-msgs-b1
-        Orientation: VERTICAL
-        SortConfiguration:
-          CategoryItemsLimit:
-            OtherCategories: INCLUDE
-          CategorySort:
-          - FieldSort:
-              Direction: ASC
-              FieldId: col-report-date.2.1783423442399
-          ColorItemsLimit:
-            ItemsLimit: 10
-            OtherCategories: INCLUDE
-          ColorSort:
-          - FieldSort:
-              Direction: DESC
-              FieldId: field-user-b1
-          SmallMultiplesLimitConfiguration:
-            OtherCategories: INCLUDE
-        Tooltip:
-          FieldBasedTooltip:
-            AggregationVisibility: HIDDEN
-            TooltipFields:
-            - FieldTooltipItem:
-                FieldId: field-user-b1
-                Visibility: VISIBLE
-            - FieldTooltipItem:
-                FieldId: field-msgs-b1
-                Visibility: VISIBLE
-            - FieldTooltipItem:
-                FieldId: col-report-date.2.1783423442399
-                Visibility: VISIBLE
-            TooltipTitleType: PRIMARY_VALUE
-          SelectedTooltipType: BASIC
-          TooltipVisibility: VISIBLE
-      ColumnHierarchies:
-      - DateTimeHierarchy:
-          DrillDownFilters: []
-          HierarchyId: 5046d5c3-2002-4442-a153-42fa8e1e66f8
-      Subtitle:
-        Visibility: VISIBLE
-      Title:
-        FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Users by Message Count</inline>
-            </visual-title>
-        Visibility: VISIBLE
-      VisualId: 6b84f07f-bbec-4c8b-943b-d44e99e62682
-  - BarChartVisual:
-      Actions:
-      - ActionOperations:
-        - FilterOperation:
-            SelectedFieldsConfiguration:
-              SelectedFieldOptions: ALL_FIELDS
-            TargetVisualsConfiguration:
-              SameSheetTargetVisualConfiguration:
-                TargetVisualOptions: ALL_VISUALS
-        CustomActionId: a4af1553-89b3-44af-bff9-7269d855ecc1
-        Name: Action 1
-        Status: ENABLED
-        Trigger: DATA_POINT_CLICK
-      ChartConfiguration:
-        BarsArrangement: STACKED
-        DataLabels:
-          Overlap: DISABLE_OVERLAP
-          Visibility: VISIBLE
-        FieldWells:
-          BarChartAggregatedFieldWells:
-            Category:
-            - CategoricalDimensionField:
-                Column:
-                  ColumnName: user
-                  DataSetIdentifier: kiro_user_activity
-                FieldId: field-user-b1
-            Colors:
-            - CategoricalDimensionField:
-                Column:
-                  ColumnName: model_name
-                  DataSetIdentifier: kiro_user_activity
-                FieldId: field-model-b1
-            Values:
-            - NumericalMeasureField:
-                AggregationFunction:
-                  SimpleNumericalAggregation: SUM
-                Column:
-                  ColumnName: model_messages_num
-                  DataSetIdentifier: kiro_user_activity
-                FieldId: field-msgs-b1
-        Orientation: HORIZONTAL
-        SortConfiguration:
-          CategoryItemsLimit:
-            ItemsLimit: 50
-            OtherCategories: INCLUDE
-          CategorySort:
-          - FieldSort:
-              Direction: DESC
-              FieldId: field-msgs-b1
-          ColorItemsLimit:
-            OtherCategories: INCLUDE
-          SmallMultiplesLimitConfiguration:
-            OtherCategories: INCLUDE
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              AggregationFunction:
+                SimpleNumericalAggregation: SUM
+              Column:
+                ColumnName: pool_seat_months
+                DataSetIdentifier: kiro_cur_view
+              FieldId: kpi-exec-total-seats-val
+              FormatConfiguration:
+                FormatConfiguration:
+                  NumberDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 0
+                    SeparatorConfiguration:
+                      DecimalSeparator: DOT
+                      ThousandsSeparator:
+                        Symbol: COMMA
+                        Visibility: VISIBLE
+        KPIOptions:
+          PrimaryValueDisplayType: ACTUAL
+        SortConfiguration: {}
       ColumnHierarchies: []
       Subtitle:
-        Visibility: VISIBLE
+        Visibility: HIDDEN
       Title:
         FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Top 50 Users by Message Count (by Model)</inline>
-            </visual-title>
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Total Seats</inline>\n</visual-title>"
         Visibility: VISIBLE
-      VisualId: 1d7afd39-eec5-40fc-9da3-2f060a0648a8
-  - PivotTableVisual:
+      VisualId: kpi-exec-total-seats
+  - KPIVisual:
       Actions: []
       ChartConfiguration:
-        FieldOptions:
-          DataPathOptions:
-          - DataPathList:
-            - FieldId: field-rec-t1
-              FieldValue: tier_recommendation_monthly
-            Width: 253px
-          - DataPathList:
-            - FieldId: field-user-t1
-              FieldValue: user
-            Width: 228px
-          - DataPathList:
-            - FieldId: field-monthly-tier-t1
-              FieldValue: monthly_tier
-            Width: 161px
-          - DataPathList:
-            - FieldId: col-report-date.10.1783423815272
-              FieldValue: usage_date
-            Width: 132px
-          - DataPathList:
-            - FieldId: field-util-t1
-              FieldValue: monthly_plan_utilization_pct
-            Width: 123px
-          - DataPathList:
-            - FieldId: field-msgs-t1
-              FieldValue: total_messages_num
-            Width: 120px
-          SelectedFieldOptions:
-          - CustomLabel: Month
-            FieldId: col-report-date.10.1783423815272
-            Visibility: VISIBLE
-          - CustomLabel: Account ID
-            FieldId: field-acct-t1
-            Visibility: VISIBLE
-          - CustomLabel: User
-            FieldId: field-user-t1
-            Visibility: VISIBLE
-          - CustomLabel: Subscription Tier
-            FieldId: field-monthly-tier-t1
-            Visibility: VISIBLE
-          - CustomLabel: Subscription Tier Recommendation
-            FieldId: field-rec-t1
-            Visibility: VISIBLE
-          - CustomLabel: Total Messages
-            FieldId: field-msgs-t1
-            Visibility: VISIBLE
-          - CustomLabel: Credits Used
-            FieldId: field-credits-t1
-            Visibility: VISIBLE
-          - CustomLabel: Plan Credits
-            FieldId: field-plan-t1
-            Visibility: VISIBLE
-          - CustomLabel: Plan Utilization %
-            FieldId: field-util-t1
-            Visibility: VISIBLE
-          - CustomLabel: Credits per Message
-            FieldId: field-cpm-t1
-            Visibility: VISIBLE
         FieldWells:
-          PivotTableAggregatedFieldWells:
-            Columns: []
-            Rows:
-            - DateDimensionField:
-                Column:
-                  ColumnName: usage_date
-                  DataSetIdentifier: kiro_user_activity
-                DateGranularity: MONTH
-                FieldId: col-report-date.10.1783423815272
-            - CategoricalDimensionField:
-                Column:
-                  ColumnName: account_id
-                  DataSetIdentifier: kiro_user_activity
-                FieldId: field-acct-t1
-            - CategoricalDimensionField:
-                Column:
-                  ColumnName: user
-                  DataSetIdentifier: kiro_user_activity
-                FieldId: field-user-t1
-            - CategoricalDimensionField:
-                Column:
-                  ColumnName: monthly_tier
-                  DataSetIdentifier: kiro_user_activity
-                FieldId: field-monthly-tier-t1
-            - CategoricalDimensionField:
-                Column:
-                  ColumnName: tier_recommendation_monthly
-                  DataSetIdentifier: kiro_user_activity
-                FieldId: field-rec-t1
-            Values:
-            - NumericalMeasureField:
-                AggregationFunction:
-                  SimpleNumericalAggregation: SUM
-                Column:
-                  ColumnName: total_messages_num
-                  DataSetIdentifier: kiro_user_activity
-                FieldId: field-msgs-t1
-            - NumericalMeasureField:
-                AggregationFunction:
-                  SimpleNumericalAggregation: SUM
-                Column:
-                  ColumnName: credits_used_num
-                  DataSetIdentifier: kiro_user_activity
-                FieldId: field-credits-t1
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              Column:
+                ColumnName: pool_idle_seats
+                DataSetIdentifier: kiro_cur_view
+              FieldId: kpi-exec-idle-seats-val
+              FormatConfiguration:
                 FormatConfiguration:
-                  FormatConfiguration:
-                    NumberDisplayFormatConfiguration:
-                      DecimalPlacesConfiguration:
-                        DecimalPlaces: 0
-            - NumericalMeasureField:
-                AggregationFunction:
-                  SimpleNumericalAggregation: MAX
-                Column:
-                  ColumnName: monthly_plan_credits
-                  DataSetIdentifier: kiro_user_activity
-                FieldId: field-plan-t1
-                FormatConfiguration:
-                  FormatConfiguration:
-                    NumberDisplayFormatConfiguration:
-                      DecimalPlacesConfiguration:
-                        DecimalPlaces: 0
-            - NumericalMeasureField:
-                AggregationFunction:
-                  SimpleNumericalAggregation: MIN
-                Column:
-                  ColumnName: monthly_plan_utilization_pct
-                  DataSetIdentifier: kiro_user_activity
-                FieldId: field-util-t1
-                FormatConfiguration:
-                  FormatConfiguration:
-                    PercentageDisplayFormatConfiguration:
-                      DecimalPlacesConfiguration:
-                        DecimalPlaces: 1
-                      Suffix: '%'
-            - NumericalMeasureField:
-                AggregationFunction:
-                  SimpleNumericalAggregation: MIN
-                Column:
-                  ColumnName: monthly_credits_per_message
-                  DataSetIdentifier: kiro_user_activity
-                FieldId: field-cpm-t1
-                FormatConfiguration:
-                  FormatConfiguration:
-                    NumberDisplayFormatConfiguration:
-                      DecimalPlacesConfiguration:
-                        DecimalPlaces: 3
-        SortConfiguration:
-          FieldSortOptions:
-          - FieldId: field-user-t1
-            SortBy:
-              Field:
-                Direction: DESC
-                FieldId: field-msgs-t1
-        TableOptions:
-          CellStyle: {}
-          ColumnHeaderStyle: {}
-          RowFieldNamesStyle: {}
+                  NumberDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 0
+                    SeparatorConfiguration:
+                      DecimalSeparator: DOT
+                      ThousandsSeparator:
+                        Symbol: COMMA
+                        Visibility: VISIBLE
+        KPIOptions:
+          PrimaryValueDisplayType: ACTUAL
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      ConditionalFormatting:
+        ConditionalFormattingOptions:
+        - ActualValue:
+            TextColor:
+              Solid:
+                Color: '#DE3B00'
+                Expression: '{pool_idle_seats} > 0'
       Subtitle:
-        FormatText:
-          RichText: <visual-subtitle>&#128198; Pick a single month in the Billing period
-            control to read utilization correctly.</visual-subtitle>
-        Visibility: VISIBLE
+        Visibility: HIDDEN
       Title:
         FormatText:
-          RichText: "<visual-title>\n  <inline font-size=\"14px\">User Summary \u2014\
-            \ with Tier Recommendation for the selected billing period</inline>\n</visual-title>"
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Idle Seats</inline>\n</visual-title>"
         Visibility: VISIBLE
-      VisualId: 193498d7-0142-423d-95cc-606c5d86c46f
-  - PivotTableVisual:
-      Actions: []
-      ChartConfiguration:
-        FieldOptions:
-          SelectedFieldOptions:
-          - CustomLabel: Account
-            FieldId: field-inactive-account
-            Visibility: VISIBLE
-          - CustomLabel: User
-            FieldId: field-inactive-user
-            Visibility: VISIBLE
-          - CustomLabel: Subscription Type
-            FieldId: field-inactive-subtype
-            Visibility: VISIBLE
-          - CustomLabel: Licence Since
-            FieldId: field-inactive-licence-since
-            Visibility: VISIBLE
-          - CustomLabel: Last Activity (all-time)
-            FieldId: field-inactive-last-activity
-            Visibility: VISIBLE
-          - CustomLabel: Months Active
-            FieldId: field-inactive-months-active
-            Visibility: VISIBLE
-          - CustomLabel: Months Idle
-            FieldId: field-inactive-months-idle
-            Visibility: VISIBLE
-          - CustomLabel: Monthly Fee
-            FieldId: field-inactive-cost
-            Visibility: VISIBLE
-          - CustomLabel: Inactivity Cost
-            FieldId: field-inactive-unused-cost
-            Visibility: VISIBLE
-        FieldWells:
-          PivotTableAggregatedFieldWells:
-            Columns: []
-            Rows:
-            - CategoricalDimensionField:
-                Column:
-                  ColumnName: account_id
-                  DataSetIdentifier: kiro_cur_view
-                FieldId: field-inactive-account
-            - CategoricalDimensionField:
-                Column:
-                  ColumnName: user_email
-                  DataSetIdentifier: kiro_cur_view
-                FieldId: field-inactive-user
-            - CategoricalDimensionField:
-                Column:
-                  ColumnName: subscription_type
-                  DataSetIdentifier: kiro_cur_view
-                FieldId: field-inactive-subtype
-            Values:
-            - DateMeasureField:
-                AggregationFunction: MIN
-                Column:
-                  ColumnName: first_billed_date
-                  DataSetIdentifier: kiro_cur_view
-                FieldId: field-inactive-licence-since
-                FormatConfiguration:
-                  DateTimeFormat: YYYY-MM-DD
-                  NullValueFormatConfiguration:
-                    NullString: '-'
-            - DateMeasureField:
-                AggregationFunction: MAX
-                Column:
-                  ColumnName: last_activity_date
-                  DataSetIdentifier: kiro_cur_view
-                FieldId: field-inactive-last-activity
-                FormatConfiguration:
-                  DateTimeFormat: YYYY-MM-DD
-                  NullValueFormatConfiguration:
-                    NullString: No activity on record
-            - NumericalMeasureField:
-                AggregationFunction:
-                  SimpleNumericalAggregation: MAX
-                Column:
-                  ColumnName: months_active
-                  DataSetIdentifier: kiro_cur_view
-                FieldId: field-inactive-months-active
-                FormatConfiguration:
-                  FormatConfiguration:
-                    NumberDisplayFormatConfiguration:
-                      DecimalPlacesConfiguration:
-                        DecimalPlaces: 0
-                      NullValueFormatConfiguration:
-                        NullString: '-'
-                      SeparatorConfiguration: {}
-            - NumericalMeasureField:
-                AggregationFunction:
-                  SimpleNumericalAggregation: MAX
-                Column:
-                  ColumnName: months_idle
-                  DataSetIdentifier: kiro_cur_view
-                FieldId: field-inactive-months-idle
-                FormatConfiguration:
-                  FormatConfiguration:
-                    NumberDisplayFormatConfiguration:
-                      DecimalPlacesConfiguration:
-                        DecimalPlaces: 0
-                      SeparatorConfiguration: {}
-            - NumericalMeasureField:
-                AggregationFunction:
-                  SimpleNumericalAggregation: MAX
-                Column:
-                  ColumnName: monthly_fee
-                  DataSetIdentifier: kiro_cur_view
-                FieldId: field-inactive-cost
-                FormatConfiguration:
-                  FormatConfiguration:
-                    NumberDisplayFormatConfiguration:
-                      DecimalPlacesConfiguration:
-                        DecimalPlaces: 2
-                      Prefix: $
-                      SeparatorConfiguration: {}
-            - NumericalMeasureField:
-                AggregationFunction:
-                  SimpleNumericalAggregation: MAX
-                Column:
-                  ColumnName: inactivity_cost
-                  DataSetIdentifier: kiro_cur_view
-                FieldId: field-inactive-unused-cost
-                FormatConfiguration:
-                  FormatConfiguration:
-                    NumberDisplayFormatConfiguration:
-                      DecimalPlacesConfiguration:
-                        DecimalPlaces: 2
-                      Prefix: $
-                      SeparatorConfiguration: {}
-        SortConfiguration:
-          FieldSortOptions:
-          - FieldId: field-inactive-account
-            SortBy:
-              Field:
-                Direction: ASC
-                FieldId: field-inactive-account
-          - FieldId: field-inactive-user
-            SortBy:
-              Field:
-                Direction: DESC
-                FieldId: field-inactive-months-idle
-        TableOptions:
-          CellStyle: {}
-          ColumnHeaderStyle: {}
-          RowFieldNamesStyle: {}
-      Subtitle:
-        FormatText:
-          RichText: |-
-            <visual-subtitle>
-              &#128269; Billed in the selected billing period with no credit usage in it. Matches the Idle Kiro Licences KPI.
-              <br/>
-              &#128336; Months Active is how long they used Kiro before going quiet - weigh it against the idle columns before acting.
-              <br/>
-              &#8987; Months Idle runs to the last day of the selected period.
-              <br/>
-              &#10134; A blank Last Activity means the licence was never used; Months Idle then counts from its first charge.
-              <br/>
-              &#128176; Inactivity Cost = Months Idle x Monthly Fee, valued at the current fee.
-            </visual-subtitle>
-        Visibility: VISIBLE
-      Title:
-        FormatText:
-          RichText: "<visual-title>\n  <inline font-size=\"14px\">Idle Kiro Licences\
-            \ - billed in the selected period with no credit usage in it</inline>\n\
-            </visual-title>"
-        Visibility: VISIBLE
-      VisualId: table-inactive-users
+      VisualId: kpi-exec-idle-seats
 - ContentType: INTERACTIVE
   FilterControls:
   - CrossSheet:
       FilterControlId: fc-date-3
       SourceFilterId: filter-date
   - CrossSheet:
+      FilterControlId: fc-subscription-model-3
+      SourceFilterId: filter-subscription-model
+  - CrossSheet:
       FilterControlId: fc-account-3
       SourceFilterId: filter-account-id
+  - CrossSheet:
+      FilterControlId: fc-region-3
+      SourceFilterId: filter-region
   - CrossSheet:
       FilterControlId: fc-user-3
       SourceFilterId: filter-user
@@ -1861,60 +1737,75 @@ Sheets:
           ElementId: 47013b01-0973-4e30-be88-dd75a4fdd124
           ElementType: TEXT_BOX
           RowIndex: 0
-          RowSpan: 2
+          RowSpan: 4
         - ColumnIndex: 0
-          ColumnSpan: 9
+          ColumnSpan: 8
           ElementId: 4fbadc81-c9c5-4be9-8168-2d1796bead55
           ElementType: VISUAL
-          RowIndex: 2
-          RowSpan: 4
-        - ColumnIndex: 9
-          ColumnSpan: 9
+          RowIndex: 4
+          RowSpan: 3
+        - ColumnIndex: 8
+          ColumnSpan: 7
           ElementId: a50caeef-2e66-4531-b4a1-45dc3647be77
           ElementType: VISUAL
-          RowIndex: 2
-          RowSpan: 4
-        - ColumnIndex: 18
-          ColumnSpan: 9
+          RowIndex: 4
+          RowSpan: 3
+        - ColumnIndex: 15
+          ColumnSpan: 7
           ElementId: kpi-users-underutilized
           ElementType: VISUAL
-          RowIndex: 2
-          RowSpan: 4
-        - ColumnIndex: 27
-          ColumnSpan: 9
+          RowIndex: 4
+          RowSpan: 3
+        - ColumnIndex: 22
+          ColumnSpan: 7
           ElementId: kpi-overage-cost
           ElementType: VISUAL
-          RowIndex: 2
-          RowSpan: 4
+          RowIndex: 4
+          RowSpan: 3
+        - ColumnIndex: 29
+          ColumnSpan: 7
+          ElementId: de966e5f-2d57-4931-8e15-dc8bd47cbdea
+          ElementType: VISUAL
+          RowIndex: 4
+          RowSpan: 3
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: 61ed25c6-9005-4783-903b-752e45e5088f
           ElementType: VISUAL
-          RowIndex: 6
-          RowSpan: 12
+          RowIndex: 7
+          RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: 22528667-6480-4481-ae54-de69ed4bf936
           ElementType: VISUAL
-          RowIndex: 18
-          RowSpan: 14
-  Name: Credit & Overage Tracking
+          RowIndex: 17
+          RowSpan: 11
+  Name: Credit Tracking
   SheetId: 40968fcc-5b4e-4e37-990e-0b4d73d00a1d
   TextBoxes:
-  - Content: |-
-      <text-box>
-        &#128197; Kiro bills per calendar month - plans and credit allowances reset on the 1st.
-        <br/>
-        &#128270; Billing period scopes every widget here. Use whole months; across several months a user counts once if any of them qualifies.
-        <br/>
-        &#128202; At Risk used 75% or more of their allowance, In Overage went past it, Below 25% used under a quarter - share that group with managers rather than actioning it directly.
-      </text-box>
+  - Content: "<text-box>\n  &#128197; Billing period scopes every widget here. Across several months a user counts once if\
+      \ any month qualifies.\n  <br/>\n  &#128202; <b>At Risk</b> is 80%+ of allowance: on an open month those users are on\
+      \ course to run out, on a closed one their allowance was tight. <b>Below 25%</b> is the reclaim conversation - a manager's\
+      \ call, not a direct action - and only means something on a closed month; it shares its threshold with the Downgrade\
+      \ Candidate and Pooled - Lower Limit recommendations, so the counts agree.\n  <br/>\n  &#128101; <b>Overage is individual\
+      \ subscriptions only</b> - credit pooling has no overages, so Users in Overage, Overage Cost and Overage Credits stay\
+      \ at zero for a pooled estate. Pooled users reach At Risk and Below 25% only where an administrator set them a limit.\n\
+      </text-box>"
     SheetTextBoxId: 47013b01-0973-4e30-be88-dd75a4fdd124
   Visuals:
   - BarChartVisual:
       Actions: []
       ChartConfiguration:
         BarsArrangement: STACKED
+        CategoryLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: usage_date
+                DataSetIdentifier: kiro_user_activity
+              FieldId: field-date-ov1
+            CustomLabel: Date
+          Visibility: VISIBLE
         DataLabels:
           Overlap: DISABLE_OVERLAP
           Visibility: VISIBLE
@@ -1934,14 +1825,14 @@ Sheets:
                 AggregationFunction:
                   SimpleNumericalAggregation: SUM
                 Column:
-                  ColumnName: credits_used_num
+                  ColumnName: Credits used
                   DataSetIdentifier: kiro_user_activity
                 FieldId: field-credits-ov1
             - NumericalMeasureField:
                 AggregationFunction:
                   SimpleNumericalAggregation: SUM
                 Column:
-                  ColumnName: overage_credits_used_num
+                  ColumnName: Overage credits
                   DataSetIdentifier: kiro_user_activity
                 FieldId: field-overage-ov1
         Orientation: VERTICAL
@@ -1972,18 +1863,24 @@ Sheets:
             TooltipTitleType: PRIMARY_VALUE
           SelectedTooltipType: BASIC
           TooltipVisibility: VISIBLE
+        ValueLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: Credits used
+                DataSetIdentifier: kiro_user_activity
+              FieldId: field-credits-ov1
+            CustomLabel: Credits
+          Visibility: VISIBLE
       ColumnHierarchies:
       - DateTimeHierarchy:
           DrillDownFilters: []
           HierarchyId: 923517c8-7645-497a-ad01-fa0ce4539a56
       Subtitle:
-        Visibility: VISIBLE
+        Visibility: HIDDEN
       Title:
         FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Daily Credits Used vs Overage</inline>
-            </visual-title>
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Daily Credits Used vs Overage</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: 61ed25c6-9005-4783-903b-752e45e5088f
   - KPIVisual:
@@ -2002,11 +1899,10 @@ Sheets:
         SortConfiguration: {}
       ColumnHierarchies: []
       Subtitle:
-        Visibility: VISIBLE
+        Visibility: HIDDEN
       Title:
         FormatText:
-          RichText: "<visual-title>\n  <inline font-size=\"14px\">Users at Risk (\u2265\
-            75% plan)</inline>\n</visual-title>"
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Users at Risk (≥80% plan)</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: 4fbadc81-c9c5-4be9-8168-2d1796bead55
   - KPIVisual:
@@ -2025,13 +1921,10 @@ Sheets:
         SortConfiguration: {}
       ColumnHierarchies: []
       Subtitle:
-        Visibility: VISIBLE
+        Visibility: HIDDEN
       Title:
         FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Users in Overage</inline>
-            </visual-title>
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Users in Overage</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: a50caeef-2e66-4531-b4a1-45dc3647be77
   - KPIVisual:
@@ -2055,10 +1948,7 @@ Sheets:
         Visibility: HIDDEN
       Title:
         FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Users Below 25% of Plan</inline>
-            </visual-title>
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Users Below 25% of Plan</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: kpi-users-underutilized
   - KPIVisual:
@@ -2077,11 +1967,15 @@ Sheets:
               FieldId: kpi-overage-cost-val
               FormatConfiguration:
                 FormatConfiguration:
-                  NumberDisplayFormatConfiguration:
+                  CurrencyDisplayFormatConfiguration:
                     DecimalPlacesConfiguration:
-                      DecimalPlaces: 2
-                    Prefix: $
-                    SeparatorConfiguration: {}
+                      DecimalPlaces: 0
+                    SeparatorConfiguration:
+                      DecimalSeparator: DOT
+                      ThousandsSeparator:
+                        Symbol: COMMA
+                        Visibility: VISIBLE
+                    Symbol: USD
         KPIOptions:
           PrimaryValueDisplayType: ACTUAL
         SortConfiguration: {}
@@ -2090,10 +1984,7 @@ Sheets:
         Visibility: HIDDEN
       Title:
         FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Overage Cost</inline>
-            </visual-title>
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Overage Cost</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: kpi-overage-cost
   - PivotTableVisual:
@@ -2116,62 +2007,74 @@ Sheets:
           - DataPathList:
             - FieldId: field-month-ov1
               FieldValue: usage_date
-            Width: 90px
+            Width: 100px
           - DataPathList:
             - FieldId: field-acct-ov1
               FieldValue: account_id
             Width: 120px
           - DataPathList:
+            - FieldId: field-region-ov1
+              FieldValue: region
+            Width: 100px
+          - DataPathList:
             - FieldId: field-user-ov1
               FieldValue: user
-            Width: 230px
+            Width: 210px
+          - DataPathList:
+            - FieldId: field-model-ov1
+              FieldValue: subscription_model
+            Width: 130px
           - DataPathList:
             - FieldId: field-tier-ov1
-              FieldValue: subscription_tier
-            Width: 110px
+              FieldValue: monthly_plan
+            Width: 130px
           - DataPathList:
             - FieldId: field-rec-ov1
               FieldValue: tier_recommendation_monthly
-            Width: 170px
+            Width: 150px
           - DataPathList:
             - FieldId: field-plan-ov1
-              FieldValue: plan_credits
-            Width: 100px
+              FieldValue: monthly_plan_credits
+            Width: 160px
           - DataPathList:
             - FieldId: field-credits-ov2
               FieldValue: credits_used_num
-            Width: 100px
+            Width: 130px
           - DataPathList:
             - FieldId: field-util-ov1
               FieldValue: monthly_plan_utilization_pct
-            Width: 110px
+            Width: 130px
           - DataPathList:
             - FieldId: field-overage-ov2
               FieldValue: overage_credits_used_num
-            Width: 120px
+            Width: 160px
           SelectedFieldOptions:
           - CustomLabel: Month
             FieldId: field-month-ov1
             Visibility: VISIBLE
           - CustomLabel: Account ID
             FieldId: field-acct-ov1
+          - CustomLabel: Region
+            FieldId: field-region-ov1
             Visibility: VISIBLE
           - CustomLabel: User
             FieldId: field-user-ov1
+          - CustomLabel: Model
+            FieldId: field-model-ov1
             Visibility: VISIBLE
-          - CustomLabel: Subscription Tier
+          - CustomLabel: Plan
             FieldId: field-tier-ov1
             Visibility: VISIBLE
-          - CustomLabel: Tier Recommendation
+          - CustomLabel: Recommendation
             FieldId: field-rec-ov1
             Visibility: VISIBLE
-          - CustomLabel: Plan Credits
+          - CustomLabel: Allowance / Limit
             FieldId: field-plan-ov1
             Visibility: VISIBLE
           - CustomLabel: Credits Used
             FieldId: field-credits-ov2
             Visibility: VISIBLE
-          - CustomLabel: Plan Utilization %
+          - CustomLabel: '% of Allowance'
             FieldId: field-util-ov1
             Visibility: VISIBLE
           - CustomLabel: Overage Credits
@@ -2194,12 +2097,22 @@ Sheets:
                 FieldId: field-acct-ov1
             - CategoricalDimensionField:
                 Column:
+                  ColumnName: region
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-region-ov1
+            - CategoricalDimensionField:
+                Column:
                   ColumnName: user
                   DataSetIdentifier: kiro_user_activity
                 FieldId: field-user-ov1
             - CategoricalDimensionField:
                 Column:
-                  ColumnName: monthly_tier
+                  ColumnName: subscription_model
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-model-ov1
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: monthly_plan
                   DataSetIdentifier: kiro_user_activity
                 FieldId: field-tier-ov1
             - CategoricalDimensionField:
@@ -2278,25 +2191,1980 @@ Sheets:
               TextColor:
                 Solid:
                   Color: '#DE3B00'
-                  Expression: min({monthly_plan_utilization_pct}) >= 0.75
+                  Expression: min({monthly_plan_utilization_pct}) >= 0.80
+      Subtitle:
+        FormatText:
+          RichText: "<visual-subtitle>\n  &#128269; One row per subscription-month, both subscription models. <b>Allowance\
+            \ / Limit</b> is the tier's monthly credits for an individual subscription, or the per-user cap an administrator\
+            \ set for a pooled user; 0 means a pooled user with no individual cap, so % of Allowance does not apply.\n  <br/>\n\
+            \  &#128200; <b>Recommendation</b> suggests a tier change for an individual subscription and a limit change for\
+            \ a pooled one - there is no tier to move a pooled user to.\n  <br/>\n  &#9888; Overage Credits is always 0 for\
+            \ pooled users: credit pooling has no overages.\n</visual-subtitle>"
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Monthly Credits and Overage by User</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: 22528667-6480-4481-ae54-de69ed4bf936
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              AggregationFunction:
+                SimpleNumericalAggregation: SUM
+              Column:
+                ColumnName: credits_used_num
+                DataSetIdentifier: kiro_user_activity
+              FieldId: kpi-credits-val
+              FormatConfiguration:
+                FormatConfiguration:
+                  NumberDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 0
+        SortConfiguration: {}
+      ColumnHierarchies: []
       Subtitle:
         Visibility: VISIBLE
       Title:
         FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Monthly Credits and Overage by User</inline>
-            </visual-title>
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Credits Used</inline>\n</visual-title>"
         Visibility: VISIBLE
-      VisualId: 22528667-6480-4481-ae54-de69ed4bf936
+      VisualId: de966e5f-2d57-4931-8e15-dc8bd47cbdea
+- ContentType: INTERACTIVE
+  FilterControls:
+  - CrossSheet:
+      FilterControlId: fc-date-5
+      SourceFilterId: filter-date
+  - CrossSheet:
+      FilterControlId: fc-account-5
+      SourceFilterId: filter-account-id
+  - CrossSheet:
+      FilterControlId: fc-region-5
+      SourceFilterId: filter-region
+  Layouts:
+  - Configuration:
+      GridLayout:
+        CanvasSizeOptions:
+          ScreenCanvasSizeOptions:
+            OptimizedViewPortWidth: 1600px
+            ResizeOption: FIXED
+        Elements:
+        - ColumnIndex: 0
+          ColumnSpan: 36
+          ElementId: tb-credit-pool-header
+          ElementType: TEXT_BOX
+          RowIndex: 0
+          RowSpan: 3
+        - ColumnIndex: 0
+          ColumnSpan: 8
+          ElementId: kpi-pool-credits-granted
+          ElementType: VISUAL
+          RowIndex: 3
+          RowSpan: 3
+        - ColumnIndex: 8
+          ColumnSpan: 7
+          ElementId: kpi-pool-credits-unused
+          ElementType: VISUAL
+          RowIndex: 3
+          RowSpan: 3
+        - ColumnIndex: 15
+          ColumnSpan: 7
+          ElementId: kpi-pool-unused-value
+          ElementType: VISUAL
+          RowIndex: 3
+          RowSpan: 3
+        - ColumnIndex: 22
+          ColumnSpan: 7
+          ElementId: kpi-pool-seat-spend
+          ElementType: VISUAL
+          RowIndex: 3
+          RowSpan: 3
+        - ColumnIndex: 29
+          ColumnSpan: 7
+          ElementId: kpi-pool-purchased
+          ElementType: VISUAL
+          RowIndex: 3
+          RowSpan: 3
+        - ColumnIndex: 0
+          ColumnSpan: 8
+          ElementId: chart-pool-ring
+          ElementType: VISUAL
+          RowIndex: 6
+          RowSpan: 9
+        - ColumnIndex: 8
+          ColumnSpan: 28
+          ElementId: chart-pool-by-user
+          ElementType: VISUAL
+          RowIndex: 6
+          RowSpan: 9
+        - ColumnIndex: 0
+          ColumnSpan: 36
+          ElementId: table-pool-by-account
+          ElementType: VISUAL
+          RowIndex: 15
+          RowSpan: 4
+        - ColumnIndex: 0
+          ColumnSpan: 36
+          ElementId: table-credit-purchases
+          ElementType: VISUAL
+          RowIndex: 19
+          RowSpan: 4
+        - ColumnIndex: 0
+          ColumnSpan: 36
+          ElementId: table-credit-ledger
+          ElementType: VISUAL
+          RowIndex: 23
+          RowSpan: 5
+  Name: Credit Pool
+  SheetId: c3f1a7d2-5e84-4b16-9a03-7d2e8f41b6c9
+  TextBoxes:
+  - Content: "<text-box>\n  <inline font-size=\"20px\"><b>Credit pool</b></inline>\n  <br/>\n  &#128176; Each seat adds 500\
+      \ credits to one shared pool, prorated as AWS prorates the seat charge, so <b>Seat Spend</b> covers part-months too.\
+      \ Seat counts are on User Engagement.\n  <br/>\n  &#129534; Kiro spends a month’s seat credits first and only then draws\
+      \ on an add-on purchase. Monthly credits lapse at the end of their cycle, so read <b>Credits Available</b> with one\
+      \ month selected; add-on credits last until their Use By date.\n  <br/>\n  &#9888; Not shown: a run-out projection,\
+      \ and add-on purchases older than the billing data loaded here.\n</text-box>"
+    SheetTextBoxId: tb-credit-pool-header
+  Visuals:
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              AggregationFunction:
+                SimpleNumericalAggregation: SUM
+              Column:
+                ColumnName: pool_credit_grant
+                DataSetIdentifier: kiro_cur_view
+              FieldId: kpi-pool-credits-granted-val
+              FormatConfiguration:
+                FormatConfiguration:
+                  NumberDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 0
+                    SeparatorConfiguration:
+                      DecimalSeparator: DOT
+                      ThousandsSeparator:
+                        Symbol: COMMA
+                        Visibility: VISIBLE
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Pool Credits This Period</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: kpi-pool-credits-granted
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              AggregationFunction:
+                SimpleNumericalAggregation: SUM
+              Column:
+                ColumnName: pool_seat_cost
+                DataSetIdentifier: kiro_cur_view
+              FieldId: kpi-pool-seat-spend-val
+              FormatConfiguration:
+                FormatConfiguration:
+                  CurrencyDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 0
+                    SeparatorConfiguration:
+                      DecimalSeparator: DOT
+                      ThousandsSeparator:
+                        Symbol: COMMA
+                        Visibility: VISIBLE
+                    Symbol: USD
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Seat Spend</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: kpi-pool-seat-spend
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              Column:
+                ColumnName: pool_credits_unused
+                DataSetIdentifier: kiro_cur_view
+              FieldId: kpi-pool-credits-unused-val
+              FormatConfiguration:
+                FormatConfiguration:
+                  NumberDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 0
+                    SeparatorConfiguration:
+                      DecimalSeparator: DOT
+                      ThousandsSeparator:
+                        Symbol: COMMA
+                        Visibility: VISIBLE
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Pool Credits Unused</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: kpi-pool-credits-unused
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              Column:
+                ColumnName: pool_unused_value
+                DataSetIdentifier: kiro_cur_view
+              FieldId: kpi-pool-unused-value-val
+              FormatConfiguration:
+                FormatConfiguration:
+                  CurrencyDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 0
+                    SeparatorConfiguration:
+                      DecimalSeparator: DOT
+                      ThousandsSeparator:
+                        Symbol: COMMA
+                        Visibility: VISIBLE
+                    Symbol: USD
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Unused Credit Value</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: kpi-pool-unused-value
+  - BarChartVisual:
+      Actions:
+      - ActionOperations:
+        - FilterOperation:
+            SelectedFieldsConfiguration:
+              SelectedFields:
+              - field-pool-user-d
+            TargetVisualsConfiguration:
+              SameSheetTargetVisualConfiguration:
+                TargetVisualOptions: ALL_VISUALS
+        CustomActionId: b2d8f5a6-3e47-4619-8c12-9f4b7d1e3a65
+        Name: Filter the sheet
+        Status: ENABLED
+        Trigger: DATA_POINT_CLICK
+      ChartConfiguration:
+        BarsArrangement: STACKED
+        CategoryLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: user_email
+                DataSetIdentifier: kiro_user_activity
+              FieldId: field-pool-user-d
+            CustomLabel: User
+          Visibility: VISIBLE
+        DataLabels:
+          Overlap: DISABLE_OVERLAP
+          Visibility: VISIBLE
+        FieldWells:
+          BarChartAggregatedFieldWells:
+            Category:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: user_email
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-pool-user-d
+            Colors:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: tier_recommendation_monthly
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-pool-user-c
+            SmallMultiples: []
+            Values:
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: credits_used_num
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-pool-user-n
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+        Legend:
+          Position: BOTTOM
+          Visibility: VISIBLE
+        Orientation: HORIZONTAL
+        SortConfiguration:
+          CategoryItemsLimit:
+            ItemsLimit: 25
+            OtherCategories: INCLUDE
+          CategorySort:
+          - FieldSort:
+              Direction: DESC
+              FieldId: field-pool-user-n
+          ColorItemsLimit:
+            OtherCategories: INCLUDE
+        Tooltip:
+          FieldBasedTooltip:
+            AggregationVisibility: HIDDEN
+            TooltipFields:
+            - FieldTooltipItem:
+                FieldId: field-pool-user-d
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: field-pool-user-n
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: field-pool-user-c
+                Visibility: VISIBLE
+            TooltipTitleType: PRIMARY_VALUE
+          SelectedTooltipType: BASIC
+          TooltipVisibility: VISIBLE
+        ValueLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: credits_used_num
+                DataSetIdentifier: kiro_user_activity
+              FieldId: field-pool-user-n
+            CustomLabel: Credits consumed
+          Visibility: VISIBLE
+      Subtitle:
+        FormatText:
+          RichText: "<visual-subtitle>\n  Who consumed the shared credits, and what to do about each. The Kiro console reports\
+            \ only a count of users sharing the pool, not this. Consumption here comes from the activity report, so it will\
+            \ not tie exactly to the billing-derived figures above. Click a bar to filter the sheet to that user.\n</visual-subtitle>"
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Credits Consumed by Pooled User</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: chart-pool-by-user
+  - GaugeChartVisual:
+      Actions: []
+      ChartConfiguration:
+        DataLabels:
+          Visibility: VISIBLE
+        FieldWells:
+          TargetValues:
+          - NumericalMeasureField:
+              Column:
+                ColumnName: pool_total_credits
+                DataSetIdentifier: kiro_cur_view
+              FieldId: field-ring-total
+              FormatConfiguration:
+                FormatConfiguration:
+                  NumberDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 0
+                    SeparatorConfiguration:
+                      DecimalSeparator: DOT
+                      ThousandsSeparator:
+                        Symbol: COMMA
+                        Visibility: VISIBLE
+          Values:
+          - NumericalMeasureField:
+              AggregationFunction:
+                SimpleNumericalAggregation: SUM
+              Column:
+                ColumnName: pool_credits_consumed
+                DataSetIdentifier: kiro_cur_view
+              FieldId: field-ring-used
+              FormatConfiguration:
+                FormatConfiguration:
+                  NumberDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 0
+                    SeparatorConfiguration:
+                      DecimalSeparator: DOT
+                      ThousandsSeparator:
+                        Symbol: COMMA
+                        Visibility: VISIBLE
+        GaugeChartOptions:
+          Arc:
+            ArcAngle: 360.0
+            ArcThickness: MEDIUM
+          PrimaryValueDisplayType: ACTUAL
+        TooltipOptions:
+          TooltipVisibility: VISIBLE
+      Subtitle:
+        FormatText:
+          RichText: "<visual-subtitle>\n  Credits consumed against the total this month put at your disposal: the seats’ monthly\
+            \ credits plus any add-on credits bought in the period. Kiro spends the monthly credits first, so add-ons are\
+            \ only drawn on once those are gone.\n</visual-subtitle>"
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Credits Used of Pool Total</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: chart-pool-ring
+  - PivotTableVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldOptions:
+          DataPathOptions:
+          - DataPathList:
+            - FieldId: field-pba-acct
+              FieldValue: account_id
+            Width: 120px
+          - DataPathList:
+            - FieldId: field-pba-region
+              FieldValue: region
+            Width: 100px
+          - DataPathList:
+            - FieldId: field-pba-grant
+              FieldValue: pool_credit_grant
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-pba-used
+              FieldValue: pool_credits_consumed
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-pba-unused
+              FieldValue: pool_credits_unused
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-pba-value
+              FieldValue: pool_unused_value
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-pba-util
+              FieldValue: pool_utilization_pct
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-pba-seats
+              FieldValue: pool_seat_months
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-pba-spend
+              FieldValue: pool_seat_cost
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-pba-pbal
+              FieldValue: pool_purchased_balance
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-pba-avail
+              FieldValue: pool_credits_available
+            Width: 160px
+          SelectedFieldOptions:
+          - CustomLabel: Account ID
+            FieldId: field-pba-acct
+          - CustomLabel: Region
+            FieldId: field-pba-region
+          - CustomLabel: Pool Credits
+            FieldId: field-pba-grant
+          - CustomLabel: Used
+            FieldId: field-pba-used
+          - CustomLabel: Unused
+            FieldId: field-pba-unused
+          - CustomLabel: Unused $
+            FieldId: field-pba-value
+          - CustomLabel: Utilization
+            FieldId: field-pba-util
+          - CustomLabel: Seats
+            FieldId: field-pba-seats
+          - CustomLabel: Seat Spend
+            FieldId: field-pba-spend
+          - CustomLabel: Add-on Balance
+            FieldId: field-pba-pbal
+          - CustomLabel: Credits Available
+            FieldId: field-pba-avail
+        FieldWells:
+          PivotTableAggregatedFieldWells:
+            Columns: []
+            Rows:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: account_id
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-pba-acct
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: region
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-pba-region
+            Values:
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: pool_credit_grant
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-pba-grant
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      SeparatorConfiguration:
+                        ThousandsSeparator:
+                          Visibility: VISIBLE
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: pool_credits_consumed
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-pba-used
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      SeparatorConfiguration:
+                        ThousandsSeparator:
+                          Visibility: VISIBLE
+            - NumericalMeasureField:
+                Column:
+                  ColumnName: pool_credits_unused
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-pba-unused
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      SeparatorConfiguration:
+                        ThousandsSeparator:
+                          Visibility: VISIBLE
+            - NumericalMeasureField:
+                Column:
+                  ColumnName: pool_unused_value
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-pba-value
+                FormatConfiguration:
+                  FormatConfiguration:
+                    CurrencyDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+                      Symbol: USD
+            - NumericalMeasureField:
+                Column:
+                  ColumnName: pool_utilization_pct
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-pba-util
+                FormatConfiguration:
+                  FormatConfiguration:
+                    PercentageDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 1
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: pool_seat_months
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-pba-seats
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      SeparatorConfiguration:
+                        ThousandsSeparator:
+                          Visibility: VISIBLE
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: pool_seat_cost
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-pba-spend
+                FormatConfiguration:
+                  FormatConfiguration:
+                    CurrencyDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+                      Symbol: USD
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: MAX
+                Column:
+                  ColumnName: pool_purchased_balance
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-pba-pbal
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: MAX
+                Column:
+                  ColumnName: pool_credits_available
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-pba-avail
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+        TableOptions:
+          ColumnHeaderStyle: {}
+          RowFieldNamesStyle: {}
+      Subtitle:
+        FormatText:
+          RichText: "<visual-subtitle>\n  \U0001F4CA One pool per AWS account and region. <b>Add-on Balance</b> is everything\
+            \ bought less everything drawn from purchases; <b>Credits Available</b> adds this month’s unused seat credits\
+            \ to it.\n</visual-subtitle>"
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Pool by AWS Account</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: table-pool-by-account
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              AggregationFunction:
+                SimpleNumericalAggregation: SUM
+              Column:
+                ColumnName: pool_credits_purchased
+                DataSetIdentifier: kiro_cur_view
+              FieldId: kpi-pool-purchased-val
+              FormatConfiguration:
+                FormatConfiguration:
+                  NumberDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 0
+                    SeparatorConfiguration:
+                      DecimalSeparator: DOT
+                      ThousandsSeparator:
+                        Symbol: COMMA
+                        Visibility: VISIBLE
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Add-on Credits</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: kpi-pool-purchased
+  - PivotTableVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldOptions:
+          DataPathOptions:
+          - DataPathList:
+            - FieldId: field-buy-acct
+              FieldValue: account_id
+            Width: 120px
+          - DataPathList:
+            - FieldId: field-buy-region
+              FieldValue: region
+            Width: 100px
+          - DataPathList:
+            - FieldId: field-buy-date
+              FieldValue: usage_date
+            Width: 120px
+          - DataPathList:
+            - FieldId: field-buy-expires
+              FieldValue: expires_date
+            Width: 110px
+          - DataPathList:
+            - FieldId: field-buy-credits
+              FieldValue: pool_credits_purchased
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-buy-cost
+              FieldValue: pool_purchase_cost
+            Width: 130px
+          SelectedFieldOptions:
+          - CustomLabel: Account ID
+            FieldId: field-buy-acct
+          - CustomLabel: Region
+            FieldId: field-buy-region
+          - CustomLabel: Bought On
+            FieldId: field-buy-date
+          - CustomLabel: Use By
+            FieldId: field-buy-expires
+          - CustomLabel: Add-on Credits
+            FieldId: field-buy-credits
+          - CustomLabel: Cost
+            FieldId: field-buy-cost
+        FieldWells:
+          PivotTableAggregatedFieldWells:
+            Columns: []
+            Rows:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: account_id
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-buy-acct
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: region
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-buy-region
+            - DateDimensionField:
+                Column:
+                  ColumnName: usage_date
+                  DataSetIdentifier: kiro_cur_view
+                DateGranularity: DAY
+                FieldId: field-buy-date
+            - DateDimensionField:
+                Column:
+                  ColumnName: expires_date
+                  DataSetIdentifier: kiro_cur_view
+                DateGranularity: DAY
+                FieldId: field-buy-expires
+            Values:
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: pool_credits_purchased
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-buy-credits
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: pool_purchase_cost
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-buy-cost
+                FormatConfiguration:
+                  FormatConfiguration:
+                    CurrencyDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+                      Symbol: USD
+        TableOptions:
+          ColumnHeaderStyle: {}
+          RowFieldNamesStyle: {}
+      Subtitle:
+        FormatText:
+          RichText: "<visual-subtitle>\n  \U0001F4B3 Add-on credits bought in the selected billing period. <b>Use By</b> is\
+            \ 12 months from purchase. These are not counted in Pool Credits This Period, which is the monthly seat grant.\n\
+            </visual-subtitle>"
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Add-on Credit Purchases</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: table-credit-purchases
+  - PivotTableVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldOptions:
+          DataPathOptions:
+          - DataPathList:
+            - FieldId: field-led-month
+              FieldValue: usage_date
+            Width: 100px
+          - DataPathList:
+            - FieldId: field-led-acct
+              FieldValue: account_id
+            Width: 120px
+          - DataPathList:
+            - FieldId: field-led-region
+              FieldValue: region
+            Width: 100px
+          - DataPathList:
+            - FieldId: field-led-granted
+              FieldValue: pool_month_granted
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-led-consumed
+              FieldValue: pool_month_consumed
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-led-munused
+              FieldValue: pool_month_unused
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-led-bought
+              FieldValue: pool_credits_purchased
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-led-drawn
+              FieldValue: pool_month_purchased_used
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-led-pbal
+              FieldValue: pool_purchased_balance
+            Width: 130px
+          SelectedFieldOptions:
+          - CustomLabel: Month
+            FieldId: field-led-month
+          - CustomLabel: Account ID
+            FieldId: field-led-acct
+          - CustomLabel: Region
+            FieldId: field-led-region
+          - CustomLabel: Granted
+            FieldId: field-led-granted
+          - CustomLabel: Consumed
+            FieldId: field-led-consumed
+          - CustomLabel: Unused
+            FieldId: field-led-munused
+          - CustomLabel: Add-ons
+            FieldId: field-led-bought
+          - CustomLabel: Drawn
+            FieldId: field-led-drawn
+          - CustomLabel: Add-on Balance
+            FieldId: field-led-pbal
+        FieldWells:
+          PivotTableAggregatedFieldWells:
+            Columns: []
+            Rows:
+            - DateDimensionField:
+                Column:
+                  ColumnName: usage_date
+                  DataSetIdentifier: kiro_cur_view
+                DateGranularity: MONTH
+                FieldId: field-led-month
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: account_id
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-led-acct
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: region
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-led-region
+            Values:
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: MAX
+                Column:
+                  ColumnName: pool_month_granted
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-led-granted
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: MAX
+                Column:
+                  ColumnName: pool_month_consumed
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-led-consumed
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: pool_month_unused
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-led-munused
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: pool_credits_purchased
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-led-bought
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: pool_month_purchased_used
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-led-drawn
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: MAX
+                Column:
+                  ColumnName: pool_purchased_balance
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-led-pbal
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+        TableOptions:
+          ColumnHeaderStyle: {}
+          RowFieldNamesStyle: {}
+      Subtitle:
+        FormatText:
+          RichText: "<visual-subtitle>\n  \U0001F9FE <b>Granted</b> and <b>Consumed</b> are that month’s shared pool and <b>Unused</b>\
+            \ is what lapsed at the end of it. <b>Drawn</b> is consumption beyond the grant, which comes out of a purchase,\
+            \ and <b>Balance</b> is the purchased credits still live.\n</visual-subtitle>"
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Credit Balance by Month</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: table-credit-ledger
+- ContentType: INTERACTIVE
+  FilterControls:
+  - CrossSheet:
+      FilterControlId: fc-date-2
+      SourceFilterId: filter-date
+  - CrossSheet:
+      FilterControlId: fc-subscription-model-2
+      SourceFilterId: filter-subscription-model
+  - CrossSheet:
+      FilterControlId: fc-account-2
+      SourceFilterId: filter-account-id
+  - CrossSheet:
+      FilterControlId: fc-region-2
+      SourceFilterId: filter-region
+  - CrossSheet:
+      FilterControlId: fc-user-2
+      SourceFilterId: filter-user
+  - CrossSheet:
+      FilterControlId: fc-model-2
+      SourceFilterId: filter-model
+  - CrossSheet:
+      FilterControlId: fc-client-2
+      SourceFilterId: filter-client-type
+  Layouts:
+  - Configuration:
+      GridLayout:
+        CanvasSizeOptions:
+          ScreenCanvasSizeOptions:
+            OptimizedViewPortWidth: 1600px
+            ResizeOption: FIXED
+        Elements:
+        - ColumnIndex: 0
+          ColumnSpan: 36
+          ElementId: 5182d033-0600-4690-8e0f-1e9579b6f965
+          ElementType: TEXT_BOX
+          RowIndex: 0
+          RowSpan: 3
+        - ColumnIndex: 0
+          ColumnSpan: 9
+          ElementId: kpi-ue-total-subs
+          ElementType: VISUAL
+          RowIndex: 3
+          RowSpan: 3
+        - ColumnIndex: 9
+          ColumnSpan: 9
+          ElementId: kpi-active-users
+          ElementType: VISUAL
+          RowIndex: 3
+          RowSpan: 3
+        - ColumnIndex: 18
+          ColumnSpan: 9
+          ElementId: kpi-ue-total-seats
+          ElementType: VISUAL
+          RowIndex: 3
+          RowSpan: 3
+        - ColumnIndex: 27
+          ColumnSpan: 9
+          ElementId: kpi-ue-active-seats
+          ElementType: VISUAL
+          RowIndex: 3
+          RowSpan: 3
+        - ColumnIndex: 0
+          ColumnSpan: 11
+          ElementId: 1d7afd39-eec5-40fc-9da3-2f060a0648a8
+          ElementType: VISUAL
+          RowIndex: 6
+          RowSpan: 14
+        - ColumnIndex: 11
+          ColumnSpan: 25
+          ElementId: 6b84f07f-bbec-4c8b-943b-d44e99e62682
+          ElementType: VISUAL
+          RowIndex: 6
+          RowSpan: 14
+        - ColumnIndex: 0
+          ColumnSpan: 36
+          ElementId: 193498d7-0142-423d-95cc-606c5d86c46f
+          ElementType: VISUAL
+          RowIndex: 20
+          RowSpan: 11
+        - ColumnIndex: 0
+          ColumnSpan: 36
+          ElementId: table-inactive-users
+          ElementType: VISUAL
+          RowIndex: 31
+          RowSpan: 11
+        - ColumnIndex: 0
+          ColumnSpan: 36
+          ElementId: table-duplicate-users
+          ElementType: VISUAL
+          RowIndex: 42
+          RowSpan: 6
+  Name: User Engagement
+  SheetId: 6be25593-1f88-4d18-891d-5b8aa3828fa6
+  TextBoxes:
+  - Content: "<text-box>\n  &#128100; <b>Subscriptions</b> are the individual plans, priced per user; <b>Seats</b> are credit\
+      \ pooling, priced per seat. Total against active is the reclaim gap in each. <b>Total Seats</b> is seat-months, so two\
+      \ seats held all month reads 2 and a seat added halfway reads 0.5.\n  <br/>\n  &#128336; Subscribed Since and Months\
+      \ Active come from billing, retained 18 months, so read Months Active as a minimum. Weigh it against the idle columns:\
+      \ a year of use then two quiet months is not the same case as a subscription barely touched.\n</text-box>"
+    SheetTextBoxId: 5182d033-0600-4690-8e0f-1e9579b6f965
+  Visuals:
+  - BarChartVisual:
+      Actions:
+      - ActionOperations:
+        - FilterOperation:
+            SelectedFieldsConfiguration:
+              SelectedFields:
+              - field-user-b1
+            TargetVisualsConfiguration:
+              SameSheetTargetVisualConfiguration:
+                TargetVisualOptions: ALL_VISUALS
+        CustomActionId: 34004f81-3776-44a6-9025-ecf11dcaf57d
+        Name: Action 1
+        Status: ENABLED
+        Trigger: DATA_POINT_CLICK
+      ChartConfiguration:
+        BarsArrangement: STACKED
+        CategoryLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: usage_date
+                DataSetIdentifier: kiro_user_activity
+              FieldId: col-report-date.2.1783423442399
+            CustomLabel: Date
+          Visibility: VISIBLE
+        DataLabels:
+          Overlap: DISABLE_OVERLAP
+          Visibility: VISIBLE
+        FieldWells:
+          BarChartAggregatedFieldWells:
+            Category:
+            - DateDimensionField:
+                Column:
+                  ColumnName: usage_date
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: col-report-date.2.1783423442399
+                HierarchyId: 5046d5c3-2002-4442-a153-42fa8e1e66f8
+            Colors:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: user
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-user-b1
+            Values:
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: model_messages_num
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-msgs-b1
+        Orientation: VERTICAL
+        SortConfiguration:
+          CategoryItemsLimit:
+            OtherCategories: INCLUDE
+          CategorySort:
+          - FieldSort:
+              Direction: ASC
+              FieldId: col-report-date.2.1783423442399
+          ColorItemsLimit:
+            ItemsLimit: 10
+            OtherCategories: INCLUDE
+          ColorSort:
+          - FieldSort:
+              Direction: DESC
+              FieldId: field-user-b1
+          SmallMultiplesLimitConfiguration:
+            OtherCategories: INCLUDE
+        Tooltip:
+          FieldBasedTooltip:
+            AggregationVisibility: HIDDEN
+            TooltipFields:
+            - FieldTooltipItem:
+                FieldId: field-user-b1
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: field-msgs-b1
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: col-report-date.2.1783423442399
+                Visibility: VISIBLE
+            TooltipTitleType: PRIMARY_VALUE
+          SelectedTooltipType: BASIC
+          TooltipVisibility: VISIBLE
+        ValueLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: model_messages_num
+                DataSetIdentifier: kiro_user_activity
+              FieldId: field-msgs-b1
+            CustomLabel: Messages
+          Visibility: VISIBLE
+      ColumnHierarchies:
+      - DateTimeHierarchy:
+          DrillDownFilters: []
+          HierarchyId: 5046d5c3-2002-4442-a153-42fa8e1e66f8
+      Subtitle:
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Users by Message Count</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: 6b84f07f-bbec-4c8b-943b-d44e99e62682
+  - BarChartVisual:
+      Actions:
+      - ActionOperations:
+        - FilterOperation:
+            SelectedFieldsConfiguration:
+              SelectedFieldOptions: ALL_FIELDS
+            TargetVisualsConfiguration:
+              SameSheetTargetVisualConfiguration:
+                TargetVisualOptions: ALL_VISUALS
+        CustomActionId: a4af1553-89b3-44af-bff9-7269d855ecc1
+        Name: Action 1
+        Status: ENABLED
+        Trigger: DATA_POINT_CLICK
+      ChartConfiguration:
+        BarsArrangement: STACKED
+        CategoryLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: user
+                DataSetIdentifier: kiro_user_activity
+              FieldId: field-user-b1
+            CustomLabel: User
+          Visibility: VISIBLE
+        DataLabels:
+          Overlap: DISABLE_OVERLAP
+          Visibility: VISIBLE
+        FieldWells:
+          BarChartAggregatedFieldWells:
+            Category:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: user
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-user-b1
+            Colors:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: model_name
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-model-b1
+            Values:
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: model_messages_num
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-msgs-b1
+        Orientation: HORIZONTAL
+        SortConfiguration:
+          CategoryItemsLimit:
+            ItemsLimit: 50
+            OtherCategories: INCLUDE
+          CategorySort:
+          - FieldSort:
+              Direction: DESC
+              FieldId: field-msgs-b1
+          ColorItemsLimit:
+            OtherCategories: INCLUDE
+          SmallMultiplesLimitConfiguration:
+            OtherCategories: INCLUDE
+        ValueLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: model_messages_num
+                DataSetIdentifier: kiro_user_activity
+              FieldId: field-msgs-b1
+            CustomLabel: Messages
+          Visibility: VISIBLE
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Top 50 Users by Message Count (by Model)</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: 1d7afd39-eec5-40fc-9da3-2f060a0648a8
+  - PivotTableVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldOptions:
+          DataPathOptions:
+          - DataPathList:
+            - FieldId: col-report-date.10.1783423815272
+              FieldValue: usage_date
+            Width: 100px
+          - DataPathList:
+            - FieldId: field-acct-t1
+              FieldValue: account_id
+            Width: 120px
+          - DataPathList:
+            - FieldId: field-region-t1
+              FieldValue: region
+            Width: 100px
+          - DataPathList:
+            - FieldId: field-user-t1
+              FieldValue: user
+            Width: 210px
+          - DataPathList:
+            - FieldId: field-monthly-tier-t1
+              FieldValue: monthly_plan
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-rec-t1
+              FieldValue: tier_recommendation_monthly
+            Width: 150px
+          - DataPathList:
+            - FieldId: field-msgs-t1
+              FieldValue: total_messages_num
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-credits-t1
+              FieldValue: credits_used_num
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-plan-t1
+              FieldValue: monthly_plan_credits
+            Width: 160px
+          - DataPathList:
+            - FieldId: field-util-t1
+              FieldValue: monthly_plan_utilization_pct
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-cpm-t1
+              FieldValue: monthly_credits_per_message
+            Width: 130px
+          SelectedFieldOptions:
+          - CustomLabel: Month
+            FieldId: col-report-date.10.1783423815272
+            Visibility: VISIBLE
+          - CustomLabel: Account ID
+            FieldId: field-acct-t1
+          - CustomLabel: Region
+            FieldId: field-region-t1
+            Visibility: VISIBLE
+          - CustomLabel: User
+            FieldId: field-user-t1
+            Visibility: VISIBLE
+          - CustomLabel: Plan
+            FieldId: field-monthly-tier-t1
+            Visibility: VISIBLE
+          - CustomLabel: Recommendation
+            FieldId: field-rec-t1
+            Visibility: VISIBLE
+          - CustomLabel: Total Messages
+            FieldId: field-msgs-t1
+            Visibility: VISIBLE
+          - CustomLabel: Credits Used
+            FieldId: field-credits-t1
+            Visibility: VISIBLE
+          - CustomLabel: Allowance / Limit
+            FieldId: field-plan-t1
+            Visibility: VISIBLE
+          - CustomLabel: '% of Allowance'
+            FieldId: field-util-t1
+            Visibility: VISIBLE
+          - CustomLabel: Credits / Msg
+            FieldId: field-cpm-t1
+            Visibility: VISIBLE
+        FieldWells:
+          PivotTableAggregatedFieldWells:
+            Columns: []
+            Rows:
+            - DateDimensionField:
+                Column:
+                  ColumnName: usage_date
+                  DataSetIdentifier: kiro_user_activity
+                DateGranularity: MONTH
+                FieldId: col-report-date.10.1783423815272
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: account_id
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-acct-t1
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: region
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-region-t1
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: user
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-user-t1
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: monthly_plan
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-monthly-tier-t1
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: tier_recommendation_monthly
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-rec-t1
+            Values:
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: total_messages_num
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-msgs-t1
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: credits_used_num
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-credits-t1
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: MAX
+                Column:
+                  ColumnName: monthly_plan_credits
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-plan-t1
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: MIN
+                Column:
+                  ColumnName: monthly_plan_utilization_pct
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-util-t1
+                FormatConfiguration:
+                  FormatConfiguration:
+                    PercentageDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 1
+                      Suffix: '%'
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: MIN
+                Column:
+                  ColumnName: monthly_credits_per_message
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-cpm-t1
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 3
+        SortConfiguration:
+          FieldSortOptions:
+          - FieldId: field-user-t1
+            SortBy:
+              Field:
+                Direction: DESC
+                FieldId: field-msgs-t1
+        TableOptions:
+          CellStyle: {}
+          ColumnHeaderStyle: {}
+          RowFieldNamesStyle: {}
+      Subtitle:
+        FormatText:
+          RichText: <visual-subtitle>&#128198; Pick a single month in the Billing period control to read utilization correctly.</visual-subtitle>
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">User Summary — with Tier Recommendation for the selected\
+            \ billing period</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: 193498d7-0142-423d-95cc-606c5d86c46f
+  - PivotTableVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldOptions:
+          DataPathOptions:
+          - DataPathList:
+            - FieldId: field-inactive-account
+              FieldValue: account_id
+            Width: 120px
+          - DataPathList:
+            - FieldId: field-inactive-region
+              FieldValue: region
+            Width: 100px
+          - DataPathList:
+            - FieldId: field-inactive-user
+              FieldValue: user_email
+            Width: 210px
+          - DataPathList:
+            - FieldId: field-inactive-subtype
+              FieldValue: subscription_type
+            Width: 170px
+          - DataPathList:
+            - FieldId: field-inactive-licence-since
+              FieldValue: first_billed_date
+            Width: 160px
+          - DataPathList:
+            - FieldId: field-inactive-last-activity
+              FieldValue: last_activity_date
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-inactive-months-active
+              FieldValue: months_active
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-inactive-months-idle
+              FieldValue: months_idle
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-inactive-cost
+              FieldValue: monthly_fee
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-inactive-unused-cost
+              FieldValue: inactivity_cost
+            Width: 160px
+          SelectedFieldOptions:
+          - CustomLabel: Account
+            FieldId: field-inactive-account
+          - CustomLabel: Region
+            FieldId: field-inactive-region
+            Visibility: VISIBLE
+          - CustomLabel: User
+            FieldId: field-inactive-user
+            Visibility: VISIBLE
+          - CustomLabel: Subscription Type
+            FieldId: field-inactive-subtype
+            Visibility: VISIBLE
+          - CustomLabel: Subscribed Since
+            FieldId: field-inactive-licence-since
+            Visibility: VISIBLE
+          - CustomLabel: Last Activity
+            FieldId: field-inactive-last-activity
+            Visibility: VISIBLE
+          - CustomLabel: Months Active
+            FieldId: field-inactive-months-active
+            Visibility: VISIBLE
+          - CustomLabel: Months Idle
+            FieldId: field-inactive-months-idle
+            Visibility: VISIBLE
+          - CustomLabel: Monthly Fee
+            FieldId: field-inactive-cost
+            Visibility: VISIBLE
+          - CustomLabel: Inactivity Cost
+            FieldId: field-inactive-unused-cost
+            Visibility: VISIBLE
+        FieldWells:
+          PivotTableAggregatedFieldWells:
+            Columns: []
+            Rows:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: account_id
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-inactive-account
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: region
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-inactive-region
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: user_email
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-inactive-user
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: subscription_type
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-inactive-subtype
+            Values:
+            - DateMeasureField:
+                AggregationFunction: MIN
+                Column:
+                  ColumnName: first_billed_date
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-inactive-licence-since
+                FormatConfiguration:
+                  DateTimeFormat: YYYY-MM-DD
+                  NullValueFormatConfiguration:
+                    NullString: '-'
+            - DateMeasureField:
+                AggregationFunction: MAX
+                Column:
+                  ColumnName: last_activity_date
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-inactive-last-activity
+                FormatConfiguration:
+                  DateTimeFormat: YYYY-MM-DD
+                  NullValueFormatConfiguration:
+                    NullString: No activity on record
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: MAX
+                Column:
+                  ColumnName: months_active
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-inactive-months-active
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
+                      NullValueFormatConfiguration:
+                        NullString: '-'
+                      SeparatorConfiguration: {}
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: MAX
+                Column:
+                  ColumnName: months_idle
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-inactive-months-idle
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
+                      SeparatorConfiguration: {}
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: MAX
+                Column:
+                  ColumnName: monthly_fee
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-inactive-cost
+                FormatConfiguration:
+                  FormatConfiguration:
+                    CurrencyDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+                      Symbol: USD
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: MAX
+                Column:
+                  ColumnName: inactivity_cost
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-inactive-unused-cost
+                FormatConfiguration:
+                  FormatConfiguration:
+                    CurrencyDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+                      Symbol: USD
+        SortConfiguration:
+          FieldSortOptions:
+          - FieldId: field-inactive-account
+            SortBy:
+              Field:
+                Direction: ASC
+                FieldId: field-inactive-account
+          - FieldId: field-inactive-user
+            SortBy:
+              Field:
+                Direction: DESC
+                FieldId: field-inactive-months-idle
+        TableOptions:
+          CellStyle: {}
+          ColumnHeaderStyle: {}
+          RowFieldNamesStyle: {}
+      Subtitle:
+        FormatText:
+          RichText: "<visual-subtitle>\n  &#128269; Billed in the period with no credit usage in it. Individual subscriptions\
+            \ only - a pooled seat is charged to the pool, so seats nobody used are on the Credit Pool sheet.\n  <br/>\n \
+            \ &#128336; Months Active is how long they used Kiro before going quiet; weigh it against Months Idle, which runs\
+            \ to the last day of the period.\n  <br/>\n  &#10134; A blank Last Activity means never used; Months Idle then\
+            \ counts from the first charge.\n  <br/>\n  &#128176; Inactivity Cost = Months Idle x Monthly Fee at the current\
+            \ fee.\n</visual-subtitle>"
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Idle Subscriptions (individual only) - billed in the selected\
+            \ period with no credit usage in it</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: table-inactive-users
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - CategoricalMeasureField:
+              AggregationFunction: DISTINCT_COUNT
+              Column:
+                ColumnName: subscription_key
+                DataSetIdentifier: kiro_cur_view
+              FieldId: kpi-active-users-val
+        KPIOptions:
+          PrimaryValueDisplayType: ACTUAL
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Active Subscriptions</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: kpi-active-users
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - CategoricalMeasureField:
+              AggregationFunction: DISTINCT_COUNT
+              Column:
+                ColumnName: subscription_key
+                DataSetIdentifier: kiro_cur_view
+              FieldId: kpi-ue-total-subs-val
+        KPIOptions:
+          PrimaryValueDisplayType: ACTUAL
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Total Subscriptions</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: kpi-ue-total-subs
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              AggregationFunction:
+                SimpleNumericalAggregation: SUM
+              Column:
+                ColumnName: pool_seat_months
+                DataSetIdentifier: kiro_cur_view
+              FieldId: kpi-ue-total-seats-val
+              FormatConfiguration:
+                FormatConfiguration:
+                  NumberDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 0
+                    SeparatorConfiguration:
+                      DecimalSeparator: DOT
+                      ThousandsSeparator:
+                        Symbol: COMMA
+                        Visibility: VISIBLE
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Total Seats</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: kpi-ue-total-seats
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - CategoricalMeasureField:
+              AggregationFunction: DISTINCT_COUNT
+              Column:
+                ColumnName: userid
+                DataSetIdentifier: kiro_user_activity
+              FieldId: kpi-ue-active-seats-val
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Active Seats</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: kpi-ue-active-seats
+  - TableVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldOptions:
+          Order:
+          - field-dup-user
+          - field-dup-acct
+          - field-dup-region
+          - field-dup-plan
+          - field-dup-profiles
+          - field-dup-credits
+          - field-dup-msgs
+          SelectedFieldOptions:
+          - CustomLabel: User
+            FieldId: field-dup-user
+            Visibility: VISIBLE
+            Width: 210px
+          - CustomLabel: Account ID
+            FieldId: field-dup-acct
+            Visibility: VISIBLE
+            Width: 120px
+          - CustomLabel: Region
+            FieldId: field-dup-region
+            Visibility: VISIBLE
+            Width: 100px
+          - CustomLabel: Plan
+            FieldId: field-dup-plan
+            Visibility: VISIBLE
+            Width: 130px
+          - CustomLabel: Profiles
+            FieldId: field-dup-profiles
+            Visibility: VISIBLE
+            Width: 130px
+          - CustomLabel: Credits Used
+            FieldId: field-dup-credits
+            Visibility: VISIBLE
+            Width: 130px
+          - CustomLabel: Total Messages
+            FieldId: field-dup-msgs
+            Visibility: VISIBLE
+            Width: 130px
+        FieldWells:
+          TableAggregatedFieldWells:
+            GroupBy:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: user
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-dup-user
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: account_id
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-dup-acct
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: region
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-dup-region
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: monthly_plan
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-dup-plan
+            Values:
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: MAX
+                Column:
+                  ColumnName: profiles_per_user
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-dup-profiles
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: credits_used_num
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-dup-credits
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: total_messages_num
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-dup-msgs
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+        SortConfiguration:
+          RowSort:
+          - FieldSort:
+              Direction: DESC
+              FieldId: field-dup-profiles
+      ConditionalFormatting:
+        ConditionalFormattingOptions:
+        - Row:
+            TextColor:
+              Solid:
+                Color: '#DE3B00'
+                Expression: max({profiles_per_user}) >= 2
+      Subtitle:
+        FormatText:
+          RichText: "<visual-subtitle>\n  \U0001F6A9 A Kiro profile is one AWS account and one Region, and Kiro bills per\
+            \ profile - so anyone listed here is paid for twice over, once in each. <b>Profiles</b> is how many they appear\
+            \ in. Empty is the healthy state.\n</visual-subtitle>"
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Users in More Than One Profile - billed in each</inline>\n\
+            </visual-title>"
+        Visibility: VISIBLE
+      VisualId: table-duplicate-users
 - ContentType: INTERACTIVE
   FilterControls:
   - CrossSheet:
       FilterControlId: fc-date-4
       SourceFilterId: filter-date
   - CrossSheet:
+      FilterControlId: fc-subscription-model-4
+      SourceFilterId: filter-subscription-model
+  - CrossSheet:
       FilterControlId: fc-account-4
       SourceFilterId: filter-account-id
+  - CrossSheet:
+      FilterControlId: fc-region-4
+      SourceFilterId: filter-region
   - CrossSheet:
       FilterControlId: fc-user-4
       SourceFilterId: filter-user
@@ -2325,22 +4193,18 @@ Sheets:
           ElementId: 2e71bb79-dc17-4168-a602-f3b2f8d72158
           ElementType: VISUAL
           RowIndex: 2
-          RowSpan: 14
+          RowSpan: 12
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: a9f28fd8-8820-41d7-a4b9-60a1f295534d
           ElementType: VISUAL
-          RowIndex: 16
-          RowSpan: 14
+          RowIndex: 14
+          RowSpan: 11
   Name: Model & Client Breakdown
   SheetId: 6b42ae1f-864d-49ad-ae0f-fc92cd7e6154
   TextBoxes:
-  - Content: |-
-      <text-box>
-        &#128197; Kiro bills per calendar month - plans and credit allowances reset on the 1st.
-        <br/>
-        &#128270; Billing period scopes every widget here and opens on the previous month. Use whole months for accurate per-user figures.
-      </text-box>
+  - Content: "<text-box>\n  &#128197; Billing period opens on last month; the month in progress reads as month-to-date.\n\
+      </text-box>"
     SheetTextBoxId: 87916338-f161-4968-9ff1-bf6eefeec96e
   Visuals:
   - BarChartVisual:
@@ -2359,6 +4223,15 @@ Sheets:
         Trigger: DATA_POINT_CLICK
       ChartConfiguration:
         BarsArrangement: STACKED
+        CategoryLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: usage_date
+                DataSetIdentifier: kiro_user_activity
+              FieldId: field-date-m1
+            CustomLabel: Date
+          Visibility: VISIBLE
         DataLabels:
           Overlap: DISABLE_OVERLAP
           Visibility: VISIBLE
@@ -2400,6 +4273,15 @@ Sheets:
             OtherCategories: INCLUDE
           SmallMultiplesLimitConfiguration:
             OtherCategories: INCLUDE
+        ValueLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: model_messages_num
+                DataSetIdentifier: kiro_user_activity
+              FieldId: field-msgs-m1
+            CustomLabel: Messages
+          Visibility: VISIBLE
       ColumnHierarchies:
       - DateTimeHierarchy:
           DrillDownFilters: []
@@ -2408,10 +4290,7 @@ Sheets:
         Visibility: VISIBLE
       Title:
         FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Daily Messages by Model</inline>
-            </visual-title>
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Daily Messages by Model</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: 2e71bb79-dc17-4168-a602-f3b2f8d72158
   - PivotTableVisual:
@@ -2432,13 +4311,25 @@ Sheets:
         FieldOptions:
           DataPathOptions:
           - DataPathList:
-            - FieldId: field-msgs-t2
-              FieldValue: model_messages_num
-            Width: 219px
-          - DataPathList:
             - FieldId: field-model-t1
               FieldValue: model_name
-            Width: 155px
+            Width: 170px
+          - DataPathList:
+            - FieldId: field-client-t1
+              FieldValue: client_type
+            Width: 120px
+          - DataPathList:
+            - FieldId: field-tier-t1
+              FieldValue: plan
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-users-t1
+              FieldValue: userid
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-msgs-t2
+              FieldValue: model_messages_num
+            Width: 130px
           SelectedFieldOptions:
           - CustomLabel: Model Name
             FieldId: field-model-t1
@@ -2446,7 +4337,7 @@ Sheets:
           - CustomLabel: Client Type
             FieldId: field-client-t1
             Visibility: VISIBLE
-          - CustomLabel: Subscription Tier
+          - CustomLabel: Plan
             FieldId: field-tier-t1
             Visibility: VISIBLE
           - CustomLabel: User Count
@@ -2471,7 +4362,7 @@ Sheets:
                 FieldId: field-client-t1
             - CategoricalDimensionField:
                 Column:
-                  ColumnName: subscription_tier
+                  ColumnName: plan
                   DataSetIdentifier: kiro_user_activity
                 FieldId: field-tier-t1
             Values:
@@ -2503,10 +4394,7 @@ Sheets:
         Visibility: VISIBLE
       Title:
         FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Monthly Messages by Model and Client Type</inline>
-            </visual-title>
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Monthly Messages by Model and Client Type</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: a9f28fd8-8820-41d7-a4b9-60a1f295534d
 - ContentType: INTERACTIVE
@@ -2532,38 +4420,46 @@ Sheets:
           RowSpan: 4
         - ColumnIndex: 0
           ColumnSpan: 36
-          ElementId: a6e4980b-1629-4c09-8a27-d003e813f20a
+          ElementId: tb-about-pooling
           ElementType: TEXT_BOX
           RowIndex: 12
+          RowSpan: 10
+        - ColumnIndex: 0
+          ColumnSpan: 36
+          ElementId: a6e4980b-1629-4c09-8a27-d003e813f20a
+          ElementType: TEXT_BOX
+          RowIndex: 22
           RowSpan: 4
   Name: About
   SheetId: 67b78df7-be55-4830-a8c1-1213be241a08
   TextBoxes:
-  - Content: |-
-      <text-box>
-        <inline font-size="54.88px">Notices</inline>
-        <br/>
-        <br/>
-        <inline font-size="22.4px">Customers are responsible for making their own independent assessment of this dashboard and its content. This dashboard and its content: (a) is for informational purposes only, (b) represents current AWS product offerings and practices, which are subject to change without notice, and (c) does not create any commitments or assurances from AWS and its affiliates, suppliers or licensors. AWS content, products or services are provided "as is" without warranties, representations, or conditions of any kind, whether express or implied. The responsibilities and liabilities of AWS to its customers are controlled by AWS agreements, and this document is not part of, nor does it modify, any agreement between AWS and its customers.</inline>
-      </text-box>
+  - Content: "<text-box>\n  <inline font-size=\"54.88px\">Notices</inline>\n  <br/>\n  <br/>\n  <inline font-size=\"22.4px\"\
+      >Customers are responsible for making their own independent assessment of this dashboard and its content. This dashboard\
+      \ and its content: (a) is for informational purposes only, (b) represents current AWS product offerings and practices,\
+      \ which are subject to change without notice, and (c) does not create any commitments or assurances from AWS and its\
+      \ affiliates, suppliers or licensors. AWS content, products or services are provided \"as is\" without warranties, representations,\
+      \ or conditions of any kind, whether express or implied. The responsibilities and liabilities of AWS to its customers\
+      \ are controlled by AWS agreements, and this document is not part of, nor does it modify, any agreement between AWS\
+      \ and its customers.</inline>\n</text-box>"
     SheetTextBoxId: 8982dad8-c41f-45be-a383-2a662eeacbac
-  - Content: |-
-      <text-box>
-        <block align="center">
-          <inline color="#61d1d6" font-size="40px"><b>Kiro User Activity Dashboard</b></inline>
-        </block>
-        <br/>
-        <block align="center">
-          <inline font-size="40px"><b>v1.1.1</b></inline>
-        </block>
-      </text-box>
+  - Content: "<text-box>\n  <block align=\"center\">\n    <inline color=\"#61d1d6\" font-size=\"40px\"><b>Kiro User Activity\
+      \ Dashboard</b></inline>\n  </block>\n  <br/>\n  <block align=\"center\">\n    <inline font-size=\"40px\"><b>v1.2.0</b></inline>\n\
+      \  </block>\n</text-box>"
     SheetTextBoxId: fdd229b0-07cb-4b93-b634-0a2357c4b4b1
-  - Content: |-
-      <text-box>
-        <block align="right">Built by: Darius, Yuriy Prykhodko</block>
-        <br/>
-        <block align="right">Learn more about AWS Cloud Intelligence Dashboards (CID) on <inline color="#61d1d6"><a href="https://docs.aws.amazon.com/guidance/latest/cloud-intelligence-dashboards/getting-started.html" target="_blank"><u>AWS Well-Architected Labs</u></a></inline></block>
-        <br/>
-        <block align="right">Powered by: Amazon QuickSight, Amazon Athena</block>
-      </text-box>
+  - Content: "<text-box>\n  <inline font-size=\"22.4px\"><b>Individual subscriptions and credit pools</b></inline>\n  <br/>\n\
+      \  <br/>\n  <inline font-size=\"16px\">This dashboard covers both. An individual subscription has a monthly credit allowance\
+      \ set by its tier, so Plan Utilization % is meaningful for it. A credit pool does not: its credits are shared, and a\
+      \ pooled user has an allowance of their own only where an administrator set a usage limit. Where no limit is set, the\
+      \ user is shown with a blank allowance and the Recommendation reads \"Pooled - Set Limit\" rather than being left out\
+      \ of the figures.</inline>\n  <br/>\n  <br/>\n  <inline font-size=\"16px\">Pool-level figures are on the Credit Pool\
+      \ sheet, derived from the seat charges in your Cost and Usage Report, and add-on credit purchases are listed there with\
+      \ the date they expire. What billing data cannot give you is the pool's live balance or a projected run-out date: a\
+      \ purchase is recorded without the drawdown against it, so what remains of an earlier add-on purchase cannot be reconstructed.\
+      \ The Kiro console shows all of that.</inline>\n  <br/>\n  <br/>\n  <inline font-size=\"16px\">Use the Subscription\
+      \ model filter to look at one population at a time.</inline>\n</text-box>"
+    SheetTextBoxId: tb-about-pooling
+  - Content: "<text-box>\n  <block align=\"right\">Built by: Darius, Yuriy Prykhodko</block>\n  <br/>\n  <block align=\"right\"\
+      >Learn more about AWS Cloud Intelligence Dashboards (CID) on <inline color=\"#61d1d6\"><a href=\"https://docs.aws.amazon.com/guidance/latest/cloud-intelligence-dashboards/getting-started.html\"\
+      \ target=\"_blank\"><u>AWS Well-Architected Labs</u></a></inline></block>\n  <br/>\n  <block align=\"right\">Powered\
+      \ by: Amazon QuickSight, Amazon Athena</block>\n</text-box>"
     SheetTextBoxId: a6e4980b-1629-4c09-8a27-d003e813f20a
