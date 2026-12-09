@@ -1,0 +1,2540 @@
+dashboards:
+  AWS BACKUP INSIGHTS:
+    category: Advanced
+    dashboardId: aws-backup-insights
+    name: AWS Backup Insights
+    theme: MIDNIGHT
+    version: v1.0.0
+    file: ./aws-backup-insights-definition.yaml
+    dependsOn:
+      datasets:
+      - backup_insights_backup_size
+      - backup_insights_copy_jobs
+      - backup_insights_db_backup_storage
+      - backup_insights_dr_coverage
+      - backup_insights_jobs
+      - backup_insights_restore_jobs
+datasets:
+  backup_insights_jobs:
+    data:
+      DataSetId: backup_insights_jobs
+      Name: backup_insights_jobs
+      PhysicalTableMap:
+        p0:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: backup_insights_jobs
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: region
+              Type: STRING
+            - Name: backup_job_id
+              Type: STRING
+            - Name: backup_vault_name
+              Type: STRING
+            - Name: vault_type_raw
+              Type: STRING
+            - Name: vault_lock_state_raw
+              Type: STRING
+            - Name: is_encrypted
+              Type: INTEGER
+            - Name: encryption_key_arn
+              Type: STRING
+            - Name: encryption_key_id
+              Type: STRING
+            - Name: resource_arn
+              Type: STRING
+            - Name: resource_name
+              Type: STRING
+            - Name: resource_type_raw
+              Type: STRING
+            - Name: recovery_point_arn
+              Type: STRING
+            - Name: job_state
+              Type: STRING
+            - Name: message_category_raw
+              Type: STRING
+            - Name: status_message
+              Type: STRING
+            - Name: backup_plan_name_raw
+              Type: STRING
+            - Name: backup_rule_name_raw
+              Type: STRING
+            - Name: backup_rule_cron
+              Type: STRING
+            - Name: retention_days
+              Type: INTEGER
+            - Name: parent_job_id
+              Type: STRING
+            - Name: creation_time
+              Type: DATETIME
+            - Name: completion_time
+              Type: DATETIME
+            - Name: initiation_time
+              Type: DATETIME
+            - Name: creation_hour_utc
+              Type: INTEGER
+            - Name: creation_weekday
+              Type: STRING
+            - Name: reported_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: measured_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: measured_full_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: size_method
+              Type: STRING
+            - Name: size_error
+              Type: STRING
+            - Name: failure_streak
+              Type: INTEGER
+            - Name: is_latest_job
+              Type: INTEGER
+            - Name: latest_state
+              Type: STRING
+            - Name: latest_message_category
+              Type: STRING
+            - Name: latest_status_message
+              Type: STRING
+            - Name: data_as_of
+              Type: DATETIME
+        pam:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: account_map
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: account_name
+              Type: STRING
+      LogicalTableMap:
+        l0:
+          Alias: backup_insights_jobs
+          Source:
+            PhysicalTableId: p0
+        am:
+          Alias: account_map
+          Source:
+            PhysicalTableId: pam
+          DataTransforms:
+          - RenameColumnOperation:
+              ColumnName: account_id
+              NewColumnName: am_account_id
+          - RenameColumnOperation:
+              ColumnName: account_name
+              NewColumnName: am_account_name
+        final:
+          Alias: backup_insights_jobs_dataset
+          Source:
+            JoinInstruction:
+              LeftOperand: l0
+              RightOperand: am
+              Type: LEFT
+              OnClause: '{account_id} = {am_account_id}'
+          DataTransforms:
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: account_name
+                ColumnId: c-account_name
+                Expression: ifelse(isNull({am_account_name}),{account_id},{am_account_name})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: vault_type
+                ColumnId: c-vault_type
+                Expression: ifelse(isNull({vault_type_raw}) OR {vault_type_raw}='', 'BACKUP_VAULT', {vault_type_raw})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: vault_lock_state
+                ColumnId: c-vault_lock_state
+                Expression: ifelse(isNull({vault_lock_state_raw}) OR {vault_lock_state_raw}='', 'NONE', {vault_lock_state_raw})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: encryption_status
+                ColumnId: c-encryption_status
+                Expression: ifelse({is_encrypted}=1,'Encrypted','Not encrypted')
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: encryption_key
+                ColumnId: c-encryption_key
+                Expression: ifelse(isNull({encryption_key_id}) OR {encryption_key_id}='', 'Not reported / service-owned', {encryption_key_id})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: resource_type
+                ColumnId: c-resource_type
+                Expression: ifelse({resource_type_raw}='AWS::S3::Bucket','S3',{resource_type_raw})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_completed
+                ColumnId: c-is_completed
+                Expression: ifelse({job_state}='COMPLETED',1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_failed
+                ColumnId: c-is_failed
+                Expression: ifelse({job_state}='FAILED',1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_partial
+                ColumnId: c-is_partial
+                Expression: ifelse({job_state}='PARTIAL',1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_expired
+                ColumnId: c-is_expired
+                Expression: ifelse({job_state}='EXPIRED',1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_unsuccessful
+                ColumnId: c-is_unsuccessful
+                Expression: ifelse({job_state}='FAILED' OR {job_state}='EXPIRED' OR {job_state}='ABORTED',1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: message_category
+                ColumnId: c-message_category
+                Expression: ifelse(isNull({message_category_raw}) OR {message_category_raw}='', ifelse({job_state}='PARTIAL','PARTIAL','NONE'), {message_category_raw})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: failure_reason
+                ColumnId: c-failure_reason
+                Expression: 'ifelse({job_state}=''COMPLETED'',''Success'', contains(coalesce({status_message},''''),''Versioning is not enabled''),''S3 versioning disabled'', coalesce({message_category_raw},'''')=''ACCESS_DENIED'',''Access
+                  denied'', contains(coalesce({status_message},''''),''is not in region''),''Resource in a different region'', startsWith(coalesce({message_category_raw},''''),''RESOURCE_NOT_SUPPORT''),''Resource
+                  not supported'', coalesce({message_category_raw},'''')=''CONCURRENT_JOB'',''Concurrent job'', {job_state}=''EXPIRED'' OR coalesce({message_category_raw},'''')=''JOB_EXPIRED'',''Job expired
+                  (start window missed)'', {job_state}=''PARTIAL'',''Partial (some child jobs failed)'', coalesce({status_message},'''')='''',''Other / no message'', concat(''Other: '', substring(coalesce({status_message},''''),1,60)))'
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: recommended_action
+                ColumnId: c-recommended_action
+                Expression: ifelse({job_state}='COMPLETED','None', contains(coalesce({status_message},''),'Versioning is not enabled'),'Enable S3 Versioning on the bucket (required by AWS Backup for S3)',
+                  coalesce({message_category_raw},'')='ACCESS_DENIED','Fix the AWS Backup IAM role permissions and the KMS key policy', contains(coalesce({status_message},''),'is not in region'),'Back up
+                  the resource with a plan in its own region', startsWith(coalesce({message_category_raw},''),'RESOURCE_NOT_SUPPORT'),'Remove the unsupported resource from the plan selection or opt the
+                  service in', coalesce({message_category_raw},'')='CONCURRENT_JOB','Stagger backup rules - another job was already running for this resource', {job_state}='EXPIRED','Widen the start window
+                  or reduce schedule overlap', {job_state}='PARTIAL','Inspect the child jobs of this parent job', 'Review the status message')
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: latest_failure_reason
+                ColumnId: c-latest_failure_reason
+                Expression: 'ifelse({latest_state}=''COMPLETED'',''Success'', contains(coalesce({latest_status_message},''''),''Versioning is not enabled''),''S3 versioning disabled'', coalesce({latest_message_category},'''')=''ACCESS_DENIED'',''Access
+                  denied'', contains(coalesce({latest_status_message},''''),''is not in region''),''Resource in a different region'', startsWith(coalesce({latest_message_category},''''),''RESOURCE_NOT_SUPPORT''),''Resource
+                  not supported'', coalesce({latest_message_category},'''')=''CONCURRENT_JOB'',''Concurrent job'', {latest_state}=''EXPIRED'' OR coalesce({latest_message_category},'''')=''JOB_EXPIRED'',''Job
+                  expired (start window missed)'', {latest_state}=''PARTIAL'',''Partial (some child jobs failed)'', coalesce({latest_status_message},'''')='''',''Other / no message'', concat(''Other: '',
+                  substring(coalesce({latest_status_message},''''),1,60)))'
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: latest_recommended_action
+                ColumnId: c-latest_recommended_action
+                Expression: ifelse({latest_state}='COMPLETED','None', contains(coalesce({latest_status_message},''),'Versioning is not enabled'),'Enable S3 Versioning on the bucket (required by AWS Backup
+                  for S3)', coalesce({latest_message_category},'')='ACCESS_DENIED','Fix the AWS Backup IAM role permissions and the KMS key policy', contains(coalesce({latest_status_message},''),'is not
+                  in region'),'Back up the resource with a plan in its own region', startsWith(coalesce({latest_message_category},''),'RESOURCE_NOT_SUPPORT'),'Remove the unsupported resource from the plan
+                  selection or opt the service in', coalesce({latest_message_category},'')='CONCURRENT_JOB','Stagger backup rules - another job was already running for this resource', {latest_state}='EXPIRED','Widen
+                  the start window or reduce schedule overlap', {latest_state}='PARTIAL','Inspect the child jobs of this parent job', 'Review the status message')
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: trigger_type
+                ColumnId: c-trigger_type
+                Expression: ifelse(isNull({backup_plan_name_raw}) OR {backup_plan_name_raw}='','On-demand','Scheduled (plan)')
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_vault_locked
+                ColumnId: c-is_vault_locked
+                Expression: ifelse(coalesce({vault_lock_state_raw},'')='LOCKED' OR coalesce({vault_lock_state_raw},'')='COMPLIANCE' OR coalesce({vault_lock_state_raw},'')='GOVERNANCE',1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_air_gapped
+                ColumnId: c-is_air_gapped
+                Expression: ifelse(contains(coalesce({vault_type_raw},''),'LOGICALLY_AIR_GAPPED'),1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: backup_plan_name
+                ColumnId: c-backup_plan_name
+                Expression: ifelse(isNull({backup_plan_name_raw}) OR {backup_plan_name_raw}='', 'On-demand', {backup_plan_name_raw})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: backup_rule_name
+                ColumnId: c-backup_rule_name
+                Expression: ifelse(isNull({backup_rule_name_raw}) OR {backup_rule_name_raw}='', 'On-demand', {backup_rule_name_raw})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: job_hierarchy
+                ColumnId: c-job_hierarchy
+                Expression: ifelse(isNull({parent_job_id}) OR {parent_job_id}='','Standalone','Child')
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: creation_date
+                ColumnId: c-creation_date
+                Expression: truncDate('DD',{creation_time})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: elapsed_minutes
+                ColumnId: c-elapsed_minutes
+                Expression: dateDiff({creation_time},{completion_time},'SS')/60.0
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: wait_minutes
+                ColumnId: c-wait_minutes
+                Expression: dateDiff({creation_time},{initiation_time},'SS')/60.0
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: run_minutes
+                ColumnId: c-run_minutes
+                Expression: dateDiff({initiation_time},{completion_time},'SS')/60.0
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: duration_basis
+                ColumnId: c-duration_basis
+                Expression: ifelse(isNull({initiation_time}),'No start time (elapsed only)','Actual start time')
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: reported_size_gib
+                ColumnId: c-reported_size_gib
+                Expression: '{reported_bytes}/1073741824'
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: measured_size_gib
+                ColumnId: c-measured_size_gib
+                Expression: '{measured_bytes}/1073741824'
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: measured_size_mib
+                ColumnId: c-measured_size_mib
+                Expression: '{measured_bytes}/1048576'
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: measured_full_gib
+                ColumnId: c-measured_full_gib
+                Expression: '{measured_full_bytes}/1073741824'
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: size_source
+                ColumnId: c-size_source
+                Expression: ifelse(startsWith(coalesce({size_method},''),'ebs-changed'),'Measured - EBS changed blocks', startsWith(coalesce({size_method},''),'ebs-full'),'Measured - EBS full snapshot blocks',
+                  startsWith(coalesce({size_method},''),'ec2-'),'Measured - EC2 sum of EBS', startsWith(coalesce({size_method},''),'redshift'),'Measured - Redshift native', isNotNull({size_error}),'Measurement
+                  error','Reported by AWS Backup (unverified)')
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: success_epoch
+                ColumnId: c-success_epoch
+                Expression: ifelse({job_state}='COMPLETED' AND isNotNull({completion_time}), dateDiff(parseDate('1970-01-01','yyyy-MM-dd'),{completion_time},'SS'), 0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: asof_epoch
+                ColumnId: c-asof_epoch
+                Expression: dateDiff(parseDate('1970-01-01','yyyy-MM-dd'),{data_as_of},'SS')
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: best_size_gib
+                ColumnId: c-best_size_gib
+                Expression: ifelse(isNull({measured_bytes}),{reported_bytes},{measured_bytes})/1073741824
+          - ProjectOperation:
+              ProjectedColumns:
+              - account_id
+              - region
+              - backup_job_id
+              - backup_vault_name
+              - vault_type_raw
+              - vault_lock_state_raw
+              - is_encrypted
+              - encryption_key_arn
+              - encryption_key_id
+              - resource_arn
+              - resource_name
+              - resource_type_raw
+              - recovery_point_arn
+              - job_state
+              - message_category_raw
+              - status_message
+              - backup_plan_name_raw
+              - backup_rule_name_raw
+              - backup_rule_cron
+              - retention_days
+              - parent_job_id
+              - creation_time
+              - completion_time
+              - initiation_time
+              - creation_hour_utc
+              - creation_weekday
+              - reported_bytes
+              - measured_bytes
+              - measured_full_bytes
+              - size_method
+              - size_error
+              - failure_streak
+              - is_latest_job
+              - latest_state
+              - latest_message_category
+              - latest_status_message
+              - data_as_of
+              - account_name
+              - vault_type
+              - vault_lock_state
+              - encryption_status
+              - encryption_key
+              - resource_type
+              - is_completed
+              - is_failed
+              - is_partial
+              - is_expired
+              - is_unsuccessful
+              - message_category
+              - failure_reason
+              - recommended_action
+              - latest_failure_reason
+              - latest_recommended_action
+              - trigger_type
+              - is_vault_locked
+              - is_air_gapped
+              - backup_plan_name
+              - backup_rule_name
+              - job_hierarchy
+              - creation_date
+              - elapsed_minutes
+              - wait_minutes
+              - run_minutes
+              - duration_basis
+              - reported_size_gib
+              - measured_size_gib
+              - measured_size_mib
+              - measured_full_gib
+              - size_source
+              - success_epoch
+              - asof_epoch
+              - best_size_gib
+      ImportMode: SPICE
+    dependsOn:
+      views:
+      - backup_insights_jobs
+      - account_map
+    schedules:
+    - default
+  backup_insights_copy_jobs:
+    data:
+      DataSetId: backup_insights_copy_jobs
+      Name: backup_insights_copy_jobs
+      PhysicalTableMap:
+        p0:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: backup_insights_copy_jobs
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: copy_job_id
+              Type: STRING
+            - Name: source_region
+              Type: STRING
+            - Name: source_vault_name
+              Type: STRING
+            - Name: destination_region
+              Type: STRING
+            - Name: destination_account_id
+              Type: STRING
+            - Name: destination_vault_name
+              Type: STRING
+            - Name: destination_vault_type_raw
+              Type: STRING
+            - Name: destination_vault_lock_state_raw
+              Type: STRING
+            - Name: resource_arn
+              Type: STRING
+            - Name: resource_name
+              Type: STRING
+            - Name: resource_type_raw
+              Type: STRING
+            - Name: source_recovery_point_arn
+              Type: STRING
+            - Name: destination_recovery_point_arn
+              Type: STRING
+            - Name: created_by_backup_job_id
+              Type: STRING
+            - Name: job_state
+              Type: STRING
+            - Name: message_category_raw
+              Type: STRING
+            - Name: status_message
+              Type: STRING
+            - Name: backup_plan_name_raw
+              Type: STRING
+            - Name: backup_rule_name_raw
+              Type: STRING
+            - Name: destination_retention_days
+              Type: INTEGER
+            - Name: parent_job_id
+              Type: STRING
+            - Name: creation_time
+              Type: DATETIME
+            - Name: completion_time
+              Type: DATETIME
+            - Name: copy_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: data_as_of
+              Type: DATETIME
+        p1:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: backup_insights_jobs
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: region
+              Type: STRING
+            - Name: backup_job_id
+              Type: STRING
+            - Name: backup_vault_name
+              Type: STRING
+            - Name: vault_type_raw
+              Type: STRING
+            - Name: vault_lock_state_raw
+              Type: STRING
+            - Name: is_encrypted
+              Type: INTEGER
+            - Name: encryption_key_arn
+              Type: STRING
+            - Name: encryption_key_id
+              Type: STRING
+            - Name: resource_arn
+              Type: STRING
+            - Name: resource_name
+              Type: STRING
+            - Name: resource_type_raw
+              Type: STRING
+            - Name: recovery_point_arn
+              Type: STRING
+            - Name: job_state
+              Type: STRING
+            - Name: message_category_raw
+              Type: STRING
+            - Name: status_message
+              Type: STRING
+            - Name: backup_plan_name_raw
+              Type: STRING
+            - Name: backup_rule_name_raw
+              Type: STRING
+            - Name: backup_rule_cron
+              Type: STRING
+            - Name: retention_days
+              Type: INTEGER
+            - Name: parent_job_id
+              Type: STRING
+            - Name: creation_time
+              Type: DATETIME
+            - Name: completion_time
+              Type: DATETIME
+            - Name: initiation_time
+              Type: DATETIME
+            - Name: creation_hour_utc
+              Type: INTEGER
+            - Name: creation_weekday
+              Type: STRING
+            - Name: reported_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: measured_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: measured_full_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: size_method
+              Type: STRING
+            - Name: size_error
+              Type: STRING
+            - Name: failure_streak
+              Type: INTEGER
+            - Name: is_latest_job
+              Type: INTEGER
+            - Name: latest_state
+              Type: STRING
+            - Name: latest_message_category
+              Type: STRING
+            - Name: latest_status_message
+              Type: STRING
+            - Name: data_as_of
+              Type: DATETIME
+        pam:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: account_map
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: account_name
+              Type: STRING
+      LogicalTableMap:
+        l0:
+          Alias: backup_insights_copy_jobs
+          Source:
+            PhysicalTableId: p0
+        s1:
+          Alias: backup_insights_jobs_1
+          Source:
+            PhysicalTableId: p1
+          DataTransforms:
+          - RenameColumnOperation:
+              ColumnName: account_id
+              NewColumnName: s1_account_id
+          - RenameColumnOperation:
+              ColumnName: region
+              NewColumnName: s1_region
+          - RenameColumnOperation:
+              ColumnName: backup_job_id
+              NewColumnName: src_backup_job_id
+          - RenameColumnOperation:
+              ColumnName: backup_vault_name
+              NewColumnName: s1_backup_vault_name
+          - RenameColumnOperation:
+              ColumnName: vault_type_raw
+              NewColumnName: s1_vault_type_raw
+          - RenameColumnOperation:
+              ColumnName: vault_lock_state_raw
+              NewColumnName: s1_vault_lock_state_raw
+          - RenameColumnOperation:
+              ColumnName: is_encrypted
+              NewColumnName: s1_is_encrypted
+          - RenameColumnOperation:
+              ColumnName: encryption_key_arn
+              NewColumnName: s1_encryption_key_arn
+          - RenameColumnOperation:
+              ColumnName: encryption_key_id
+              NewColumnName: s1_encryption_key_id
+          - RenameColumnOperation:
+              ColumnName: resource_arn
+              NewColumnName: s1_resource_arn
+          - RenameColumnOperation:
+              ColumnName: resource_name
+              NewColumnName: s1_resource_name
+          - RenameColumnOperation:
+              ColumnName: resource_type_raw
+              NewColumnName: s1_resource_type_raw
+          - RenameColumnOperation:
+              ColumnName: recovery_point_arn
+              NewColumnName: s1_recovery_point_arn
+          - RenameColumnOperation:
+              ColumnName: job_state
+              NewColumnName: s1_job_state
+          - RenameColumnOperation:
+              ColumnName: message_category_raw
+              NewColumnName: s1_message_category_raw
+          - RenameColumnOperation:
+              ColumnName: status_message
+              NewColumnName: s1_status_message
+          - RenameColumnOperation:
+              ColumnName: backup_plan_name_raw
+              NewColumnName: s1_backup_plan_name_raw
+          - RenameColumnOperation:
+              ColumnName: backup_rule_name_raw
+              NewColumnName: s1_backup_rule_name_raw
+          - RenameColumnOperation:
+              ColumnName: backup_rule_cron
+              NewColumnName: s1_backup_rule_cron
+          - RenameColumnOperation:
+              ColumnName: retention_days
+              NewColumnName: s1_retention_days
+          - RenameColumnOperation:
+              ColumnName: parent_job_id
+              NewColumnName: s1_parent_job_id
+          - RenameColumnOperation:
+              ColumnName: creation_time
+              NewColumnName: s1_creation_time
+          - RenameColumnOperation:
+              ColumnName: completion_time
+              NewColumnName: source_backup_completion
+          - RenameColumnOperation:
+              ColumnName: initiation_time
+              NewColumnName: s1_initiation_time
+          - RenameColumnOperation:
+              ColumnName: creation_hour_utc
+              NewColumnName: s1_creation_hour_utc
+          - RenameColumnOperation:
+              ColumnName: creation_weekday
+              NewColumnName: s1_creation_weekday
+          - RenameColumnOperation:
+              ColumnName: reported_bytes
+              NewColumnName: s1_reported_bytes
+          - RenameColumnOperation:
+              ColumnName: measured_bytes
+              NewColumnName: s1_measured_bytes
+          - RenameColumnOperation:
+              ColumnName: measured_full_bytes
+              NewColumnName: s1_measured_full_bytes
+          - RenameColumnOperation:
+              ColumnName: size_method
+              NewColumnName: s1_size_method
+          - RenameColumnOperation:
+              ColumnName: size_error
+              NewColumnName: s1_size_error
+          - RenameColumnOperation:
+              ColumnName: failure_streak
+              NewColumnName: s1_failure_streak
+          - RenameColumnOperation:
+              ColumnName: is_latest_job
+              NewColumnName: s1_is_latest_job
+          - RenameColumnOperation:
+              ColumnName: latest_state
+              NewColumnName: s1_latest_state
+          - RenameColumnOperation:
+              ColumnName: latest_message_category
+              NewColumnName: s1_latest_message_category
+          - RenameColumnOperation:
+              ColumnName: latest_status_message
+              NewColumnName: s1_latest_status_message
+          - RenameColumnOperation:
+              ColumnName: data_as_of
+              NewColumnName: s1_data_as_of
+        j1:
+          Alias: join_1
+          Source:
+            JoinInstruction:
+              LeftOperand: l0
+              RightOperand: s1
+              Type: LEFT
+              OnClause: '{created_by_backup_job_id} = {src_backup_job_id}'
+        am:
+          Alias: account_map
+          Source:
+            PhysicalTableId: pam
+          DataTransforms:
+          - RenameColumnOperation:
+              ColumnName: account_id
+              NewColumnName: am_account_id
+          - RenameColumnOperation:
+              ColumnName: account_name
+              NewColumnName: am_account_name
+        final:
+          Alias: backup_insights_copy_jobs_dataset
+          Source:
+            JoinInstruction:
+              LeftOperand: j1
+              RightOperand: am
+              Type: LEFT
+              OnClause: '{account_id} = {am_account_id}'
+          DataTransforms:
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: account_name
+                ColumnId: c-account_name
+                Expression: ifelse(isNull({am_account_name}),{account_id},{am_account_name})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: destination_vault_type
+                ColumnId: c-destination_vault_type
+                Expression: ifelse(isNull({destination_vault_type_raw}) OR {destination_vault_type_raw}='', 'BACKUP_VAULT', {destination_vault_type_raw})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: destination_vault_lock_state
+                ColumnId: c-destination_vault_lock_state
+                Expression: ifelse(isNull({destination_vault_lock_state_raw}) OR {destination_vault_lock_state_raw}='', 'NONE', {destination_vault_lock_state_raw})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_cross_account
+                ColumnId: c-is_cross_account
+                Expression: ifelse({destination_account_id}<>{account_id},1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_cross_region
+                ColumnId: c-is_cross_region
+                Expression: ifelse({destination_region}<>{source_region},1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: copy_type
+                ColumnId: c-copy_type
+                Expression: ifelse({destination_account_id}<>{account_id} AND {destination_region}<>{source_region},'Cross-account & cross-region', {destination_account_id}<>{account_id},'Cross-account',
+                  {destination_region}<>{source_region},'Cross-region','Same region & account')
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: resource_type
+                ColumnId: c-resource_type
+                Expression: ifelse({resource_type_raw}='AWS::S3::Bucket','S3',{resource_type_raw})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_completed
+                ColumnId: c-is_completed
+                Expression: ifelse({job_state}='COMPLETED',1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_failed
+                ColumnId: c-is_failed
+                Expression: ifelse({job_state}='FAILED',1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_partial
+                ColumnId: c-is_partial
+                Expression: ifelse({job_state}='PARTIAL',1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: message_category
+                ColumnId: c-message_category
+                Expression: ifelse(isNull({message_category_raw}) OR {message_category_raw}='', ifelse({job_state}='PARTIAL','PARTIAL','NONE'), {message_category_raw})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: failure_reason
+                ColumnId: c-failure_reason
+                Expression: ifelse({job_state}='COMPLETED','Success', {job_state}='PARTIAL','Partial (some child jobs failed)', coalesce({status_message},'')='','Other / no message', substring({status_message},1,80))
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: backup_plan_name
+                ColumnId: c-backup_plan_name
+                Expression: ifelse(isNull({backup_plan_name_raw}) OR {backup_plan_name_raw}='', 'On-demand', {backup_plan_name_raw})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: backup_rule_name
+                ColumnId: c-backup_rule_name
+                Expression: ifelse(isNull({backup_rule_name_raw}) OR {backup_rule_name_raw}='', 'On-demand', {backup_rule_name_raw})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: job_hierarchy
+                ColumnId: c-job_hierarchy
+                Expression: ifelse(isNull({parent_job_id}) OR {parent_job_id}='','Standalone','Child')
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: creation_date
+                ColumnId: c-creation_date
+                Expression: truncDate('DD',{creation_time})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: duration_minutes
+                ColumnId: c-duration_minutes
+                Expression: dateDiff({creation_time},{completion_time},'SS')/60.0
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: copy_size_gib
+                ColumnId: c-copy_size_gib
+                Expression: '{copy_bytes}/1073741824'
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_dest_vault_locked
+                ColumnId: c-is_dest_vault_locked
+                Expression: ifelse(coalesce({destination_vault_lock_state_raw},'')='LOCKED' OR coalesce({destination_vault_lock_state_raw},'')='COMPLIANCE' OR coalesce({destination_vault_lock_state_raw},'')='GOVERNANCE',1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: copy_lag_minutes
+                ColumnId: c-copy_lag_minutes
+                Expression: dateDiff({source_backup_completion},{completion_time},'SS')/60.0
+          - ProjectOperation:
+              ProjectedColumns:
+              - account_id
+              - copy_job_id
+              - source_region
+              - source_vault_name
+              - destination_region
+              - destination_account_id
+              - destination_vault_name
+              - destination_vault_type_raw
+              - destination_vault_lock_state_raw
+              - resource_arn
+              - resource_name
+              - resource_type_raw
+              - source_recovery_point_arn
+              - destination_recovery_point_arn
+              - created_by_backup_job_id
+              - job_state
+              - message_category_raw
+              - status_message
+              - backup_plan_name_raw
+              - backup_rule_name_raw
+              - destination_retention_days
+              - parent_job_id
+              - creation_time
+              - completion_time
+              - copy_bytes
+              - data_as_of
+              - src_backup_job_id
+              - source_backup_completion
+              - account_name
+              - destination_vault_type
+              - destination_vault_lock_state
+              - is_cross_account
+              - is_cross_region
+              - copy_type
+              - resource_type
+              - is_completed
+              - is_failed
+              - is_partial
+              - message_category
+              - failure_reason
+              - backup_plan_name
+              - backup_rule_name
+              - job_hierarchy
+              - creation_date
+              - duration_minutes
+              - copy_size_gib
+              - is_dest_vault_locked
+              - copy_lag_minutes
+      ImportMode: SPICE
+    dependsOn:
+      views:
+      - backup_insights_copy_jobs
+      - backup_insights_jobs
+      - account_map
+    schedules:
+    - default
+  backup_insights_dr_coverage:
+    data:
+      DataSetId: backup_insights_dr_coverage
+      Name: backup_insights_dr_coverage
+      PhysicalTableMap:
+        p0:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: backup_insights_jobs
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: region
+              Type: STRING
+            - Name: backup_job_id
+              Type: STRING
+            - Name: backup_vault_name
+              Type: STRING
+            - Name: vault_type_raw
+              Type: STRING
+            - Name: vault_lock_state_raw
+              Type: STRING
+            - Name: is_encrypted
+              Type: INTEGER
+            - Name: encryption_key_arn
+              Type: STRING
+            - Name: encryption_key_id
+              Type: STRING
+            - Name: resource_arn
+              Type: STRING
+            - Name: resource_name
+              Type: STRING
+            - Name: resource_type_raw
+              Type: STRING
+            - Name: recovery_point_arn
+              Type: STRING
+            - Name: job_state
+              Type: STRING
+            - Name: message_category_raw
+              Type: STRING
+            - Name: status_message
+              Type: STRING
+            - Name: backup_plan_name_raw
+              Type: STRING
+            - Name: backup_rule_name_raw
+              Type: STRING
+            - Name: backup_rule_cron
+              Type: STRING
+            - Name: retention_days
+              Type: INTEGER
+            - Name: parent_job_id
+              Type: STRING
+            - Name: creation_time
+              Type: DATETIME
+            - Name: completion_time
+              Type: DATETIME
+            - Name: initiation_time
+              Type: DATETIME
+            - Name: creation_hour_utc
+              Type: INTEGER
+            - Name: creation_weekday
+              Type: STRING
+            - Name: reported_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: measured_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: measured_full_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: size_method
+              Type: STRING
+            - Name: size_error
+              Type: STRING
+            - Name: failure_streak
+              Type: INTEGER
+            - Name: is_latest_job
+              Type: INTEGER
+            - Name: latest_state
+              Type: STRING
+            - Name: latest_message_category
+              Type: STRING
+            - Name: latest_status_message
+              Type: STRING
+            - Name: data_as_of
+              Type: DATETIME
+        p1:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: backup_insights_copy_jobs
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: copy_job_id
+              Type: STRING
+            - Name: source_region
+              Type: STRING
+            - Name: source_vault_name
+              Type: STRING
+            - Name: destination_region
+              Type: STRING
+            - Name: destination_account_id
+              Type: STRING
+            - Name: destination_vault_name
+              Type: STRING
+            - Name: destination_vault_type_raw
+              Type: STRING
+            - Name: destination_vault_lock_state_raw
+              Type: STRING
+            - Name: resource_arn
+              Type: STRING
+            - Name: resource_name
+              Type: STRING
+            - Name: resource_type_raw
+              Type: STRING
+            - Name: source_recovery_point_arn
+              Type: STRING
+            - Name: destination_recovery_point_arn
+              Type: STRING
+            - Name: created_by_backup_job_id
+              Type: STRING
+            - Name: job_state
+              Type: STRING
+            - Name: message_category_raw
+              Type: STRING
+            - Name: status_message
+              Type: STRING
+            - Name: backup_plan_name_raw
+              Type: STRING
+            - Name: backup_rule_name_raw
+              Type: STRING
+            - Name: destination_retention_days
+              Type: INTEGER
+            - Name: parent_job_id
+              Type: STRING
+            - Name: creation_time
+              Type: DATETIME
+            - Name: completion_time
+              Type: DATETIME
+            - Name: copy_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: data_as_of
+              Type: DATETIME
+        pam:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: account_map
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: account_name
+              Type: STRING
+      LogicalTableMap:
+        l0:
+          Alias: backup_insights_jobs
+          Source:
+            PhysicalTableId: p0
+        s1:
+          Alias: backup_insights_copy_jobs_1
+          Source:
+            PhysicalTableId: p1
+          DataTransforms:
+          - RenameColumnOperation:
+              ColumnName: account_id
+              NewColumnName: c_account_id
+          - RenameColumnOperation:
+              ColumnName: source_region
+              NewColumnName: copy_source_region
+          - RenameColumnOperation:
+              ColumnName: source_vault_name
+              NewColumnName: s1_source_vault_name
+          - RenameColumnOperation:
+              ColumnName: destination_vault_type_raw
+              NewColumnName: s1_destination_vault_type_raw
+          - RenameColumnOperation:
+              ColumnName: destination_vault_lock_state_raw
+              NewColumnName: copy_dest_lock_raw
+          - RenameColumnOperation:
+              ColumnName: resource_arn
+              NewColumnName: c_resource_arn
+          - RenameColumnOperation:
+              ColumnName: resource_name
+              NewColumnName: s1_resource_name
+          - RenameColumnOperation:
+              ColumnName: resource_type_raw
+              NewColumnName: s1_resource_type_raw
+          - RenameColumnOperation:
+              ColumnName: source_recovery_point_arn
+              NewColumnName: s1_source_recovery_point_arn
+          - RenameColumnOperation:
+              ColumnName: destination_recovery_point_arn
+              NewColumnName: s1_destination_recovery_point_arn
+          - RenameColumnOperation:
+              ColumnName: created_by_backup_job_id
+              NewColumnName: s1_created_by_backup_job_id
+          - RenameColumnOperation:
+              ColumnName: job_state
+              NewColumnName: copy_state
+          - RenameColumnOperation:
+              ColumnName: message_category_raw
+              NewColumnName: s1_message_category_raw
+          - RenameColumnOperation:
+              ColumnName: status_message
+              NewColumnName: copy_status_message
+          - RenameColumnOperation:
+              ColumnName: backup_plan_name_raw
+              NewColumnName: s1_backup_plan_name_raw
+          - RenameColumnOperation:
+              ColumnName: backup_rule_name_raw
+              NewColumnName: s1_backup_rule_name_raw
+          - RenameColumnOperation:
+              ColumnName: destination_retention_days
+              NewColumnName: s1_destination_retention_days
+          - RenameColumnOperation:
+              ColumnName: parent_job_id
+              NewColumnName: s1_parent_job_id
+          - RenameColumnOperation:
+              ColumnName: creation_time
+              NewColumnName: copy_creation_time
+          - RenameColumnOperation:
+              ColumnName: completion_time
+              NewColumnName: copy_completion_time
+          - RenameColumnOperation:
+              ColumnName: copy_bytes
+              NewColumnName: s1_copy_bytes
+          - RenameColumnOperation:
+              ColumnName: data_as_of
+              NewColumnName: s1_data_as_of
+        j1:
+          Alias: join_1
+          Source:
+            JoinInstruction:
+              LeftOperand: l0
+              RightOperand: s1
+              Type: LEFT
+              OnClause: '{account_id} = {c_account_id} AND {resource_arn} = {c_resource_arn}'
+        am:
+          Alias: account_map
+          Source:
+            PhysicalTableId: pam
+          DataTransforms:
+          - RenameColumnOperation:
+              ColumnName: account_id
+              NewColumnName: am_account_id
+          - RenameColumnOperation:
+              ColumnName: account_name
+              NewColumnName: am_account_name
+        final:
+          Alias: backup_insights_dr_coverage_dataset
+          Source:
+            JoinInstruction:
+              LeftOperand: j1
+              RightOperand: am
+              Type: LEFT
+              OnClause: '{account_id} = {am_account_id}'
+          DataTransforms:
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: account_name
+                ColumnId: c-account_name
+                Expression: ifelse(isNull({am_account_name}),{account_id},{am_account_name})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: resource_type
+                ColumnId: c-resource_type
+                Expression: ifelse({resource_type_raw}='AWS::S3::Bucket','S3',{resource_type_raw})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: backup_plans
+                ColumnId: c-backup_plans
+                Expression: ifelse(isNull({backup_plan_name_raw}) OR {backup_plan_name_raw}='', 'On-demand', {backup_plan_name_raw})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: copy_completed
+                ColumnId: c-copy_completed
+                Expression: ifelse({copy_state}='COMPLETED',1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: copy_failed
+                ColumnId: c-copy_failed
+                Expression: ifelse({copy_state}='FAILED',1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: copy_partial
+                ColumnId: c-copy_partial
+                Expression: ifelse({copy_state}='PARTIAL',1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_cross_region
+                ColumnId: c-is_cross_region
+                Expression: ifelse(isNotNull({copy_job_id}) AND {destination_region}<>{copy_source_region},1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_cross_account
+                ColumnId: c-is_cross_account
+                Expression: ifelse(isNotNull({copy_job_id}) AND {destination_account_id}<>{account_id},1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_dest_vault_locked
+                ColumnId: c-is_dest_vault_locked
+                Expression: ifelse(coalesce({copy_dest_lock_raw},'')='LOCKED' OR coalesce({copy_dest_lock_raw},'')='COMPLIANCE' OR coalesce({copy_dest_lock_raw},'')='GOVERNANCE',1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: copy_success_epoch
+                ColumnId: c-copy_success_epoch
+                Expression: ifelse({copy_state}='COMPLETED' AND isNotNull({copy_completion_time}), dateDiff(parseDate('1970-01-01','yyyy-MM-dd'),{copy_completion_time},'SS'), 0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: asof_epoch
+                ColumnId: c-asof_epoch
+                Expression: dateDiff(parseDate('1970-01-01','yyyy-MM-dd'),{data_as_of},'SS')
+          - FilterOperation:
+              ConditionExpression: '{is_latest_job} = 1'
+          - ProjectOperation:
+              ProjectedColumns:
+              - account_id
+              - region
+              - resource_arn
+              - resource_name
+              - resource_type_raw
+              - backup_plan_name_raw
+              - latest_state
+              - data_as_of
+              - is_latest_job
+              - c_account_id
+              - c_resource_arn
+              - copy_job_id
+              - copy_state
+              - copy_creation_time
+              - copy_completion_time
+              - destination_region
+              - destination_account_id
+              - destination_vault_name
+              - copy_source_region
+              - copy_dest_lock_raw
+              - copy_status_message
+              - account_name
+              - resource_type
+              - backup_plans
+              - copy_completed
+              - copy_failed
+              - copy_partial
+              - is_cross_region
+              - is_cross_account
+              - is_dest_vault_locked
+              - copy_success_epoch
+              - asof_epoch
+      ImportMode: SPICE
+    dependsOn:
+      views:
+      - backup_insights_copy_jobs
+      - backup_insights_jobs
+      - account_map
+    schedules:
+    - default
+  backup_insights_restore_jobs:
+    data:
+      DataSetId: backup_insights_restore_jobs
+      Name: backup_insights_restore_jobs
+      PhysicalTableMap:
+        p0:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: backup_insights_restore_jobs
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: restore_job_id
+              Type: STRING
+            - Name: region
+              Type: STRING
+            - Name: resource_type_raw
+              Type: STRING
+            - Name: source_resource_arn
+              Type: STRING
+            - Name: source_resource_name
+              Type: STRING
+            - Name: recovery_point_arn
+              Type: STRING
+            - Name: created_resource_arn
+              Type: STRING
+            - Name: backup_vault_name
+              Type: STRING
+            - Name: restore_status
+              Type: STRING
+            - Name: status_message
+              Type: STRING
+            - Name: restore_testing_plan_raw
+              Type: STRING
+            - Name: validation_status_raw
+              Type: STRING
+            - Name: deletion_status_raw
+              Type: STRING
+            - Name: creation_time
+              Type: DATETIME
+            - Name: completion_time
+              Type: DATETIME
+            - Name: recovery_point_time
+              Type: DATETIME
+            - Name: expected_minutes
+              Type: INTEGER
+            - Name: restored_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: data_as_of
+              Type: DATETIME
+        pam:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: account_map
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: account_name
+              Type: STRING
+      LogicalTableMap:
+        l0:
+          Alias: backup_insights_restore_jobs
+          Source:
+            PhysicalTableId: p0
+        am:
+          Alias: account_map
+          Source:
+            PhysicalTableId: pam
+          DataTransforms:
+          - RenameColumnOperation:
+              ColumnName: account_id
+              NewColumnName: am_account_id
+          - RenameColumnOperation:
+              ColumnName: account_name
+              NewColumnName: am_account_name
+        final:
+          Alias: backup_insights_restore_jobs_dataset
+          Source:
+            JoinInstruction:
+              LeftOperand: l0
+              RightOperand: am
+              Type: LEFT
+              OnClause: '{account_id} = {am_account_id}'
+          DataTransforms:
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: account_name
+                ColumnId: c-account_name
+                Expression: ifelse(isNull({am_account_name}),{account_id},{am_account_name})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: resource_type
+                ColumnId: c-resource_type
+                Expression: ifelse({resource_type_raw}='AWS::S3::Bucket','S3',{resource_type_raw})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_completed
+                ColumnId: c-is_completed
+                Expression: ifelse({restore_status}='COMPLETED',1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_failed
+                ColumnId: c-is_failed
+                Expression: ifelse({restore_status}='FAILED' OR {restore_status}='ABORTED',1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: restore_trigger
+                ColumnId: c-restore_trigger
+                Expression: ifelse(isNull({restore_testing_plan_raw}) OR {restore_testing_plan_raw}='','Manual / on-demand restore','Restore testing plan')
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: restore_testing_plan
+                ColumnId: c-restore_testing_plan
+                Expression: ifelse(isNull({restore_testing_plan_raw}) OR {restore_testing_plan_raw}='', 'n/a', {restore_testing_plan_raw})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: validation_status
+                ColumnId: c-validation_status
+                Expression: ifelse(isNull({validation_status_raw}) OR {validation_status_raw}='', 'NOT_VALIDATED', {validation_status_raw})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: deletion_status
+                ColumnId: c-deletion_status
+                Expression: ifelse(isNull({deletion_status_raw}) OR {deletion_status_raw}='', 'n/a', {deletion_status_raw})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: creation_date
+                ColumnId: c-creation_date
+                Expression: truncDate('DD',{creation_time})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: restore_minutes
+                ColumnId: c-restore_minutes
+                Expression: dateDiff({creation_time},{completion_time},'SS')/60.0
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: recovery_point_age_hours
+                ColumnId: c-recovery_point_age_hours
+                Expression: dateDiff({recovery_point_time},{creation_time},'HH')
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: restored_size_gib
+                ColumnId: c-restored_size_gib
+                Expression: '{restored_bytes}/1073741824'
+          - ProjectOperation:
+              ProjectedColumns:
+              - account_id
+              - restore_job_id
+              - region
+              - resource_type_raw
+              - source_resource_arn
+              - source_resource_name
+              - recovery_point_arn
+              - created_resource_arn
+              - backup_vault_name
+              - restore_status
+              - status_message
+              - restore_testing_plan_raw
+              - validation_status_raw
+              - deletion_status_raw
+              - creation_time
+              - completion_time
+              - recovery_point_time
+              - expected_minutes
+              - restored_bytes
+              - data_as_of
+              - account_name
+              - resource_type
+              - is_completed
+              - is_failed
+              - restore_trigger
+              - restore_testing_plan
+              - validation_status
+              - deletion_status
+              - creation_date
+              - restore_minutes
+              - recovery_point_age_hours
+              - restored_size_gib
+      ImportMode: SPICE
+    dependsOn:
+      views:
+      - backup_insights_restore_jobs
+      - account_map
+    schedules:
+    - default
+  backup_insights_backup_size:
+    data:
+      DataSetId: backup_insights_backup_size
+      Name: backup_insights_backup_size
+      PhysicalTableMap:
+        p0:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: backup_insights_backup_size
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: region
+              Type: STRING
+            - Name: backup_job_id
+              Type: STRING
+            - Name: resource_type_raw
+              Type: STRING
+            - Name: resource_arn
+              Type: STRING
+            - Name: resource_name
+              Type: STRING
+            - Name: recovery_point_arn
+              Type: STRING
+            - Name: backup_vault_name
+              Type: STRING
+            - Name: completion_time
+              Type: DATETIME
+            - Name: size_method
+              Type: STRING
+            - Name: no_previous_snapshot
+              Type: INTEGER
+            - Name: measured_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: full_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: job_incremental_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: reported_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: source_volume_gib
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: snapshot_id
+              Type: STRING
+            - Name: volume_id
+              Type: STRING
+            - Name: device_name
+              Type: STRING
+            - Name: recovery_point_id
+              Type: STRING
+            - Name: volume_seq
+              Type: INTEGER
+            - Name: is_first_volume_row
+              Type: INTEGER
+            - Name: changed_blocks
+              Type: INTEGER
+            - Name: size_error
+              Type: STRING
+            - Name: collected_at
+              Type: DATETIME
+        pam:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: account_map
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: account_name
+              Type: STRING
+      LogicalTableMap:
+        l0:
+          Alias: backup_insights_backup_size
+          Source:
+            PhysicalTableId: p0
+        am:
+          Alias: account_map
+          Source:
+            PhysicalTableId: pam
+          DataTransforms:
+          - RenameColumnOperation:
+              ColumnName: account_id
+              NewColumnName: am_account_id
+          - RenameColumnOperation:
+              ColumnName: account_name
+              NewColumnName: am_account_name
+        final:
+          Alias: backup_insights_backup_size_dataset
+          Source:
+            JoinInstruction:
+              LeftOperand: l0
+              RightOperand: am
+              Type: LEFT
+              OnClause: '{account_id} = {am_account_id}'
+          DataTransforms:
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: account_name
+                ColumnId: c-account_name
+                Expression: ifelse(isNull({am_account_name}),{account_id},{am_account_name})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: resource_type
+                ColumnId: c-resource_type
+                Expression: ifelse(contains(coalesce({resource_arn},''),':redshift-serverless:'),'Redshift Serverless', {resource_type_raw}='AWS::S3::Bucket','S3', {resource_type_raw})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: completion_date
+                ColumnId: c-completion_date
+                Expression: truncDate('DD',{completion_time})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_measured
+                ColumnId: c-is_measured
+                Expression: ifelse(isNull({measured_bytes}),0,1)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_not_measured
+                ColumnId: c-is_not_measured
+                Expression: ifelse(isNull({measured_bytes}),1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: size_basis
+                ColumnId: c-size_basis
+                Expression: ifelse(isNull({measured_bytes}),'Reported by AWS Backup (not measured)','Measured')
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: measurement_method
+                ColumnId: c-measurement_method
+                Expression: ifelse(isNotNull({size_error}),'Measurement error', isNull({size_method}),'Not measured - AWS Backup reported size', {size_method}='ebs-changed-blocks','EBS changed blocks (incremental)',
+                  {size_method}='ebs-full-snapshot-blocks','EBS snapshot blocks (first / full)', startsWith({size_method},'ec2-sum-of-ebs:') AND contains({size_method},'changed'),'EC2 = sum of EBS changed
+                  blocks', startsWith({size_method},'ec2-sum-of-ebs:'),'EC2 = sum of EBS snapshot blocks (first / full)', {size_method}='redshift-native','Redshift native incremental', {size_method}='redshift-serverless-native','Redshift
+                  Serverless native incremental', {size_method})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: backup_kind
+                ColumnId: c-backup_kind
+                Expression: ifelse(isNull({size_method}),'Not measured', startsWith({size_method},'redshift'), ifelse({job_incremental_bytes}<{full_bytes},'Incremental','Full (first in lineage)'), {no_previous_snapshot}=1
+                  OR {size_method}='ebs-full-snapshot-blocks' OR (startsWith({size_method},'ec2-sum-of-ebs:') AND NOT contains({size_method},'changed')),'Full (first in lineage)','Incremental')
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: measured_mib
+                ColumnId: c-measured_mib
+                Expression: '{measured_bytes}/1048576'
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: measured_gib
+                ColumnId: c-measured_gib
+                Expression: '{measured_bytes}/1073741824'
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: shown_mib
+                ColumnId: c-shown_mib
+                Expression: ifelse(isNull({measured_bytes}),{reported_bytes},{measured_bytes})/1048576
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: shown_gib
+                ColumnId: c-shown_gib
+                Expression: ifelse(isNull({measured_bytes}),{reported_bytes},{measured_bytes})/1073741824
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: unmeasured_reported_mib
+                ColumnId: c-unmeasured_reported_mib
+                Expression: ifelse(isNull({measured_bytes}),coalesce({reported_bytes},0),0)/1048576
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: full_size_gib
+                ColumnId: c-full_size_gib
+                Expression: '{full_bytes}/1073741824'
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: reported_gib
+                ColumnId: c-reported_gib
+                Expression: '{reported_bytes}/1073741824'
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: reported_mib
+                ColumnId: c-reported_mib
+                Expression: '{reported_bytes}/1048576'
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: overstatement_gib
+                ColumnId: c-overstatement_gib
+                Expression: (coalesce({reported_bytes},0)-coalesce({measured_bytes},0))/1073741824
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: change_rate
+                ColumnId: c-change_rate
+                Expression: ifelse({source_volume_gib}>0, {measured_bytes}/({source_volume_gib}*1073741824), NULL)
+          - ProjectOperation:
+              ProjectedColumns:
+              - account_id
+              - region
+              - backup_job_id
+              - resource_type_raw
+              - resource_arn
+              - resource_name
+              - recovery_point_arn
+              - backup_vault_name
+              - completion_time
+              - size_method
+              - no_previous_snapshot
+              - measured_bytes
+              - full_bytes
+              - job_incremental_bytes
+              - reported_bytes
+              - source_volume_gib
+              - snapshot_id
+              - volume_id
+              - device_name
+              - recovery_point_id
+              - volume_seq
+              - is_first_volume_row
+              - changed_blocks
+              - size_error
+              - collected_at
+              - account_name
+              - resource_type
+              - completion_date
+              - is_measured
+              - is_not_measured
+              - size_basis
+              - measurement_method
+              - backup_kind
+              - measured_mib
+              - measured_gib
+              - shown_mib
+              - shown_gib
+              - unmeasured_reported_mib
+              - full_size_gib
+              - reported_gib
+              - reported_mib
+              - overstatement_gib
+              - change_rate
+      ImportMode: SPICE
+    dependsOn:
+      views:
+      - backup_insights_backup_size
+      - account_map
+    schedules:
+    - default
+  backup_insights_db_backup_storage:
+    data:
+      DataSetId: backup_insights_db_backup_storage
+      Name: backup_insights_db_backup_storage
+      PhysicalTableMap:
+        p0:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: backup_insights_db_backup_storage
+            InputColumns:
+            - Name: usage_date
+              Type: DATETIME
+            - Name: billing_period
+              Type: STRING
+            - Name: account_id
+              Type: STRING
+            - Name: product_code
+              Type: STRING
+            - Name: usage_type
+              Type: STRING
+            - Name: resource_arn
+              Type: STRING
+            - Name: region
+              Type: STRING
+            - Name: arn_type
+              Type: STRING
+            - Name: resource_id
+              Type: STRING
+            - Name: gib_month
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: avg_stored_gib
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: unblended_cost
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: public_cost
+              Type: DECIMAL
+              SubType: FLOAT
+        p1:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: backup_insights_jobs
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: region
+              Type: STRING
+            - Name: backup_job_id
+              Type: STRING
+            - Name: backup_vault_name
+              Type: STRING
+            - Name: vault_type_raw
+              Type: STRING
+            - Name: vault_lock_state_raw
+              Type: STRING
+            - Name: is_encrypted
+              Type: INTEGER
+            - Name: encryption_key_arn
+              Type: STRING
+            - Name: encryption_key_id
+              Type: STRING
+            - Name: resource_arn
+              Type: STRING
+            - Name: resource_name
+              Type: STRING
+            - Name: resource_type_raw
+              Type: STRING
+            - Name: recovery_point_arn
+              Type: STRING
+            - Name: job_state
+              Type: STRING
+            - Name: message_category_raw
+              Type: STRING
+            - Name: status_message
+              Type: STRING
+            - Name: backup_plan_name_raw
+              Type: STRING
+            - Name: backup_rule_name_raw
+              Type: STRING
+            - Name: backup_rule_cron
+              Type: STRING
+            - Name: retention_days
+              Type: INTEGER
+            - Name: parent_job_id
+              Type: STRING
+            - Name: creation_time
+              Type: DATETIME
+            - Name: completion_time
+              Type: DATETIME
+            - Name: initiation_time
+              Type: DATETIME
+            - Name: creation_hour_utc
+              Type: INTEGER
+            - Name: creation_weekday
+              Type: STRING
+            - Name: reported_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: measured_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: measured_full_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: size_method
+              Type: STRING
+            - Name: size_error
+              Type: STRING
+            - Name: failure_streak
+              Type: INTEGER
+            - Name: is_latest_job
+              Type: INTEGER
+            - Name: latest_state
+              Type: STRING
+            - Name: latest_message_category
+              Type: STRING
+            - Name: latest_status_message
+              Type: STRING
+            - Name: data_as_of
+              Type: DATETIME
+        p2:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: backup_insights_copy_jobs
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: copy_job_id
+              Type: STRING
+            - Name: source_region
+              Type: STRING
+            - Name: source_vault_name
+              Type: STRING
+            - Name: destination_region
+              Type: STRING
+            - Name: destination_account_id
+              Type: STRING
+            - Name: destination_vault_name
+              Type: STRING
+            - Name: destination_vault_type_raw
+              Type: STRING
+            - Name: destination_vault_lock_state_raw
+              Type: STRING
+            - Name: resource_arn
+              Type: STRING
+            - Name: resource_name
+              Type: STRING
+            - Name: resource_type_raw
+              Type: STRING
+            - Name: source_recovery_point_arn
+              Type: STRING
+            - Name: destination_recovery_point_arn
+              Type: STRING
+            - Name: created_by_backup_job_id
+              Type: STRING
+            - Name: job_state
+              Type: STRING
+            - Name: message_category_raw
+              Type: STRING
+            - Name: status_message
+              Type: STRING
+            - Name: backup_plan_name_raw
+              Type: STRING
+            - Name: backup_rule_name_raw
+              Type: STRING
+            - Name: destination_retention_days
+              Type: INTEGER
+            - Name: parent_job_id
+              Type: STRING
+            - Name: creation_time
+              Type: DATETIME
+            - Name: completion_time
+              Type: DATETIME
+            - Name: copy_bytes
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: data_as_of
+              Type: DATETIME
+        p3:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: backup_insights_rds_clusters
+            InputColumns:
+            - Name: cluster_resource_id
+              Type: STRING
+            - Name: cluster_name
+              Type: STRING
+            - Name: cluster_engine
+              Type: STRING
+            - Name: cluster_backup_retention_days
+              Type: INTEGER
+            - Name: cluster_status
+              Type: STRING
+            - Name: cluster_last_seen
+              Type: STRING
+        pam:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: account_map
+            InputColumns:
+            - Name: account_id
+              Type: STRING
+            - Name: account_name
+              Type: STRING
+      LogicalTableMap:
+        l0:
+          Alias: backup_insights_db_backup_storage
+          Source:
+            PhysicalTableId: p0
+        s1:
+          Alias: backup_insights_jobs_1
+          Source:
+            PhysicalTableId: p1
+          DataTransforms:
+          - RenameColumnOperation:
+              ColumnName: account_id
+              NewColumnName: s1_account_id
+          - RenameColumnOperation:
+              ColumnName: region
+              NewColumnName: s1_region
+          - RenameColumnOperation:
+              ColumnName: backup_job_id
+              NewColumnName: bj_job_id
+          - RenameColumnOperation:
+              ColumnName: backup_vault_name
+              NewColumnName: bj_vault
+          - RenameColumnOperation:
+              ColumnName: vault_type_raw
+              NewColumnName: s1_vault_type_raw
+          - RenameColumnOperation:
+              ColumnName: vault_lock_state_raw
+              NewColumnName: s1_vault_lock_state_raw
+          - RenameColumnOperation:
+              ColumnName: is_encrypted
+              NewColumnName: s1_is_encrypted
+          - RenameColumnOperation:
+              ColumnName: encryption_key_arn
+              NewColumnName: s1_encryption_key_arn
+          - RenameColumnOperation:
+              ColumnName: encryption_key_id
+              NewColumnName: s1_encryption_key_id
+          - RenameColumnOperation:
+              ColumnName: resource_arn
+              NewColumnName: bj_resource_arn
+          - RenameColumnOperation:
+              ColumnName: resource_name
+              NewColumnName: bj_resource_name
+          - RenameColumnOperation:
+              ColumnName: resource_type_raw
+              NewColumnName: s1_resource_type_raw
+          - RenameColumnOperation:
+              ColumnName: recovery_point_arn
+              NewColumnName: bj_rp
+          - RenameColumnOperation:
+              ColumnName: job_state
+              NewColumnName: s1_job_state
+          - RenameColumnOperation:
+              ColumnName: message_category_raw
+              NewColumnName: s1_message_category_raw
+          - RenameColumnOperation:
+              ColumnName: status_message
+              NewColumnName: s1_status_message
+          - RenameColumnOperation:
+              ColumnName: backup_plan_name_raw
+              NewColumnName: bj_plan
+          - RenameColumnOperation:
+              ColumnName: backup_rule_name_raw
+              NewColumnName: s1_backup_rule_name_raw
+          - RenameColumnOperation:
+              ColumnName: backup_rule_cron
+              NewColumnName: s1_backup_rule_cron
+          - RenameColumnOperation:
+              ColumnName: retention_days
+              NewColumnName: s1_retention_days
+          - RenameColumnOperation:
+              ColumnName: parent_job_id
+              NewColumnName: s1_parent_job_id
+          - RenameColumnOperation:
+              ColumnName: creation_time
+              NewColumnName: s1_creation_time
+          - RenameColumnOperation:
+              ColumnName: completion_time
+              NewColumnName: s1_completion_time
+          - RenameColumnOperation:
+              ColumnName: initiation_time
+              NewColumnName: s1_initiation_time
+          - RenameColumnOperation:
+              ColumnName: creation_hour_utc
+              NewColumnName: s1_creation_hour_utc
+          - RenameColumnOperation:
+              ColumnName: creation_weekday
+              NewColumnName: s1_creation_weekday
+          - RenameColumnOperation:
+              ColumnName: reported_bytes
+              NewColumnName: s1_reported_bytes
+          - RenameColumnOperation:
+              ColumnName: measured_bytes
+              NewColumnName: s1_measured_bytes
+          - RenameColumnOperation:
+              ColumnName: measured_full_bytes
+              NewColumnName: s1_measured_full_bytes
+          - RenameColumnOperation:
+              ColumnName: size_method
+              NewColumnName: s1_size_method
+          - RenameColumnOperation:
+              ColumnName: size_error
+              NewColumnName: s1_size_error
+          - RenameColumnOperation:
+              ColumnName: failure_streak
+              NewColumnName: s1_failure_streak
+          - RenameColumnOperation:
+              ColumnName: is_latest_job
+              NewColumnName: s1_is_latest_job
+          - RenameColumnOperation:
+              ColumnName: latest_state
+              NewColumnName: s1_latest_state
+          - RenameColumnOperation:
+              ColumnName: latest_message_category
+              NewColumnName: s1_latest_message_category
+          - RenameColumnOperation:
+              ColumnName: latest_status_message
+              NewColumnName: s1_latest_status_message
+          - RenameColumnOperation:
+              ColumnName: data_as_of
+              NewColumnName: s1_data_as_of
+        j1:
+          Alias: join_1
+          Source:
+            JoinInstruction:
+              LeftOperand: l0
+              RightOperand: s1
+              Type: LEFT
+              OnClause: '{resource_arn} = {bj_rp}'
+        s2:
+          Alias: backup_insights_copy_jobs_2
+          Source:
+            PhysicalTableId: p2
+          DataTransforms:
+          - RenameColumnOperation:
+              ColumnName: account_id
+              NewColumnName: s2_account_id
+          - RenameColumnOperation:
+              ColumnName: copy_job_id
+              NewColumnName: cj_job_id
+          - RenameColumnOperation:
+              ColumnName: source_region
+              NewColumnName: cj_source_region
+          - RenameColumnOperation:
+              ColumnName: source_vault_name
+              NewColumnName: s2_source_vault_name
+          - RenameColumnOperation:
+              ColumnName: destination_region
+              NewColumnName: s2_destination_region
+          - RenameColumnOperation:
+              ColumnName: destination_account_id
+              NewColumnName: s2_destination_account_id
+          - RenameColumnOperation:
+              ColumnName: destination_vault_name
+              NewColumnName: cj_vault
+          - RenameColumnOperation:
+              ColumnName: destination_vault_type_raw
+              NewColumnName: s2_destination_vault_type_raw
+          - RenameColumnOperation:
+              ColumnName: destination_vault_lock_state_raw
+              NewColumnName: s2_destination_vault_lock_state_raw
+          - RenameColumnOperation:
+              ColumnName: resource_arn
+              NewColumnName: cj_resource_arn
+          - RenameColumnOperation:
+              ColumnName: resource_name
+              NewColumnName: cj_resource_name
+          - RenameColumnOperation:
+              ColumnName: resource_type_raw
+              NewColumnName: s2_resource_type_raw
+          - RenameColumnOperation:
+              ColumnName: source_recovery_point_arn
+              NewColumnName: s2_source_recovery_point_arn
+          - RenameColumnOperation:
+              ColumnName: destination_recovery_point_arn
+              NewColumnName: cj_rp
+          - RenameColumnOperation:
+              ColumnName: created_by_backup_job_id
+              NewColumnName: s2_created_by_backup_job_id
+          - RenameColumnOperation:
+              ColumnName: job_state
+              NewColumnName: s2_job_state
+          - RenameColumnOperation:
+              ColumnName: message_category_raw
+              NewColumnName: s2_message_category_raw
+          - RenameColumnOperation:
+              ColumnName: status_message
+              NewColumnName: s2_status_message
+          - RenameColumnOperation:
+              ColumnName: backup_plan_name_raw
+              NewColumnName: cj_plan
+          - RenameColumnOperation:
+              ColumnName: backup_rule_name_raw
+              NewColumnName: s2_backup_rule_name_raw
+          - RenameColumnOperation:
+              ColumnName: destination_retention_days
+              NewColumnName: s2_destination_retention_days
+          - RenameColumnOperation:
+              ColumnName: parent_job_id
+              NewColumnName: s2_parent_job_id
+          - RenameColumnOperation:
+              ColumnName: creation_time
+              NewColumnName: s2_creation_time
+          - RenameColumnOperation:
+              ColumnName: completion_time
+              NewColumnName: s2_completion_time
+          - RenameColumnOperation:
+              ColumnName: copy_bytes
+              NewColumnName: s2_copy_bytes
+          - RenameColumnOperation:
+              ColumnName: data_as_of
+              NewColumnName: s2_data_as_of
+        j2:
+          Alias: join_2
+          Source:
+            JoinInstruction:
+              LeftOperand: j1
+              RightOperand: s2
+              Type: LEFT
+              OnClause: '{resource_arn} = {cj_rp}'
+        s3:
+          Alias: backup_insights_rds_clusters_3
+          Source:
+            PhysicalTableId: p3
+          DataTransforms:
+          - RenameColumnOperation:
+              ColumnName: cluster_last_seen
+              NewColumnName: s3_cluster_last_seen
+        j3:
+          Alias: join_3
+          Source:
+            JoinInstruction:
+              LeftOperand: j2
+              RightOperand: s3
+              Type: LEFT
+              OnClause: '{resource_id} = {cluster_resource_id}'
+        am:
+          Alias: account_map
+          Source:
+            PhysicalTableId: pam
+          DataTransforms:
+          - RenameColumnOperation:
+              ColumnName: account_id
+              NewColumnName: am_account_id
+          - RenameColumnOperation:
+              ColumnName: account_name
+              NewColumnName: am_account_name
+        final:
+          Alias: backup_insights_db_backup_storage_dataset
+          Source:
+            JoinInstruction:
+              LeftOperand: j3
+              RightOperand: am
+              Type: LEFT
+              OnClause: '{account_id} = {am_account_id}'
+          DataTransforms:
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: account_name
+                ColumnId: c-account_name
+                Expression: ifelse(isNull({am_account_name}),{account_id},{am_account_name})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_aws_backup
+                ColumnId: c-is_aws_backup
+                Expression: ifelse(contains({resource_arn},':awsbackup:'),1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: is_copy
+                ColumnId: c-is_copy
+                Expression: ifelse(isNotNull({cj_rp}) OR contains({resource_arn},':awsbackup:copyjob-'),1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: matched_job
+                ColumnId: c-matched_job
+                Expression: ifelse(isNotNull({bj_rp}) OR isNotNull({cj_rp}),1,0)
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: source_resource_arn
+                ColumnId: c-source_resource_arn
+                Expression: coalesce({bj_resource_arn},{cj_resource_arn})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: source_resource_name
+                ColumnId: c-source_resource_name
+                Expression: coalesce({bj_resource_name},{cj_resource_name},{cluster_name})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: source_region
+                ColumnId: c-source_region
+                Expression: ifelse(isNotNull({bj_rp}),{region},{cj_source_region})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: backup_plan
+                ColumnId: c-backup_plan
+                Expression: coalesce({bj_plan},{cj_plan})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: backup_vault
+                ColumnId: c-backup_vault
+                Expression: coalesce({bj_vault},{cj_vault})
+          - CreateColumnsOperation:
+              Columns:
+              - ColumnName: job_id
+                ColumnId: c-job_id
+                Expression: coalesce({bj_job_id},{cj_job_id})
+          - ProjectOperation:
+              ProjectedColumns:
+              - usage_date
+              - billing_period
+              - account_id
+              - product_code
+              - usage_type
+              - resource_arn
+              - region
+              - arn_type
+              - resource_id
+              - gib_month
+              - avg_stored_gib
+              - unblended_cost
+              - public_cost
+              - bj_rp
+              - bj_resource_arn
+              - bj_resource_name
+              - bj_plan
+              - bj_vault
+              - bj_job_id
+              - cj_rp
+              - cj_resource_arn
+              - cj_resource_name
+              - cj_plan
+              - cj_vault
+              - cj_job_id
+              - cj_source_region
+              - cluster_resource_id
+              - cluster_name
+              - cluster_engine
+              - cluster_backup_retention_days
+              - cluster_status
+              - account_name
+              - is_aws_backup
+              - is_copy
+              - matched_job
+              - source_resource_arn
+              - source_resource_name
+              - source_region
+              - backup_plan
+              - backup_vault
+              - job_id
+      ImportMode: SPICE
+    dependsOn:
+      views:
+      - backup_insights_copy_jobs
+      - backup_insights_db_backup_storage
+      - backup_insights_jobs
+      - backup_insights_rds_clusters
+      - account_map
+    schedules:
+    - default
+crawlers: []
+views:
+  backup_insights_jobs:
+    dependsOn:
+      views:
+      - backup_backup_jobs_data
+      - backup_size_data
+    data: |
+      -- one row per backup job (parent jobs excluded). SQL keeps only: ARN regex, ISO date parsing, the size-data join,
+      -- and window columns (failure streak, latest job per resource). Flags, labels and durations are QuickSight calculated columns.
+      CREATE OR REPLACE VIEW "${athena_database_name}".backup_insights_jobs AS
+      WITH
+      sz AS (
+        SELECT backup_job_id, max_by(incremental_bytes, collected_at) inc_bytes, max_by(full_bytes, collected_at) full_bytes,
+               max_by(method, collected_at) method, max_by(error, collected_at) err
+        FROM backup_size_data GROUP BY 1),
+      asof AS (SELECT CAST(date_parse(max(concat(year, '-', month, '-', day)), '%Y-%m-%d') AS timestamp) t FROM backup_backup_jobs_data),
+      j AS (
+        SELECT *,
+               CAST(from_iso8601_timestamp(creationdate) AS timestamp) AS c_time,
+               TRY(CAST(from_iso8601_timestamp(NULLIF(completiondate, '')) AS timestamp)) AS e_time,
+               TRY(CAST(from_iso8601_timestamp(NULLIF(initiationdate, '')) AS timestamp)) AS s_time,
+               row_number() OVER (PARTITION BY backupjobid ORDER BY year DESC, month DESC, day DESC) AS dup
+        FROM backup_backup_jobs_data
+        WHERE NOT COALESCE(isparent, false)),
+      w AS (
+        SELECT *,
+               max(CASE WHEN state = 'COMPLETED' THEN e_time END) OVER (PARTITION BY accountid, resourcearn) AS last_ok,
+               row_number() OVER (PARTITION BY accountid, resourcearn ORDER BY c_time DESC) AS rn_latest,
+               first_value(state) OVER (PARTITION BY accountid, resourcearn ORDER BY c_time DESC) AS latest_state,
+               first_value(messagecategory) OVER (PARTITION BY accountid, resourcearn ORDER BY c_time DESC) AS latest_message_category,
+               first_value(statusmessage) OVER (PARTITION BY accountid, resourcearn ORDER BY c_time DESC) AS latest_status_message
+        FROM j WHERE dup = 1)
+      SELECT
+        w.accountid                                                           AS account_id,
+        regexp_extract(w.backupvaultarn, 'arn:aws[a-z-]*:backup:([^:]+):', 1) AS region,
+        w.backupjobid                                                         AS backup_job_id,
+        w.backupvaultname                                                     AS backup_vault_name,
+        w.vaulttype                                                           AS vault_type_raw,
+        w.vaultlockstate                                                      AS vault_lock_state_raw,
+        CASE WHEN w.isencrypted THEN 1 ELSE 0 END                             AS is_encrypted,
+        w.encryptionkeyarn                                                    AS encryption_key_arn,
+        regexp_extract(w.encryptionkeyarn, '(key/[^/]+|alias/.+)$', 1)        AS encryption_key_id,
+        w.resourcearn                                                         AS resource_arn,
+        COALESCE(NULLIF(w.resourcename, ''), regexp_extract(w.resourcearn, '([^:/]+)$', 1)) AS resource_name,
+        w.resourcetype                                                        AS resource_type_raw,
+        w.recoverypointarn                                                    AS recovery_point_arn,
+        w.state                                                               AS job_state,
+        w.messagecategory                                                     AS message_category_raw,
+        w.statusmessage                                                       AS status_message,
+        w.createdby_backupplanname                                            AS backup_plan_name_raw,
+        w.createdby_backuprulename                                            AS backup_rule_name_raw,
+        w.createdby_backuprulecron                                            AS backup_rule_cron,
+        w.recoverypointlifecycle_deleteafterdays                              AS retention_days,
+        w.parentjobid                                                         AS parent_job_id,
+        w.c_time AS creation_time, w.e_time AS completion_time, w.s_time AS initiation_time,
+        hour(w.c_time)                                                        AS creation_hour_utc,
+        format_datetime(w.c_time, 'E')                                        AS creation_weekday,
+        CAST(COALESCE(w.backupsizeinbytes, 0) AS double)                      AS reported_bytes,
+        CAST(sz.inc_bytes AS double)                                          AS measured_bytes,
+        CAST(sz.full_bytes AS double)                                         AS measured_full_bytes,
+        sz.method                                                             AS size_method,
+        sz.err                                                                AS size_error,
+        -- window columns (per account + resource, whole history)
+        CAST(count_if(w.state <> 'COMPLETED' AND COALESCE(w.e_time, w.c_time) > COALESCE(w.last_ok, TIMESTAMP '1970-01-01 00:00:00'))
+             OVER (PARTITION BY w.accountid, w.resourcearn) AS integer)       AS failure_streak,
+        CASE WHEN w.rn_latest = 1 THEN 1 ELSE 0 END                           AS is_latest_job,
+        w.latest_state, w.latest_message_category, w.latest_status_message,
+        asof.t                                                                AS data_as_of
+      FROM w
+      LEFT JOIN sz ON sz.backup_job_id = w.backupjobid
+      CROSS JOIN asof
+  backup_insights_copy_jobs:
+    dependsOn:
+      views:
+      - backup_copy_jobs_data
+    data: |
+      -- one row per copy job (parent jobs excluded). ARN regex + ISO dates only; flags / labels / copy lag are QuickSight
+      -- calculated columns (copy lag uses a dataset join to the backup jobs view on created_by_backup_job_id).
+      CREATE OR REPLACE VIEW "${athena_database_name}".backup_insights_copy_jobs AS
+      WITH
+      asof AS (SELECT CAST(date_parse(max(concat(year, '-', month, '-', day)), '%Y-%m-%d') AS timestamp) t FROM backup_copy_jobs_data),
+      c AS (
+        SELECT *, row_number() OVER (PARTITION BY copyjobid ORDER BY year DESC, month DESC, day DESC) AS dup
+        FROM backup_copy_jobs_data WHERE NOT COALESCE(isparent, false))
+      SELECT
+        c.accountid                                                                      AS account_id,
+        c.copyjobid                                                                      AS copy_job_id,
+        regexp_extract(c.sourcebackupvaultarn, 'arn:aws[a-z-]*:backup:([^:]+):', 1)      AS source_region,
+        regexp_extract(c.sourcebackupvaultarn, 'backup-vault:(.+)$', 1)                  AS source_vault_name,
+        regexp_extract(c.destinationbackupvaultarn, 'arn:aws[a-z-]*:backup:([^:]+):', 1) AS destination_region,
+        regexp_extract(c.destinationbackupvaultarn, 'arn:aws[a-z-]*:backup:[^:]+:(\d+):', 1) AS destination_account_id,
+        regexp_extract(c.destinationbackupvaultarn, 'backup-vault:(.+)$', 1)             AS destination_vault_name,
+        c.destinationvaulttype                                                           AS destination_vault_type_raw,
+        c.destinationvaultlockstate                                                      AS destination_vault_lock_state_raw,
+        c.resourcearn                                                                    AS resource_arn,
+        COALESCE(NULLIF(c.resourcename, ''), regexp_extract(c.resourcearn, '([^:/]+)$', 1)) AS resource_name,
+        c.resourcetype                                                                   AS resource_type_raw,
+        c.sourcerecoverypointarn                                                         AS source_recovery_point_arn,
+        c.destinationrecoverypointarn                                                    AS destination_recovery_point_arn,
+        c.createdbybackupjobid                                                           AS created_by_backup_job_id,
+        c.state                                                                          AS job_state,
+        c.messagecategory                                                                AS message_category_raw,
+        c.statusmessage                                                                  AS status_message,
+        c.createdby_backupplanname                                                       AS backup_plan_name_raw,
+        c.createdby_backuprulename                                                       AS backup_rule_name_raw,
+        c.destinationrecoverypointlifecycle_deleteafterdays                              AS destination_retention_days,
+        c.parentjobid                                                                    AS parent_job_id,
+        CAST(from_iso8601_timestamp(c.creationdate) AS timestamp)                        AS creation_time,
+        TRY(CAST(from_iso8601_timestamp(NULLIF(c.completiondate, '')) AS timestamp))     AS completion_time,
+        CAST(COALESCE(c.backupsizeinbytes, 0) AS double)                                 AS copy_bytes,
+        asof.t                                                                           AS data_as_of
+      FROM c CROSS JOIN asof
+      WHERE c.dup = 1
+  backup_insights_restore_jobs:
+    dependsOn:
+      views:
+      - backup_restore_jobs_data
+    data: |
+      -- one row per restore job. ARN regex + ISO dates only; flags / labels are QuickSight calculated columns.
+      CREATE OR REPLACE VIEW "${athena_database_name}".backup_insights_restore_jobs AS
+      WITH asof AS (SELECT CAST(date_parse(max(concat(year, '-', month, '-', day)), '%Y-%m-%d') AS timestamp) t FROM backup_restore_jobs_data),
+      r AS (SELECT *, row_number() OVER (PARTITION BY restorejobid ORDER BY year DESC, month DESC, day DESC) AS dup FROM backup_restore_jobs_data)
+      SELECT
+        r.accountid AS account_id,
+        r.restorejobid AS restore_job_id,
+        COALESCE(NULLIF(regexp_extract(r.recoverypointarn, 'arn:aws[a-z-]*:[a-z0-9-]+:([a-z0-9-]+):', 1), ''),
+                 regexp_extract(r.backupvaultarn, 'arn:aws[a-z-]*:backup:([^:]+):', 1))           AS region,
+        r.resourcetype                                                                           AS resource_type_raw,
+        COALESCE(NULLIF(r.sourceresourcearn, ''), r.recoverypointarn)                            AS source_resource_arn,
+        regexp_extract(COALESCE(NULLIF(r.sourceresourcearn, ''), r.recoverypointarn), '([^:/]+)$', 1) AS source_resource_name,
+        r.recoverypointarn                                                                       AS recovery_point_arn,
+        r.createdresourcearn                                                                     AS created_resource_arn,
+        regexp_extract(r.backupvaultarn, 'backup-vault:(.+)$', 1)                                AS backup_vault_name,
+        r.status                                                                                 AS restore_status,
+        r.statusmessage                                                                          AS status_message,
+        regexp_replace(regexp_extract(r.createdby_restoretestingplanarn, 'restore-testing-plan:(.+)$', 1),
+                       '-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', '')     AS restore_testing_plan_raw,
+        r.validationstatus                                                                       AS validation_status_raw,
+        r.deletionstatus                                                                         AS deletion_status_raw,
+        CAST(from_iso8601_timestamp(r.creationdate) AS timestamp)                                AS creation_time,
+        TRY(CAST(from_iso8601_timestamp(NULLIF(r.completiondate, '')) AS timestamp))             AS completion_time,
+        TRY(CAST(from_iso8601_timestamp(NULLIF(r.recoverypointcreationdate, '')) AS timestamp))  AS recovery_point_time,
+        r.expectedcompletiontimeminutes                                                          AS expected_minutes,
+        CAST(COALESCE(r.backupsizeinbytes, 0) AS double)                                         AS restored_bytes,
+        asof.t                                                                                   AS data_as_of
+      FROM r CROSS JOIN asof
+      WHERE r.dup = 1
+  backup_insights_backup_size:
+    dependsOn:
+      views:
+      - backup_backup_jobs_data
+      - backup_size_data
+    data: |
+      -- one row per backup job AND volume. Every completed backup job is included: when the size collector measured it
+      -- (EBS changed blocks, Redshift native) the measured bytes are on the row, otherwise measured_bytes is NULL and the dashboard
+      -- falls back to the size AWS Backup reports, labelled (e.g. where ebs:ListChangedBlocks is not allowed).
+      -- SQL keeps only the size-data join, list explode, ARN regex and ISO dates; labels are QuickSight calculated columns.
+      CREATE OR REPLACE VIEW "${athena_database_name}".backup_insights_backup_size AS
+      WITH
+      jb AS (
+        SELECT backupjobid, accountid, resourcearn, resourcetype, recoverypointarn, backupvaultarn, backupvaultname, completiondate, backupsizeinbytes,
+               row_number() OVER (PARTITION BY backupjobid ORDER BY year DESC, month DESC, day DESC) AS dup
+        FROM backup_backup_jobs_data WHERE NOT COALESCE(isparent, false) AND state = 'COMPLETED'),
+      s AS (
+        SELECT backup_job_id,
+               max_by(account_id, collected_at) account_id, max_by(region, collected_at) region, max_by(resource_type, collected_at) resource_type,
+               max_by(resource_arn, collected_at) resource_arn, max_by(recovery_point_arn, collected_at) recovery_point_arn,
+               max_by(backup_vault_name, collected_at) backup_vault_name, max_by(completion_date, collected_at) completion_date,
+               max_by(method, collected_at) method, max_by(incremental_bytes, collected_at) incremental_bytes, max_by(full_bytes, collected_at) full_bytes,
+               max_by(job_reported_bytes, collected_at) job_reported_bytes, max_by(changed_blocks, collected_at) changed_blocks,
+               max_by(source_volume_gib, collected_at) source_volume_gib, max_by(previous_snapshot_ids, collected_at) previous_snapshot_ids,
+               max_by(snapshot_ids, collected_at) snapshot_ids, max_by(volume_ids, collected_at) volume_ids, max_by(device_names, collected_at) device_names,
+               max_by(snapshot_bytes, collected_at) snapshot_bytes, max_by(volume_gibs, collected_at) volume_gibs, max_by(block_size, collected_at) block_size,
+               max_by(error, collected_at) error, max(collected_at) collected_at
+        FROM backup_size_data GROUP BY 1),
+      -- all completed jobs (CID) plus measured jobs the CID collection has not picked up yet (size collector runs daily)
+      base AS (
+        SELECT COALESCE(s.backup_job_id, jb.backupjobid) backup_job_id,
+               COALESCE(s.account_id, jb.accountid) account_id,
+               COALESCE(s.region, regexp_extract(jb.backupvaultarn, 'arn:aws[a-z-]*:backup:([^:]+):', 1)) region,
+               COALESCE(s.resource_type, jb.resourcetype) resource_type_raw,
+               COALESCE(s.resource_arn, jb.resourcearn) resource_arn,
+               COALESCE(s.recovery_point_arn, jb.recoverypointarn) recovery_point_arn,
+               COALESCE(s.backup_vault_name, jb.backupvaultname) backup_vault_name,
+               COALESCE(s.completion_date, jb.completiondate) completion_date,
+               COALESCE(s.job_reported_bytes, jb.backupsizeinbytes) job_reported_bytes,
+               s.method, s.incremental_bytes, s.full_bytes, s.changed_blocks, s.source_volume_gib, s.previous_snapshot_ids, s.snapshot_ids,
+               s.volume_ids, s.device_names, s.snapshot_bytes, s.volume_gibs, s.block_size, s.error, s.collected_at
+        FROM (SELECT * FROM jb WHERE dup = 1) jb
+        FULL OUTER JOIN s ON s.backup_job_id = jb.backupjobid),
+      v AS (
+        SELECT b.*, u.vol_snapshot_id, u.vol_id, u.vol_device, u.vol_previous, u.vol_bytes, u.vol_gib, u.vol_n
+        FROM base b CROSS JOIN UNNEST(
+             COALESCE(split(NULLIF(b.snapshot_ids, ''), ','), ARRAY[CAST(NULL AS varchar)]),
+             COALESCE(split(b.volume_ids, ','), ARRAY[]), COALESCE(split(b.device_names, ','), ARRAY[]),
+             COALESCE(split(b.previous_snapshot_ids, ','), ARRAY[]), COALESCE(split(b.snapshot_bytes, ','), ARRAY[]),
+             COALESCE(split(b.volume_gibs, ','), ARRAY[])
+        ) WITH ORDINALITY AS u (vol_snapshot_id, vol_id, vol_device, vol_previous, vol_bytes, vol_gib, vol_n)
+        WHERE u.vol_n = 1 OR u.vol_snapshot_id IS NOT NULL)
+      SELECT v.account_id, v.region, v.backup_job_id, v.resource_type_raw, v.resource_arn,
+             regexp_extract(v.resource_arn, '([^:/]+)$', 1)                                 AS resource_name,
+             v.recovery_point_arn, v.backup_vault_name,
+             CAST(from_iso8601_timestamp(v.completion_date) AS timestamp)                    AS completion_time,
+             v.method                                                                        AS size_method,
+             CASE WHEN COALESCE(v.vol_previous, v.previous_snapshot_ids) IS NULL OR COALESCE(v.vol_previous, v.previous_snapshot_ids) = '-' THEN 1 ELSE 0 END AS no_previous_snapshot,
+             -- per-volume measured bytes; older rows without snapshot_bytes keep the job total on the first row; NULL = not measured
+             CAST(COALESCE(TRY_CAST(v.vol_bytes AS bigint), CASE WHEN v.vol_n = 1 THEN v.incremental_bytes END) AS double) AS measured_bytes,
+             CASE WHEN v.vol_n = 1 THEN CAST(v.full_bytes AS double) END                     AS full_bytes,
+             CAST(v.incremental_bytes AS double)                                             AS job_incremental_bytes,
+             CASE WHEN v.vol_n = 1 THEN CAST(COALESCE(v.job_reported_bytes, 0) AS double) END AS reported_bytes,
+             COALESCE(TRY_CAST(v.vol_gib AS double), CASE WHEN v.vol_n = 1 THEN CAST(v.source_volume_gib AS double) END) AS source_volume_gib,
+             COALESCE(v.vol_snapshot_id, regexp_extract(v.recovery_point_arn, '([^:/]+)$', 1)) AS snapshot_id,
+             COALESCE(NULLIF(v.vol_id, '-'), CASE WHEN v.resource_type_raw = 'EBS' THEN regexp_extract(v.resource_arn, '([^:/]+)$', 1) END, '-') AS volume_id,
+             COALESCE(NULLIF(v.vol_device, '-'), '-')                                        AS device_name,
+             regexp_extract(v.recovery_point_arn, '([^:/]+)$', 1)                            AS recovery_point_id,
+             v.vol_n AS volume_seq, CASE WHEN v.vol_n = 1 THEN 1 ELSE 0 END                  AS is_first_volume_row,
+             CAST(CASE WHEN v.block_size > 0 AND TRY_CAST(v.vol_bytes AS bigint) IS NOT NULL THEN TRY_CAST(v.vol_bytes AS bigint) / v.block_size
+                       WHEN v.vol_n = 1 THEN v.changed_blocks END AS bigint)                AS changed_blocks,
+             v.error                                                                         AS size_error,
+             TRY(CAST(from_iso8601_timestamp(v.collected_at) AS timestamp))                  AS collected_at
+      FROM v
+  backup_insights_db_backup_storage:
+    dependsOn:
+      cur2:
+      - billing_period
+      - line_item_usage_start_date
+      - line_item_usage_account_id
+      - line_item_product_code
+      - line_item_usage_type
+      - line_item_resource_id
+      - line_item_line_item_type
+      - product_region_code
+      - line_item_usage_amount
+      - line_item_unblended_cost
+      - pricing_public_on_demand_cost
+    data: |
+      -- Aurora / RDS / DocumentDB / Neptune backup storage and cost per resource ID per day, from the CUR (*BackupUsage).
+      -- Replaces the CloudWatch collector: covers cluster backups, AWS Backup recovery points, DR copies in other Regions / accounts,
+      -- long retention and deleted clusters. CUR only: the link to backup / copy jobs is a QuickSight dataset join on the recovery point ARN.
+      -- "${cur2_database}"."${cur2_table_name}" = the CID CUR 2.0 table (default cid_data_export.cur2).
+      CREATE OR REPLACE VIEW "${athena_database_name}".backup_insights_db_backup_storage AS
+      SELECT CAST(date_trunc('day', line_item_usage_start_date) AS date)                   AS usage_date,
+             billing_period,
+             line_item_usage_account_id                                                     AS account_id,
+             line_item_product_code                                                         AS product_code,
+             line_item_usage_type                                                           AS usage_type,
+             line_item_resource_id                                                          AS resource_arn,
+             -- some CUR lines carry no ARN in line_item_resource_id: fall back to the product Region so their cost still has a Region
+             COALESCE(regexp_extract(line_item_resource_id, '^arn:aws[a-z-]*:rds:([^:]+):', 1), product_region_code) AS region,
+             regexp_extract(line_item_resource_id, '^arn:aws[a-z-]*:rds:[^:]+:[0-9]+:([^:]+):', 1)    AS arn_type,
+             regexp_extract(line_item_resource_id, '^arn:aws[a-z-]*:rds:[^:]+:[0-9]+:[^:]+:(.+)$', 1) AS resource_id,
+             sum(line_item_usage_amount)                                                    AS gib_month,
+             sum(line_item_usage_amount) * day(last_day_of_month(CAST(date_trunc('day', line_item_usage_start_date) AS date))) AS avg_stored_gib,
+             sum(line_item_unblended_cost)                                                  AS unblended_cost,
+             sum(pricing_public_on_demand_cost)                                             AS public_cost
+      FROM "${cur2_database}"."${cur2_table_name}"
+      WHERE line_item_product_code IN ('AmazonRDS', 'AmazonDocDB', 'AmazonNeptune')
+        AND line_item_usage_type LIKE '%BackupUsage%'
+        AND line_item_line_item_type = 'Usage'
+        -- last 6 billing periods only (partition pruning: the view does not scan the whole CUR)
+        AND billing_period >= date_format(date_add('month', -6, current_date), '%Y-%m')
+      GROUP BY 1, 2, 3, 4, 5, 6, 7
+  backup_insights_rds_clusters:
+    dependsOn:
+      views:
+      - inventory_rds_db_clusters_data
+    data: |
+      -- latest CID Inventory row per RDS / Aurora / DocumentDB / Neptune cluster (inventory_rds_db_clusters_data, Inventory module RdsDbClusters).
+      -- Used to name the clusters in the CUR backup storage data: the CUR identifies a cluster by its resource id (cluster-XXXX = dbclusterresourceid).
+      CREATE OR REPLACE VIEW "${athena_database_name}".backup_insights_rds_clusters AS
+      SELECT lower(dbclusterresourceid)                       AS cluster_resource_id,  -- the CUR writes resource ids in lower case
+             max_by(dbclusteridentifier, collection_date)     AS cluster_name,
+             max_by(engine, collection_date)                  AS cluster_engine,
+             TRY_CAST(max_by(backupretentionperiod, collection_date) AS integer) AS cluster_backup_retention_days,
+             max_by(status, collection_date)                  AS cluster_status,
+             max(collection_date)                             AS cluster_last_seen
+      FROM inventory_rds_db_clusters_data
+      WHERE dbclusterresourceid IS NOT NULL
+      GROUP BY 1
