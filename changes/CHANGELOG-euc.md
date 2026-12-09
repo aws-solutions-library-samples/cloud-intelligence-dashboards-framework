@@ -20,3 +20,8 @@ The EUC dashboard offers a centralized solution for monitoring and optimizing Am
 * Fixed filters in various graphs
 * Renamed AppStream 2.0 references to WorkSpaces Applications
 * Updated WorkSpaces Applications adding more insights to Fleets
+
+## EUC Dashboard - v1.2.1
+* Removed 16 filters that pointed to deleted datasets or columns, on the WorkSpaces Desktop Usage, WorkSpaces Desktops Metrics, WorkSpaces Applications Summary and EUC Cost Optimization sheets. They had no effect, but every deploy reported them as dashboard errors ([#1558](https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/issues/1558))
+* **WorkSpaces Applications Summary**: Removed a tooltip field that pointed to a deleted column
+* The RegionSelect parameter no longer takes a per-user default from a deleted dataset

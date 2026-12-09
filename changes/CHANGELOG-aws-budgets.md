@@ -1,5 +1,8 @@
 # What's new in the AWS Budgets Dashboard
 
+## AWS Budgets Dashboard v0.1.4:
+* **Budget Summary**: Removed a tooltip field that pointed to a deleted column ([#1558](https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/issues/1558))
+
 ## AWS Budgets Dashboard v0.1.3:
 ```
 cid-cmd update --dashboard-id aws-budgets
