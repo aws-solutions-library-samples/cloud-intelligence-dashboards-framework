@@ -14,7 +14,9 @@ from functools import cached_property
 
 import yaml
 import requests
-from botocore.exceptions import ClientError, NoCredentialsError, CredentialRetrievalError
+from boto3.session import Session as Boto3Session
+from botocore.exceptions import ClientError, NoCredentialsError, CredentialRetrievalError, ProfileNotFound
+from botocore.utils import ArnParser, InvalidArnException
 
 
 from cid import utils
@@ -36,10 +38,20 @@ from cid.commands import InitQsCommand
 
 logger = logging.getLogger(__name__)
 
+# Connection parameters are never stored in, nor loaded from, the cid_parameters view
+CONNECTION_PARAMETERS = (
+    'profile-name', 'region', 'aws-access-key-id', 'aws-secret-access-key', 'aws-session-token',
+    'athena-database', 'athena-workgroup', 'athena-profile',
+)
+
+
 class Cid(AgentCommands):
+
+    _data_account: CidBase = None # set by aws_login when --athena-profile is given
 
     def __init__(self, **kwargs) -> None:
         self.base: CidBase = None
+        self._data_account: CidBase = None
         # Defined resources
         self.resources = dict()
         self.dashboards = dict()
@@ -95,7 +107,49 @@ class Cid(AgentCommands):
         logger.info(f'AWS userId: {self.base.username}')
         print('\tRegion: {}'.format(self.base.session.region_name))
         logger.info(f'AWS region: {self.base.session.region_name}')
+
+        athena_profile = get_parameters().get('athena-profile')
+        if athena_profile:
+            self._data_account = self._login_data_account(athena_profile)
+            print(f'\tData accountId (Athena, Glue, S3): {self._data_account.account_id} (profile {athena_profile})')
+            logger.info(f'Data accountId (Athena, Glue, S3): {self._data_account.account_id} (profile {athena_profile})')
         print('\n')
+
+    def _login_data_account(self, profile_name: str) -> CidBase:
+        """ Session for the account that holds Athena, Glue and S3 data (hub-and-spoke)
+
+        Uses a named AWS profile, typically with role_arn and source_profile, so that boto3
+        handles role assumption, credential refresh, SSO and MFA.
+        """
+        if utils.exec_env()['terminal'] == 'lambda':
+            raise CidCritical('--athena-profile is not supported in Lambda / CloudFormation deployments.')
+        try:
+            session = Boto3Session(profile_name=profile_name, region_name=self.base.session.region_name)
+            data_account = CidBase(session=session)
+            account_id = data_account.account_id # validates credentials
+        except ProfileNotFound as exc:
+            raise CidCritical(f'AWS profile "{profile_name}" given in --athena-profile not found: {exc}') from exc
+        except CidCritical as exc:
+            raise CidCritical(
+                f'Cannot get credentials of --athena-profile "{profile_name}": {exc}. '
+                'Check the profile and, for role_arn profiles, the sts:AssumeRole permission and the role trust policy.'
+            ) from exc
+        # compare the partition of the identities, not of the (forced) region
+        data_partition = (data_account.awsIdentity.get('Arn') or '').split(':')[1:2]
+        base_partition = (self.base.awsIdentity.get('Arn') or '').split(':')[1:2]
+        if data_partition != base_partition:
+            raise CidCritical(f'--athena-profile account {account_id} must be in the same partition as the QuickSight account.')
+        return data_account
+
+    @property
+    def data_account(self) -> CidBase:
+        """ Account that holds Athena, Glue and S3 data. Same as base unless --athena-profile is set """
+        return self._data_account or self.base
+
+    @property
+    def is_cross_account(self) -> bool:
+        """ True if Athena/Glue/S3 live in a different account than QuickSight """
+        return self._data_account is not None and self._data_account.account_id != self.base.account_id
 
     @cached_property
     def qs(self) -> QuickSight:
@@ -103,11 +157,11 @@ class Cid(AgentCommands):
 
     @cached_property
     def athena(self) -> Athena:
-        return Athena(self.base.session, resources=self.resources)
+        return Athena(self.data_account.session, resources=self.resources)
 
     @cached_property
     def glue(self) -> Glue:
-        return Glue(self.base.session)
+        return Glue(self.data_account.session)
 
     @cached_property
     def iam(self) -> IAM:
@@ -123,7 +177,7 @@ class Cid(AgentCommands):
 
     @cached_property
     def s3(self) -> S3:
-        return S3(self.base.session)
+        return S3(self.data_account.session)
 
     @cached_property
     def cur1(self):
@@ -483,7 +537,7 @@ class Cid(AgentCommands):
                             param_name=prefix + key,
                             message=f"Required parameter: {key} ({value.get('description')})",
                             default=value.get('default'),
-                            template_variables=dict(account_id=self.base.account_id),
+                            template_variables=dict(account_id=self.data_account.account_id), # defaults are S3 locations in the data account
                         )
             else:
                 raise CidCritical(f'Unknown parameter type for "{key}". Must be a string or a dict with value or with default key')
@@ -500,15 +554,15 @@ class Cid(AgentCommands):
         defaults = self.parameters_controller.load_parameters(
             context=get_parameters().get('dashboard-id')
         )
+        defaults = {key: value for key, value in (defaults or {}).items() if key not in CONNECTION_PARAMETERS}
         if defaults:
             logger.debug(f'loaded default from Athena {defaults}')
             set_defaults(defaults)
 
     def dump_default_parameters(self):
-        stop_list = ['profile-name', 'region', 'aws-access-key-id', 'aws-secret-access-key', 'aws-session-token', 'athena-database', 'athena-workgroup']
         current_defaults = get_parameters()
         for key in list(current_defaults.keys()):
-            if key in stop_list:
+            if key in CONNECTION_PARAMETERS:
                 del current_defaults[key]
         logger.trace(f'dumping parameters {current_defaults}')
         self.parameters_controller.dump_parameters(
@@ -532,6 +586,33 @@ class Cid(AgentCommands):
 
     def _deploy(self, dashboard_id: str=None, recursive=True, update=False, **kwargs):
         """ Deploy Dashboard """
+
+        if self.is_cross_account:
+            # validate before any discovery or creation of Athena, Glue or S3 resources
+            datasource_id = get_parameters().get('quicksight-datasource-id')
+            if not datasource_id:
+                raise CidCritical(
+                    '--athena-profile requires --quicksight-datasource-id with an Athena DataSource whose '
+                    f'ConsumerAccountRoleArn is a role in the data account {self.data_account.account_id}.'
+                )
+            try:
+                datasource = self.qs.describe_data_source(datasource_id)
+            except Exception as exc:
+                raise CidCritical(f'Cannot read QuickSight DataSource {datasource_id}: {exc}') from exc
+            self.check_datasource_account(datasource)
+            # bind the DataSource workgroup before any Athena call, so that no other workgroup is selected or created
+            workgroup = datasource.AthenaParameters.get('WorkGroup')
+            self.athena.WorkGroup = workgroup # validates that it exists in the data account, does not create it
+            set_parameters({'athena-workgroup': workgroup})
+        elif get_parameters().get('quicksight-datasource-id'):
+            # catch a forgotten --athena-profile before Athena/Glue/S3 are used in the QuickSight account
+            try:
+                datasource = self.qs.describe_data_source(get_parameters().get('quicksight-datasource-id'))
+            except Exception as exc: # pylint: disable=broad-exception-caught
+                logger.debug(f'Cannot describe DataSource before deployment: {exc}') # may not exist yet, handled later
+                datasource = None
+            if isinstance(datasource, Datasource):
+                self.check_datasource_account(datasource)
 
         self.ensure_subscription()
 
@@ -968,6 +1049,8 @@ class Cid(AgentCommands):
                     continue
                 datasources = dataset.datasources
                 athena_datasource = self.qs.datasources.get(datasources[0])
+                if athena_datasource:
+                    self.check_datasource_account(athena_datasource) # do not delete views in the wrong account
                 if athena_datasource and not get_parameters().get('athena-workgroup'):
                     self.athena.WorkGroup = athena_datasource.AthenaParameters.get('WorkGroup')
                     break
@@ -1501,10 +1584,75 @@ class Cid(AgentCommands):
         return data
 
 
+    @staticmethod
+    def parse_role_arn(role_arn) -> dict:
+        """ Return parsed ARN if role_arn is an IAM role ARN, else None """
+        try:
+            arn = ArnParser().parse_arn(role_arn or '')
+        except InvalidArnException:
+            return None
+        if arn['service'] != 'iam' or not re.fullmatch(r'\d{12}', arn['account']) or not arn['resource'].startswith('role/') or arn['resource'] == 'role/':
+            return None
+        return arn
+
+    @classmethod
+    def datasource_consumer_account(cls, datasource: Datasource) -> str:
+        """ Account id of the ConsumerAccountRoleArn of an Athena DataSource, or None """
+        arn = cls.parse_role_arn((datasource.AthenaParameters or {}).get('ConsumerAccountRoleArn'))
+        return arn['account'] if arn else None
+
+    def check_datasource_account(self, datasource: Datasource) -> None:
+        """ Ensure the DataSource runs its Athena queries in the account cid-cmd uses for Athena/Glue/S3
+
+        - with --athena-profile: the DataSource must be a healthy Athena DataSource with a ConsumerAccountRoleArn
+          in the data account and, if --athena-workgroup is given, the same workgroup
+        - without: a DataSource that queries another account (ConsumerAccountRoleArn) is rejected,
+          otherwise cid-cmd would create views in the QuickSight account
+        """
+        consumer_account = self.datasource_consumer_account(datasource)
+        if not self.is_cross_account:
+            if consumer_account and consumer_account != self.base.account_id:
+                raise CidCritical(
+                    f'DataSource {datasource.id} queries Athena in account {consumer_account}. '
+                    f'Run cid-cmd with --athena-profile for that account.'
+                )
+            return
+        if not datasource.AthenaParameters:
+            raise CidCritical(
+                f'Cannot read the Athena parameters of DataSource {datasource.id}. With --athena-profile, '
+                'cid-cmd needs quicksight:DescribeDataSource to verify the DataSource.'
+            )
+        if datasource.type != 'ATHENA' or datasource.status not in ('CREATION_SUCCESSFUL', 'UPDATE_SUCCESSFUL'):
+            raise CidCritical(f'DataSource {datasource.id} must be a healthy Athena DataSource (type={datasource.type}, status={datasource.status}).')
+        if not datasource.AthenaParameters.get('WorkGroup'):
+            raise CidCritical(f'DataSource {datasource.id} has no Athena workgroup.')
+        consumer_role_arn = datasource.AthenaParameters.get('ConsumerAccountRoleArn')
+        consumer_arn = self.parse_role_arn(consumer_role_arn)
+        if consumer_arn and consumer_arn['partition'] != self.base.partition:
+            raise CidCritical(f'ConsumerAccountRoleArn of DataSource {datasource.id} must be in partition {self.base.partition}.')
+        if consumer_account != self.data_account.account_id:
+            raise CidCritical(
+                f'DataSource {datasource.id} does not query the data account {self.data_account.account_id} '
+                f'(ConsumerAccountRoleArn={consumer_role_arn or "not set"}). With --athena-profile, use a DataSource '
+                'whose ConsumerAccountRoleArn is a role in the data account.'
+            )
+        workgroup = get_parameters().get('athena-workgroup')
+        if workgroup and workgroup != datasource.AthenaParameters.get('WorkGroup'):
+            raise CidCritical(
+                f'--athena-workgroup {workgroup} differs from the workgroup of DataSource {datasource.id} '
+                f'({datasource.AthenaParameters.get("WorkGroup")}). Views and dashboard queries must use the same workgroup.'
+            )
+
     def create_datasource(self, datasource_id) -> str:
         """Create datasource with given id
         uses parameters: 'quicksight-datasource-role-arn', 'quicksight-datasource-role'
         """
+        if self.is_cross_account:
+            raise CidCritical(
+                f'Creating a QuickSight DataSource is not supported with --athena-profile. '
+                f'Create an Athena DataSource with ConsumerAccountRoleArn pointing to a role in the data account '
+                f'{self.data_account.account_id} and pass its id with --quicksight-datasource-id.'
+            )
         role_arn = get_parameters().get('quicksight-datasource-role-arn')
         if not role_arn:
             role_name = get_parameters().get('quicksight-datasource-role')
@@ -1679,6 +1827,8 @@ class Cid(AgentCommands):
                 else:
                     athena_datasource = self.qs.get_datasources(id=datasource_id)[0]
                 logger.info(f'Using  DataSource = {athena_datasource.id if athena_datasource else "N/A"}')
+        if isinstance(athena_datasource, Datasource):
+            self.check_datasource_account(athena_datasource)
         if not get_parameters().get('athena-workgroup'):
             # set default workgroup from datasource if not provided via parameters
             if isinstance(athena_datasource, Datasource) and athena_datasource.AthenaParameters.get('WorkGroup', None):
@@ -1687,8 +1837,17 @@ class Cid(AgentCommands):
                 logger.debug('Athena_datasource is not defined. Will only create views')
 
         # attach roles
-        if isinstance(athena_datasource, Datasource) and athena_datasource.role_name:
-            data_providers = dataset_definition.get('dependsOn', {}).get('dataProviders', [])
+        data_providers = dataset_definition.get('dependsOn', {}).get('dataProviders', [])
+        if self.is_cross_account:
+            if data_providers:
+                # read access policies live in the data account and belong on the consumer role, cid-cmd does not manage it
+                dataset_name = json.loads(template.safe_substitute()).get('Name', '')
+                cid_print(
+                    f'<BOLD><YELLOW>Warning:<END> dataset {dataset_name} reads data of '
+                    f'{", ".join(data_providers)}. Make sure the ConsumerAccountRoleArn role of the DataSource '
+                    f'has read access to these buckets in account {self.data_account.account_id}.'
+                )
+        elif isinstance(athena_datasource, Datasource) and athena_datasource.role_name:
             policies_arns = [self.cfn.get_read_access_policy_for_module(provider) for provider in data_providers]
             policies_arns = [policies_arn for policies_arn in policies_arns if policies_arn] # filter out nones
             if policies_arns:
@@ -1964,6 +2123,8 @@ class Cid(AgentCommands):
         if not view_definition and view_name in self.athena._metadata.keys():
             logger.info(f"Definition is unavailable but view exists: {view_name}, skipping")
             return
+        if view_definition and 'crawler' in view_definition and self.is_cross_account:
+            self.check_crawler_exists(view_definition['crawler']) # before any table change
         if not view_definition:
             logger.info(f"Definition is unavailable {view_name}")
             return
@@ -2043,7 +2204,7 @@ class Cid(AgentCommands):
         if 'crawler' in view_definition:
             if not ('CREATE EXTERNAL TABLE' in view_query.upper() or view_definition.get('type') == 'Glue_Table'):
                 raise CidCritical(f'Crawler cannot be defined for a view ({view_name}). only for a table. Pease fix resource definitions')
-            location = self.glue.get_table(name=view_name, catalog=self.base.account_id, database=self.athena.DatabaseName).get('StorageDescriptor', {}).get('Location')
+            location = self.glue.get_table(name=view_name, catalog=self.data_account.account_id, database=self.athena.DatabaseName).get('StorageDescriptor', {}).get('Location')
             self.create_or_update_crawler(crawler_name=view_definition['crawler'], location=location)
 
     def _confirm_dataset_experience_migration(self, found_dataset) -> bool:
@@ -2079,8 +2240,22 @@ class Cid(AgentCommands):
 
 
 
+    def check_crawler_exists(self, crawler_name) -> None:
+        """ In cross-account mode cid-cmd does not create crawlers; they must exist in the data account """
+        try:
+            self.glue.get_crawler(crawler_name)
+        except self.glue.client.exceptions.EntityNotFoundException as exc:
+            raise CidCritical(
+                f'Creating Glue crawlers is not supported with --athena-profile. Create crawler {crawler_name} '
+                f'and its role in the data account {self.data_account.account_id}, then run cid-cmd again.'
+            ) from exc
+
     def create_or_update_crawler(self, crawler_name, location):
         """ Create or Update Crawler """
+        if self.is_cross_account:
+            self.check_crawler_exists(crawler_name)
+            cid_print(f'Crawler {crawler_name} exists in the data account and is managed outside of cid-cmd. Not updating it.')
+            return
         crawler_definition = self.get_definition("crawler", name=crawler_name)
         data = self.get_data_from_definition(crawler_definition)
         template = Template(json.dumps(data))
@@ -2297,9 +2472,19 @@ class Cid(AgentCommands):
 
         for dashboard in list(self.qs.dashboards.values()):
             self.delete(dashboard.id)
-        self.iam.ensure_role_does_not_exist('CidCmdQuickSightDataSourceRole')
-        self.iam.ensure_role_does_not_exist('CidCmdCurCrawlerRole')
-        self.qs.delete_data_source('CID-CMD-Athena')
+        cid_datasource = self.qs.datasources.get('CID-CMD-Athena')
+        keep_datasource = bool(cid_datasource and self.datasource_consumer_account(cid_datasource))
+        kept_role = cid_datasource.role_name if keep_datasource else None
+        for role_name in ('CidCmdQuickSightDataSourceRole', 'CidCmdCurCrawlerRole'):
+            if role_name == kept_role:
+                cid_print(f'Keeping role {role_name} because the retained DataSource CID-CMD-Athena uses it.')
+                continue
+            self.iam.ensure_role_does_not_exist(role_name)
+        if keep_datasource:
+            # cid-cmd never creates cross-account DataSources, so this one is managed outside of CID
+            cid_print('Keeping DataSource CID-CMD-Athena because it uses ConsumerAccountRoleArn (not created by cid-cmd).')
+        else:
+            self.qs.delete_data_source('CID-CMD-Athena')
 
     @command
     def init_qs(self, **kwargs):
@@ -2327,6 +2512,11 @@ class Cid(AgentCommands):
     @command
     def create_cur_table(self, **kwargs):
         """ Initialize CUR """
+        if self.is_cross_account:
+            raise CidCritical(
+                f'Creating a CUR table is not supported with --athena-profile. Create the CUR table in the data '
+                f'account {self.data_account.account_id} (e.g. with the CID Data Exports stack), then run cid-cmd again.'
+            )
         if get_parameters().get('view-cur-location'):
             s3path = get_parameters().get('view-cur-location')
         else:

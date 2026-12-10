@@ -57,6 +57,7 @@ cid-cmd deploy
 | `--dashboard-id TEXT` | Dashboard ID (e.g., `cudos`, `cost_intelligence_dashboard`, `kpi_dashboard`, `ta-organizational-view`, `trends-dashboard`) |
 | `--athena-database TEXT` | Athena database |
 | `--athena-workgroup TEXT` | Athena workgroup |
+| `--athena-profile TEXT` | AWS profile of the account that holds Athena, Glue and S3 data. See [Cross-account (hub-and-spoke)](#cross-account-hub-and-spoke) |
 | `--glue-data-catalog TEXT` | Glue data catalog (default: `AwsDataCatalog`) |
 | `--cur-table-name TEXT` | CUR table name |
 | `--quicksight-datasource-id TEXT` | QuickSight DataSource ID. Only Glue/Athena DataSources in healthy state can be used. If omitted, auto-discovered or created |
@@ -512,6 +513,143 @@ cid-cmd teardown
 
 ---
 
+## Cross-account (hub-and-spoke)
+
+By default cid-cmd expects QuickSight, Athena, Glue and the data in S3 in the same account. With `--athena-profile` you can run QuickSight in one account (hub) and keep the CUR, the Glue database and the Athena workgroup in another account (spoke, for example the Data Collection account). This first version is CLI only.
+
+cid-cmd then uses two sessions:
+
+| Session | Comes from | Used for |
+|---|---|---|
+| QuickSight account | `--profile` or default credentials | QuickSight, IAM, CloudFormation, AWS Organizations |
+| Data account | `--athena-profile` | Athena, Glue, S3 |
+
+### Roles
+
+Three roles are involved. Replace `<partition>` with `aws`, `aws-cn` or `aws-us-gov`.
+
+| Role | Account | Assumed by | Purpose |
+|---|---|---|---|
+| DataSource role (`RoleArn`) | QuickSight | QuickSight | Only assumes the consumer role |
+| Consumer role (`ConsumerAccountRoleArn`) | Data | DataSource role | Runs QuickSight's Athena queries |
+| Deployment role | Data | the identity running cid-cmd | Creates and updates Athena views |
+
+**DataSource role** (QuickSight account). Trust policy:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": { "Service": "quicksight.amazonaws.com" },
+    "Action": "sts:AssumeRole",
+    "Condition": { "StringEquals": { "aws:SourceAccount": "<QUICKSIGHT_ACCOUNT_ID>" } }
+  }]
+}
+```
+
+Permission policy:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": "sts:AssumeRole",
+    "Resource": "arn:<partition>:iam::<DATA_ACCOUNT_ID>:role/<consumer-role>"
+  }]
+}
+```
+
+**Consumer role** (data account). Trust policy:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": { "AWS": "arn:<partition>:iam::<QUICKSIGHT_ACCOUNT_ID>:role/<datasource-role>" },
+    "Action": "sts:AssumeRole"
+  }]
+}
+```
+
+Permissions: Athena query actions (`StartQueryExecution`, `GetQueryExecution`, `GetQueryResults`, `StopQueryExecution`, `GetWorkGroup`) on the workgroup; Glue read (`GetDatabase(s)`, `GetTable(s)`, `GetPartition(s)`) on the CID database; S3 read on the data buckets; S3 read and write on the workgroup result bucket.
+
+**Deployment role** (data account). Trust policy, trusting a dedicated deployer or CI role:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": { "AWS": "arn:<partition>:iam::<QUICKSIGHT_ACCOUNT_ID>:role/<cid-deployer>" },
+    "Action": "sts:AssumeRole"
+  }]
+}
+```
+
+Permissions: the consumer role permissions plus `glue:CreateTable`, `glue:UpdateTable` and `glue:DeleteTable` on the CID database and its tables, and `glue:GetCrawler` if a dashboard uses crawler-backed tables. The identity running cid-cmd needs `sts:AssumeRole` on the deployment role.
+
+For all roles in the data account: if buckets use SSE-KMS with customer managed keys, add `kms:Decrypt` (and `kms:GenerateDataKey` for the result bucket). If Lake Formation governs the database, grant the roles Lake Formation permissions as well.
+
+### Setup
+
+1. QuickSight, Athena and Glue must be in the same Region and partition. cid-cmd uses the Region of the QuickSight session for the data account.
+
+2. Create the Athena DataSource in the QuickSight account (see [AthenaParameters](https://docs.aws.amazon.com/quicksight/latest/APIReference/API_AthenaParameters.html)). cid-cmd does not create it:
+
+```bash
+aws quicksight create-data-source --aws-account-id <QUICKSIGHT_ACCOUNT_ID> --region <region> \
+  --data-source-id cid-athena-cross-account --name "CID Athena (data account)" --type ATHENA \
+  --data-source-parameters '{"AthenaParameters":{"WorkGroup":"<workgroup>",
+    "RoleArn":"arn:<partition>:iam::<QUICKSIGHT_ACCOUNT_ID>:role/<datasource-role>",
+    "ConsumerAccountRoleArn":"arn:<partition>:iam::<DATA_ACCOUNT_ID>:role/<consumer-role>"}}' \
+  --permissions '[{"Principal":"<quicksight-user-or-group-arn>","Actions":["quicksight:DescribeDataSource",
+    "quicksight:DescribeDataSourcePermissions","quicksight:PassDataSource","quicksight:UpdateDataSource",
+    "quicksight:DeleteDataSource","quicksight:UpdateDataSourcePermissions"]}]'
+```
+
+3. Create an AWS profile for the deployment role. boto3 then handles role assumption, credential refresh, SSO and MFA:
+
+```bash
+aws configure set role_arn arn:<partition>:iam::<DATA_ACCOUNT_ID>:role/<deployment-role> --profile cid-data
+aws configure set source_profile <your-profile> --profile cid-data
+aws configure set region <region> --profile cid-data
+```
+
+Optional profile settings such as `role_session_name`, `external_id` and `mfa_serial` work as usual.
+
+### Usage
+
+```bash
+cid-cmd --profile <quicksight-profile> deploy --dashboard-id cudos-v5 \
+  --athena-profile cid-data \
+  --athena-database cid_data_export \
+  --quicksight-datasource-id cid-athena-cross-account
+```
+
+- `deploy` and `update` need both `--athena-profile` and `--quicksight-datasource-id` on every run.
+- `delete`, `teardown`, `export`, `map` and `create-cur-proxy` need `--athena-profile`.
+- `open`, `share`, `refresh` and `status` (without updating) only use QuickSight.
+- Connection parameters (`--athena-profile`, `--athena-database`, `--athena-workgroup`) are not stored in the `cid_parameters` view.
+
+### What cid-cmd ensures with `--athena-profile`
+
+For `deploy` and `update`, before any Athena, Glue or S3 call, cid-cmd checks that `--quicksight-datasource-id` is a successfully created or updated Athena DataSource whose `ConsumerAccountRoleArn` is a role in the data account and partition. It then uses the workgroup of that DataSource (and stops if `--athena-workgroup` differs), so it never selects or creates another workgroup.
+
+With `--athena-profile`, cid-cmd stops with an error instead of:
+
+- creating a QuickSight DataSource or its role
+- creating a Glue crawler (checked before any table is changed; an existing crawler in the data account is left unchanged) or a CUR table (`create-cur-table`)
+- running in Lambda / CloudFormation
+
+`teardown` keeps a `CID-CMD-Athena` DataSource that uses `ConsumerAccountRoleArn`, and the role it references. cid-cmd does not attach the CID read access policies of Data Collection modules to the consumer role; it prints a warning with the modules a dataset reads from.
+
+### Forgetting `--athena-profile`
+
+Like a wrong `--profile`, a forgotten `--athena-profile` makes cid-cmd use the QuickSight account for Athena, Glue and S3. Check the `Data accountId` line at startup. As a best-effort safeguard, `deploy`, `update` and `delete` stop when the DataSource they use queries another account, but this is not checked for every command or code path.
+
 ## Common Parameters
 
 These parameters can be passed to most commands as extra `--key value` arguments:
@@ -521,6 +659,7 @@ These parameters can be passed to most commands as extra `--key value` arguments
 | `--dashboard-id TEXT` | QuickSight Dashboard ID |
 | `--athena-database TEXT` | Athena database |
 | `--athena-workgroup TEXT` | Athena workgroup |
+| `--athena-profile TEXT` | AWS profile of the account that holds Athena, Glue and S3 data. See [Cross-account (hub-and-spoke)](#cross-account-hub-and-spoke) |
 | `--glue-data-catalog TEXT` | Glue data catalog (default: `AwsDataCatalog`) |
 | `--cur-table-name TEXT` | CUR table name |
 | `--quicksight-datasource-id TEXT` | QuickSight DataSource ID |
