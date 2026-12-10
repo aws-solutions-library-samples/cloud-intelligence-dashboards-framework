@@ -28,6 +28,8 @@ from cid.helpers.taxonomy_merger import TaxonomyMerger
 from cid.helpers import Athena, S3, IAM, CUR, ProxyCUR, Glue, QuickSight, Dashboard, Dataset, Datasource, csv2view, Organizations, CFN
 from cid.helpers.quicksight.template import Template as CidQsTemplate
 from cid.agents import AgentCommands
+from cid.data_collection import DataCollectionCommands
+from cid.command import command
 from cid._version import __version__
 from cid.export import export_analysis
 from cid.logger import set_cid_logger
@@ -36,7 +38,7 @@ from cid.commands import InitQsCommand
 
 logger = logging.getLogger(__name__)
 
-class Cid(AgentCommands):
+class Cid(AgentCommands, DataCollectionCommands):
 
     def __init__(self, **kwargs) -> None:
         self.base: CidBase = None
@@ -182,28 +184,6 @@ class Cid(AgentCommands):
             self.get_cur, # can be any CUR. But it is only needed for trends and dummy
         )
         return account_map.create_or_update(name)
-
-    def command(func):
-        ''' a decorator that ensure that we logged in to AWS acc, and loaded additional resource files
-        '''
-        @functools.wraps(func)
-        def wrap(self, *args, **kwargs):
-            self.all_yes = self.all_yes or kwargs.get('yes') # Flag params need special treatment
-            if kwargs.get('verbose'): # Count params need special treatment
-                self.verbose = self.verbose + kwargs.get('verbose')
-            set_parameters(kwargs, all_yes=self.all_yes)
-            logger.debug(json.dumps(get_loggable_parameters()))
-            if not self._logger:
-                self._logger = set_cid_logger(
-                    verbosity=self.verbose,
-                    log_filename=get_parameters().get('log_filename', 'cid.log')
-                )
-                logger.info(f'Initializing CID {__version__} for {func.__name__}')
-            if not self.base:
-                self.aws_login()
-            self.load_resources()
-            return func(self, *args, **kwargs)
-        return wrap
 
     def __loadPlugins(self) -> dict:
         try:

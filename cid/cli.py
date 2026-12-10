@@ -404,6 +404,9 @@ def teardown(ctx, **kwargs):
 
     ctx.obj.teardown(**kwargs)
 
+from cid import dc_cli  # pylint: disable=wrong-import-position
+dc_cli.register(cid_command)  # dc-* commands (cid/data_collection.py)
+
 if __name__ == '__main__':
     main()
 
