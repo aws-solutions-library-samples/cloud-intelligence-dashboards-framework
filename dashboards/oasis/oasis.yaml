@@ -771,8 +771,6 @@ datasets:
               Type: STRING
             - Name: completed_flag
               Type: INTEGER
-            - Name: not_passed_flag
-              Type: INTEGER
             - Name: investigation_flag
               Type: INTEGER
             - Name: task_label
@@ -856,7 +854,6 @@ datasets:
               - pattern
               - burst_flag
               - completed_flag
-              - not_passed_flag
               - investigation_flag
               - task_label
               - cause_title
@@ -1348,7 +1345,6 @@ views:
       , (CASE WHEN (t.task_type <> 'INVESTIGATION') THEN null WHEN ((t.status = 'FAILED') AND (COALESCE(j.journal_records, 0) = 0)) THEN 'Failed before first step (no journal written)' WHEN (t.status = 'FAILED') THEN 'Failed while running' WHEN ((t.status IN ('CANCELED', 'CANCELLED')) AND (COALESCE(j.journal_records, 0) <= 2)) THEN 'Canceled before first step' WHEN ((t.status IN ('CANCELED', 'CANCELLED')) AND (COALESCE(j.tool_errors, 0) > 0)) THEN 'Canceled after tool errors' WHEN ((t.status IN ('CANCELED', 'CANCELLED')) AND (COALESCE(j.findings, 0) > 0)) THEN 'Canceled after findings were recorded' WHEN (t.status IN ('CANCELED', 'CANCELLED')) THEN 'Canceled while running (user stop)' WHEN ((t.status = 'COMPLETED') AND (COALESCE(j.causes, 0) > 0)) THEN 'Completed - cause identified' WHEN ((t.status = 'COMPLETED') AND (COALESCE(j.findings, 0) = 0) AND (COALESCE(j.journal_records, 0) < 10)) THEN 'Completed early - nothing to investigate' WHEN ((t.status = 'COMPLETED') AND (COALESCE(j.tool_errors, 0) > 0)) THEN 'Completed - no cause, had tool errors' WHEN ((t.status = 'COMPLETED') AND (COALESCE(j.investigation_gaps, 0) > 0)) THEN 'Completed - no cause, gaps recorded' WHEN (t.status = 'COMPLETED') THEN 'Completed - no cause identified' ELSE t.status END) pattern
       , (CASE WHEN (b.burst_size >= 3) THEN concat(concat('Burst (', CAST(b.burst_size AS varchar)), ' in one hour)') ELSE 'Isolated' END) burst_flag
       , (CASE WHEN (t.status = 'COMPLETED') THEN 1 ELSE 0 END) completed_flag
-      , (CASE WHEN (t.task_type = 'CHAT') THEN 0 WHEN (t.status = 'COMPLETED') THEN 0 ELSE 1 END) not_passed_flag
       , (CASE WHEN (t.task_type = 'INVESTIGATION') THEN 1 ELSE 0 END) investigation_flag
       FROM
         (((((("${athena_database_name}".devops_agent_tasks_view t

@@ -133,14 +133,20 @@ CalculatedFields:
   Expression: 100 * {inv_not_passed_rate}
   Name: inv_not_passed_pct
 - DataSetIdentifier: devops_agent_task_summary_view
-  Expression: ifelse(count({task_id}) > 0, sum({not_passed_flag}) / count({task_id}),
+  Expression: ifelse(sum({finished_flag}) > 0, sum({failed_flag}) / sum({finished_flag}),
     0)
   Name: inv_not_passed_rate
 - DataSetIdentifier: devops_agent_task_summary_view
   Expression: ifelse({task_type} = 'INVESTIGATION' AND findings > 0, 1, 0)
   Name: inv_with_findings_flag
 - DataSetIdentifier: devops_agent_task_summary_view
-  Expression: ifelse(count({task_id}) > 0, sum({not_passed_flag}) / count({task_id}),
+  Expression: ifelse(in(status, ['CANCELED', 'CANCELLED', 'FAILED', 'TIMED_OUT']), 1, 0)
+  Name: failed_flag
+- DataSetIdentifier: devops_agent_task_summary_view
+  Expression: ifelse(in(status, ['COMPLETED', 'CANCELED', 'CANCELLED', 'FAILED', 'TIMED_OUT']), 1, 0)
+  Name: finished_flag
+- DataSetIdentifier: devops_agent_task_summary_view
+  Expression: ifelse(sum({finished_flag}) > 0, sum({failed_flag}) / sum({finished_flag}),
     0)
   Name: not_passed_rate
 - DataSetIdentifier: devops_agent_task_summary_view
