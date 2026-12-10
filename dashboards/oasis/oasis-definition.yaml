@@ -222,6 +222,131 @@ CalculatedFields:
 - DataSetIdentifier: devops_agent_tool_usage_view
   Expression: ifelse(isNull(status), 'No result recorded', status)
   Name: tool_call_status
+- DataSetIdentifier: devops_agent_task_summary_view
+  Expression: |-
+    ifelse(
+      {task_type} <> 'INVESTIGATION', NULL,
+      {cause_found_flag} = 1, '1. Passed - cause identified',
+      status = 'COMPLETED', '2. Passed - no cause identified',
+      in(status, ['CANCELED', 'CANCELLED']), '3. Canceled',
+      status = 'FAILED', '4. Failed',
+      concat('5. ', status))
+  Name: result
+- DataSetIdentifier: devops_agent_task_summary_view
+  Expression: |-
+    ifelse(
+      {task_type} <> 'INVESTIGATION', NULL,
+      status = 'FAILED' AND {journal_records} = 0, 'Failed before first step (no journal written)',
+      status = 'FAILED', 'Failed while running',
+      in(status, ['CANCELED', 'CANCELLED']) AND {journal_records} <= 2, 'Canceled before first step',
+      in(status, ['CANCELED', 'CANCELLED']) AND {tool_errors} > 0, 'Canceled after tool errors',
+      in(status, ['CANCELED', 'CANCELLED']) AND {findings} > 0, 'Canceled after findings were recorded',
+      in(status, ['CANCELED', 'CANCELLED']), 'Canceled while running (user stop)',
+      {cause_found_flag} = 1, 'Completed - cause identified',
+      status = 'COMPLETED' AND {findings} = 0 AND {journal_records} < 10, 'Completed early - nothing to investigate',
+      status = 'COMPLETED' AND {tool_errors} > 0, 'Completed - no cause, had tool errors',
+      status = 'COMPLETED' AND {investigation_gaps} > 0, 'Completed - no cause, gaps recorded',
+      status = 'COMPLETED', 'Completed - no cause identified',
+      status)
+  Name: pattern
+- DataSetIdentifier: devops_agent_task_summary_view
+  Expression: |-
+    ifelse({burst_size} >= 3, concat('Burst (', toString({burst_size}), ' in one hour)'), 'Isolated')
+  Name: burst_flag
+- DataSetIdentifier: devops_agent_task_summary_view
+  Expression: |-
+    ifelse(
+      {task_type} <> 'INVESTIGATION', {task_type},
+      coalesce({linked_recommendations}, 0) > 0, 'Recommendation',
+      isNotNull({reference_system}) OR isNotNull({reference_id}), 'Integration / alarm',
+      'Console')
+  Name: origin
+- DataSetIdentifier: devops_agent_chats_view
+  Expression: |-
+    ifelse({user_messages} = 0 AND {agent_responses} = 0, 'Agent-initiated (sub-task chat)', 'Started by a user')
+  Name: channel
+- DataSetIdentifier: devops_agent_chats_view
+  Expression: |-
+    ifelse(
+      {user_messages} = 0 AND {agent_responses} = 0, 'Agent-initiated (sub-task chat)',
+      coalesce({first_user_message}, '') = '', 'Unclassified (no message text)',
+      contains({first_user_message}, 'production risk analysis', CASE_INSENSITIVE) OR contains({first_user_message}, 'release', CASE_INSENSITIVE) OR contains({first_user_message}, 'deploy', CASE_INSENSITIVE), 'Code change risk analysis or release testing',
+      contains({first_user_message}, 'skill', CASE_INSENSITIVE), 'Build or edit a skill',
+      contains({first_user_message}, 'custom agent', CASE_INSENSITIVE), 'Build or edit a custom agent',
+      contains({first_user_message}, 'investigat', CASE_INSENSITIVE), 'Ask for an investigation',
+      contains({first_user_message}, 'cost', CASE_INSENSITIVE) OR contains({first_user_message}, 'pricing', CASE_INSENSITIVE) OR contains({first_user_message}, 'price', CASE_INSENSITIVE) OR contains({first_user_message}, 'bill', CASE_INSENSITIVE), 'Cost question',
+      contains({first_user_message}, 'alarm', CASE_INSENSITIVE) OR contains({first_user_message}, 'error', CASE_INSENSITIVE) OR contains({first_user_message}, 'lambda', CASE_INSENSITIVE) OR contains({first_user_message}, ' log', CASE_INSENSITIVE) OR contains({first_user_message}, 'cloudtrail', CASE_INSENSITIVE) OR contains({first_user_message}, 'metric', CASE_INSENSITIVE) OR contains({first_user_message}, 'event', CASE_INSENSITIVE), 'Operational question',
+      'Other question')
+  Name: intent
+- DataSetIdentifier: devops_agent_chats_view
+  Expression: |-
+    ifelse(
+      {user_messages} = 0 AND {agent_responses} > 0 AND coalesce({first_user_message}, '') = '', 'Unknown (no message text)',
+      {user_messages} = 0, '0 messages',
+      {user_messages} = 1, '1 message',
+      {user_messages} <= 3, '2-3 messages',
+      {user_messages} <= 10, '4-10 messages',
+      '10+ messages')
+  Name: depth
+- DataSetIdentifier: devops_agent_chats_view
+  Expression: |-
+    ifelse({tool_errors} > 0, 'With tool errors', 'No tool errors')
+  Name: error_state
+- DataSetIdentifier: devops_agent_chats_view
+  Expression: |-
+    ifelse({questions_to_user} > 0, 'Agent asked back', 'No clarification needed')
+  Name: clarification
+- DataSetIdentifier: devops_agent_chats_view
+  Expression: |-
+    ifelse(isNotNull({skills_used}), 'Used a skill', 'No skill')
+  Name: skill_state
+- DataSetIdentifier: devops_agent_chats_view
+  Expression: |-
+    ifelse(isNotNull({custom_agents_used}), 'Used a custom agent', 'Built-in agent only')
+  Name: agent_state
+- DataSetIdentifier: devops_agent_findings_view
+  Expression: |-
+    ifelse(
+      {record_type} <> 'investigation_gap', NULL,
+      isNull(coalesce({text}, {finding_title})), 'Unclassified (text collection off)',
+      contains(coalesce({text}, {finding_title}), 'no specific', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'no investigation target', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'no incident', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not provided', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'no alarm', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'could not be fulfilled', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'did not include a symptom', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'contained no resource', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'cannot begin until', CASE_INSENSITIVE), '1. No target given - start from an alarm or resource',
+      contains(coalesce({text}, {finding_title}), 'denied', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not allowed', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not permitted', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'blocked', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'approval', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'permission', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'lacks ', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'cancelled', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not owned by', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'session policy', CASE_INSENSITIVE), '2. Access blocked - grant permission or approve the action',
+      contains(coalesce({text}, {finding_title}), 'not available', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'neither', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'unavailable', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not in the toolset', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'absent from the toolset', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not present in', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not provisioned', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'no write', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'read-only', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'file-write', CASE_INSENSITIVE), '3. Tool missing - the agent lacks a tool or write access',
+      contains(coalesce({text}, {finding_title}), 'data event', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'only go back', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'aged out', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'retention', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'expired', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'logging disabled', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'no data before', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'returned no', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'returned zero', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'no log', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not logged', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not traced', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not searched', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'unmeasurable', CASE_INSENSITIVE), '4. Telemetry missing - enable logs, metrics or CloudTrail data events',
+      contains(coalesce({text}, {finding_title}), 'no code repository', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'repository connected', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'repo returns', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'inaccessible', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'could not be opened', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not exposed', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not connected', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not registered', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'shallow clone', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'placeholder', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'pipeline context', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'configuration details', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not reachable', CASE_INSENSITIVE), '5. Integration or config missing - connect repo, pipeline or settings',
+      contains(coalesce({text}, {finding_title}), 'not verified', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'unverified', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'cannot be verified', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'could not be v', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not exercis', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'untested', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not proven', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not validated', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'cannot be validated', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'fixture', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'synthetic', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'end-to-end', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'only exercised', CASE_INSENSITIVE), '6. Could not verify - test data or scope too narrow',
+      contains(coalesce({text}, {finding_title}), 'skill', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'pricing.md', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'step 2', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'step 4', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'line 6', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'line 2', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'cosmetic', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'guidance', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'documented', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'the doc', CASE_INSENSITIVE), '7. Skill or runbook needs an update',
+      '8. Other gap')
+  Name: gap_category
+- DataSetIdentifier: devops_agent_findings_view
+  Expression: |-
+    ifelse(
+      {record_type} <> 'mitigation_summary', NULL,
+      isNull({finding_title}), 'Unclassified (text collection off)',
+      contains({finding_title}, 'no immediate change', CASE_INSENSITIVE) OR contains({finding_title}, 'no change', CASE_INSENSITIVE), 'No change needed',
+      contains({finding_title}, 'skill', CASE_INSENSITIVE) OR contains({finding_title}, 'prompt', CASE_INSENSITIVE) OR contains({finding_title}, 'agents.md', CASE_INSENSITIVE) OR contains({finding_title}, 'classification section', CASE_INSENSITIVE), 'Skill or agent instructions',
+      contains({finding_title}, 'iam', CASE_INSENSITIVE) OR contains({finding_title}, 'permission', CASE_INSENSITIVE) OR contains({finding_title}, 'policy', CASE_INSENSITIVE) OR contains({finding_title}, 'unblock', CASE_INSENSITIVE) OR contains({finding_title}, 'deny ', CASE_INSENSITIVE) OR contains({finding_title}, 'bind ', CASE_INSENSITIVE) OR contains({finding_title}, 'role', CASE_INSENSITIVE), 'IAM, permissions and tools',
+      contains({finding_title}, 'monitor', CASE_INSENSITIVE) OR contains({finding_title}, 'alarm', CASE_INSENSITIVE) OR contains({finding_title}, 'cloudwatch alarm', CASE_INSENSITIVE), 'Monitoring & alarms',
+      contains({finding_title}, 'scale', CASE_INSENSITIVE) OR contains({finding_title}, 'desired count', CASE_INSENSITIVE) OR contains({finding_title}, 'capacity', CASE_INSENSITIVE) OR contains({finding_title}, 'restart', CASE_INSENSITIVE) OR contains({finding_title}, 'rebuild', CASE_INSENSITIVE), 'Capacity & restart',
+      contains({finding_title}, 'code', CASE_INSENSITIVE) OR contains({finding_title}, 'lambda', CASE_INSENSITIVE) OR contains({finding_title}, 'redeploy', CASE_INSENSITIVE) OR contains({finding_title}, 'handler', CASE_INSENSITIVE) OR contains({finding_title}, 'bug', CASE_INSENSITIVE), 'Code fix & redeploy',
+      contains({finding_title}, 'delet', CASE_INSENSITIVE) OR contains({finding_title}, 'remove', CASE_INSENSITIVE) OR contains({finding_title}, 'clean', CASE_INSENSITIVE) OR contains({finding_title}, 'orphan', CASE_INSENSITIVE), 'Cleanup',
+      contains({finding_title}, 'config', CASE_INSENSITIVE) OR contains({finding_title}, 'filter', CASE_INSENSITIVE) OR contains({finding_title}, 'setting', CASE_INSENSITIVE) OR contains({finding_title}, 'revert', CASE_INSENSITIVE) OR contains({finding_title}, 'switch', CASE_INSENSITIVE) OR contains({finding_title}, 'restore', CASE_INSENSITIVE) OR contains({finding_title}, 'point ', CASE_INSENSITIVE) OR contains({finding_title}, 'change the', CASE_INSENSITIVE) OR contains({finding_title}, 'correct', CASE_INSENSITIVE), 'Configuration',
+      'Other')
+  Name: action_category
+- DataSetIdentifier: devops_agent_tool_usage_view
+  Expression: |-
+    ifelse(
+      {error_class} = 'Blocked by guardrail', 'Guardrail: operator approval required',
+      contains({error_message}, 'not allowed', CASE_INSENSITIVE), 'Guardrail: service not allowed',
+      in({error_class}, ['Bad query or filter syntax', 'Invalid input']), 'Agent mistake: wrong parameters or syntax',
+      {error_class} = 'Not found', 'Missing file or resource',
+      {error_class} = 'Permission denied', 'IAM: access denied',
+      in({error_class}, ['Output too large', 'Timeout', 'Throttled']), 'Query range, output or rate limits',
+      in({error_class}, ['Rejected by self-check', 'Template resolution failed', 'Skill or knowledge lookup failed']), 'Agent self-check or template failure',
+      {tool_name} = 'shell', 'Shell command failed',
+      {is_error} = 1, 'Other',
+      NULL)
+  Name: error_group
 ColumnConfigurations:
 - Column:
     ColumnName: evaluation_hours
@@ -449,6 +574,14 @@ FilterGroups:
                   FontSize:
                     Relative: MEDIUM
                 Visibility: VISIBLE
+            SelectableValues:
+              Values:
+              - Investigation
+              - Evaluation
+              - Chat
+              - Custom agent
+              - Code change risk analysis
+              - Release testing
             Type: MULTI_SELECT
         Title: Run Type
       FilterId: filter-task-type
@@ -6275,7 +6408,7 @@ Sheets:
         FormatText:
           RichText: |-
             <visual-title>
-              <inline font-size="14px">Channel</inline>
+              <inline font-size="14px">Who Started the Chat</inline>
             </visual-title>
         Visibility: VISIBLE
       VisualId: devops-agent_ch-donut-channel

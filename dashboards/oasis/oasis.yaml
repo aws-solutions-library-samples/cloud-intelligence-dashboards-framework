@@ -77,15 +77,11 @@ datasets:
               Type: STRING
             - Name: skill_name
               Type: STRING
-            - Name: skill_source
-              Type: STRING
             - Name: error_class
               Type: STRING
             - Name: denied_action
               Type: STRING
             - Name: error_message
-              Type: STRING
-            - Name: error_group
               Type: STRING
             - Name: log_group
               Type: STRING
@@ -152,11 +148,9 @@ datasets:
               - aws_region
               - tool_category
               - skill_name
-              - skill_source
               - error_class
               - denied_action
               - error_message
-              - error_group
               - log_group
               - logs_query_id
               - query_window_hours
@@ -333,8 +327,6 @@ datasets:
               Type: STRING
             - Name: status
               Type: STRING
-            - Name: result
-              Type: STRING
             - Name: created_at
               Type: DATETIME
             - Name: stage_order
@@ -366,7 +358,6 @@ datasets:
               - task_type
               - task_title
               - status
-              - result
               - created_at
               - stage_order
               - stage
@@ -463,13 +454,9 @@ datasets:
               Type: INTEGER
             - Name: plan_steps
               Type: INTEGER
-            - Name: gap_category
-              Type: STRING
             - Name: gap_text
               Type: STRING
             - Name: action
-              Type: STRING
-            - Name: action_category
               Type: STRING
             - Name: root_cause
               Type: STRING
@@ -505,10 +492,8 @@ datasets:
               - resolution_reason
               - supporting_observations
               - plan_steps
-              - gap_category
               - gap_text
               - action
-              - action_category
               - root_cause
               - account_name
           Source:
@@ -589,8 +574,6 @@ datasets:
               Type: STRING
             - Name: resource_name
               Type: STRING
-            - Name: recurrence
-              Type: STRING
             - Name: task_label
               Type: STRING
       ImportMode: SPICE
@@ -630,7 +613,6 @@ datasets:
               - resource_investigations
               - resource_service
               - resource_name
-              - recurrence
               - task_label
               - account_name
           Source:
@@ -705,8 +687,6 @@ datasets:
               SubType: FIXED
             - Name: billable_flag
               Type: INTEGER
-            - Name: billing_category
-              Type: STRING
             - Name: journal_records
               Type: INTEGER
             - Name: symptoms
@@ -743,12 +723,8 @@ datasets:
               Type: STRING
             - Name: custom_agents_used
               Type: STRING
-            - Name: origin
-              Type: STRING
             - Name: cause_found_flag
               Type: INTEGER
-            - Name: outcome
-              Type: STRING
             - Name: minutes_to_first_finding
               Type: INTEGER
             - Name: minutes_to_conclusion
@@ -763,12 +739,12 @@ datasets:
               Type: STRING
             - Name: skills_used_list
               Type: STRING
-            - Name: result
+            - Name: burst_size
+              Type: INTEGER
+            - Name: reference_id
               Type: STRING
-            - Name: pattern
-              Type: STRING
-            - Name: burst_flag
-              Type: STRING
+            - Name: linked_recommendations
+              Type: INTEGER
             - Name: completed_flag
               Type: INTEGER
             - Name: investigation_flag
@@ -821,7 +797,6 @@ datasets:
               - duration_minutes
               - all_active_minutes
               - billable_flag
-              - billing_category
               - journal_records
               - symptoms
               - observations
@@ -840,9 +815,7 @@ datasets:
               - chat_title
               - first_user_message
               - custom_agents_used
-              - origin
               - cause_found_flag
-              - outcome
               - minutes_to_first_finding
               - minutes_to_conclusion
               - top_aws_service
@@ -850,9 +823,9 @@ datasets:
               - skills_used
               - top_skill
               - skills_used_list
-              - result
-              - pattern
-              - burst_flag
+              - burst_size
+              - reference_id
+              - linked_recommendations
               - completed_flag
               - investigation_flag
               - task_label
@@ -922,8 +895,6 @@ datasets:
               Type: STRING
             - Name: created_at
               Type: DATETIME
-            - Name: channel
-              Type: STRING
             - Name: chat_title
               Type: STRING
             - Name: first_user_message
@@ -949,18 +920,6 @@ datasets:
               SubType: FIXED
             - Name: journal_records
               Type: INTEGER
-            - Name: intent
-              Type: STRING
-            - Name: depth
-              Type: STRING
-            - Name: error_state
-              Type: STRING
-            - Name: clarification
-              Type: STRING
-            - Name: skill_state
-              Type: STRING
-            - Name: agent_state
-              Type: STRING
             - Name: hour_of_day
               Type: INTEGER
             - Name: weekday
@@ -984,7 +943,6 @@ datasets:
               - agent_space_name
               - chat_id
               - created_at
-              - channel
               - chat_title
               - first_user_message
               - user_messages
@@ -997,12 +955,6 @@ datasets:
               - custom_agents_used
               - active_minutes
               - journal_records
-              - intent
-              - depth
-              - error_state
-              - clarification
-              - skill_state
-              - agent_state
               - hour_of_day
               - weekday
               - account_name
@@ -1081,11 +1033,9 @@ views:
       , r.aws_region
       , r.tool_category
       , COALESCE(ki.ki_name, (CASE WHEN regexp_like(r.skill_name, '^ki-[0-9a-f]{8}-') THEN r.skill_name ELSE regexp_replace(r.skill_name, '^ki-', '') END)) skill_name
-      , (CASE WHEN (ki.ki_name IS NOT NULL) THEN 'Custom skill' WHEN regexp_like(r.skill_name, '^ki-[0-9a-f]{8}-') THEN 'Custom skill (name unknown)' WHEN (r.skill_name IS NOT NULL) THEN 'System skill' END) skill_source
       , r.error_class
       , r.denied_action
       , r.error_message
-      , (CASE WHEN (r.error_class = 'Blocked by guardrail') THEN 'Guardrail: operator approval required' WHEN (r.error_message LIKE '%not allowed%') THEN 'Guardrail: service not allowed' WHEN (r.error_class IN ('Bad query or filter syntax', 'Invalid input')) THEN 'Agent mistake: wrong parameters or syntax' WHEN (r.error_class = 'Not found') THEN 'Missing file or resource' WHEN (r.error_class = 'Permission denied') THEN 'IAM: access denied' WHEN (r.error_class IN ('Output too large', 'Timeout', 'Throttled')) THEN 'Query range, output or rate limits' WHEN (r.error_class IN ('Rejected by self-check', 'Template resolution failed', 'Skill or knowledge lookup failed')) THEN 'Agent self-check or template failure' WHEN (r.tool_name = 'shell') THEN 'Shell command failed' WHEN (r.is_error = 1) THEN 'Other' END) error_group
       , r.log_group
       , r.logs_query_id
       , r.query_window_hours
@@ -1157,7 +1107,6 @@ views:
       , s.title task_title
       , s.task_label
       , s.status
-      , s.result
       , s.created_at
       , st.stage_order
       , st.stage
@@ -1304,6 +1253,8 @@ views:
       , t.priority
       , t.reference_system
       , t.reference_url
+      , t.reference_id
+      , t.linked_recommendations
       , t.created_at
       , t.agent_type
       , t.execution_status
@@ -1312,7 +1263,6 @@ views:
       , (CASE WHEN (t.task_type IN ('SYSTEM_LEARNING', 'GRADER')) THEN 0 ELSE COALESCE(j.active_minutes, t.execution_duration_minutes, 0) END) duration_minutes
       , COALESCE(j.active_minutes, t.execution_duration_minutes, 0) all_active_minutes
       , (CASE WHEN (t.task_type IN ('SYSTEM_LEARNING', 'GRADER')) THEN 0 ELSE 1 END) billable_flag
-      , (CASE t.task_type WHEN 'INVESTIGATION' THEN 'Investigations' WHEN 'EVALUATION' THEN 'Evaluations' WHEN 'SYSTEM_LEARNING' THEN 'System learning (not billed)' WHEN 'GRADER' THEN 'Grader (not billed)' WHEN 'RELEASE_READINESS_REVIEW' THEN 'Code change risk analysis (free until Feb 2027)' ELSE 'On-demand (chats, custom agents)' END) billing_category
       , COALESCE(j.journal_records, 0) journal_records
       , COALESCE(j.symptoms, 0) symptoms
       , COALESCE(j.observations, 0) observations
@@ -1331,9 +1281,7 @@ views:
       , j.chat_title
       , j.first_user_message
       , NULLIF(rf.custom_agents_used, '') custom_agents_used
-      , t.origin
       , (CASE WHEN ((t.status = 'COMPLETED') AND (COALESCE(j.causes, 0) > 0)) THEN 1 ELSE 0 END) cause_found_flag
-      , (CASE WHEN (COALESCE(j.causes, 0) > 0) THEN '1. Root cause identified' WHEN (COALESCE(j.hypotheses, 0) > 0) THEN '3. Only hypotheses' WHEN (COALESCE(j.investigation_gaps, 0) > 0) THEN '4. Only gaps recorded' ELSE '5. No findings' END) outcome
       , date_diff('minute', t.created_at, j.first_finding_at) minutes_to_first_finding
       , date_diff('minute', t.created_at, COALESCE(j.summary_at, (CASE WHEN (t.status = 'COMPLETED') THEN j.last_record_at END))) minutes_to_conclusion
       , COALESCE(v.top_aws_service, 'none') top_aws_service
@@ -1341,9 +1289,7 @@ views:
       , COALESCE(k.skills_used, 0) skills_used
       , COALESCE(k.top_skill, 'none') top_skill
       , COALESCE(k.skills_list, NULLIF(rf.referenced_skills, '')) skills_used_list
-      , (CASE WHEN (t.task_type <> 'INVESTIGATION') THEN null WHEN ((t.status = 'COMPLETED') AND (COALESCE(j.causes, 0) > 0)) THEN '1. Passed - cause identified' WHEN (t.status = 'COMPLETED') THEN '2. Passed - no cause identified' WHEN (t.status IN ('CANCELED', 'CANCELLED')) THEN '3. Canceled' WHEN (t.status = 'FAILED') THEN '4. Failed' ELSE concat('5. ', t.status) END) result
-      , (CASE WHEN (t.task_type <> 'INVESTIGATION') THEN null WHEN ((t.status = 'FAILED') AND (COALESCE(j.journal_records, 0) = 0)) THEN 'Failed before first step (no journal written)' WHEN (t.status = 'FAILED') THEN 'Failed while running' WHEN ((t.status IN ('CANCELED', 'CANCELLED')) AND (COALESCE(j.journal_records, 0) <= 2)) THEN 'Canceled before first step' WHEN ((t.status IN ('CANCELED', 'CANCELLED')) AND (COALESCE(j.tool_errors, 0) > 0)) THEN 'Canceled after tool errors' WHEN ((t.status IN ('CANCELED', 'CANCELLED')) AND (COALESCE(j.findings, 0) > 0)) THEN 'Canceled after findings were recorded' WHEN (t.status IN ('CANCELED', 'CANCELLED')) THEN 'Canceled while running (user stop)' WHEN ((t.status = 'COMPLETED') AND (COALESCE(j.causes, 0) > 0)) THEN 'Completed - cause identified' WHEN ((t.status = 'COMPLETED') AND (COALESCE(j.findings, 0) = 0) AND (COALESCE(j.journal_records, 0) < 10)) THEN 'Completed early - nothing to investigate' WHEN ((t.status = 'COMPLETED') AND (COALESCE(j.tool_errors, 0) > 0)) THEN 'Completed - no cause, had tool errors' WHEN ((t.status = 'COMPLETED') AND (COALESCE(j.investigation_gaps, 0) > 0)) THEN 'Completed - no cause, gaps recorded' WHEN (t.status = 'COMPLETED') THEN 'Completed - no cause identified' ELSE t.status END) pattern
-      , (CASE WHEN (b.burst_size >= 3) THEN concat(concat('Burst (', CAST(b.burst_size AS varchar)), ' in one hour)') ELSE 'Isolated' END) burst_flag
+      , COALESCE(b.burst_size, 0) burst_size
       , (CASE WHEN (t.status = 'COMPLETED') THEN 1 ELSE 0 END) completed_flag
       , (CASE WHEN (t.task_type = 'INVESTIGATION') THEN 1 ELSE 0 END) investigation_flag
       FROM
@@ -1431,7 +1377,6 @@ views:
       , reference_id
       , reference_url
       , linked_recommendations
-      , (CASE WHEN (task_type <> 'INVESTIGATION') THEN task_type WHEN (COALESCE(linked_recommendations, 0) > 0) THEN 'Recommendation' WHEN ((reference_system IS NOT NULL) OR (reference_id IS NOT NULL)) THEN 'Integration / alarm' ELSE 'Console' END) origin
       , CAST(from_iso8601_timestamp(created_at) AS timestamp) created_at
       , CAST(from_iso8601_timestamp(updated_at) AS timestamp) updated_at
       , execution_id
@@ -1480,10 +1425,8 @@ views:
       , j.resolution_reason
       , j.supporting_observations
       , j.plan_steps
-      , (CASE WHEN (j.record_type = 'investigation_gap') THEN (CASE WHEN ((lower(j.text) LIKE '%no specific%') OR (lower(j.text) LIKE '%no investigation target%') OR (lower(j.text) LIKE '%no incident%') OR (lower(j.text) LIKE '%not provided%') OR (lower(j.text) LIKE '%no alarm%') OR (lower(j.text) LIKE '%could not be fulfilled%')) THEN '1. No target given - start from an alarm or resource' WHEN ((lower(j.text) LIKE '%access denied%') OR (lower(j.text) LIKE '%denied%') OR (lower(j.text) LIKE '%approval%') OR (lower(j.text) LIKE '%blocked%') OR (lower(j.text) LIKE '%not allowed%') OR (lower(j.text) LIKE '%permission%')) THEN '2. Access blocked - grant permission or approve the action' WHEN ((lower(j.text) LIKE '%data event%') OR (lower(j.text) LIKE '%expired%') OR (lower(j.text) LIKE '%retention%') OR (lower(j.text) LIKE '%not readable%') OR (lower(j.text) LIKE '%unmeasurable%') OR (lower(j.text) LIKE '%no log%') OR (lower(j.text) LIKE '%not traced%') OR (lower(j.text) LIKE '%not logged%')) THEN '3. Telemetry missing - enable CloudTrail data events or logs' WHEN ((lower(j.text) LIKE '%no code repository%') OR (lower(j.text) LIKE '%repository connected%') OR (lower(j.text) LIKE '%pipeline context%') OR (lower(j.text) LIKE '%not registered%') OR (lower(j.text) LIKE '%not connected%') OR (lower(j.text) LIKE '%configuration details%') OR (lower(j.text) LIKE '%unknown%') OR (lower(j.text) LIKE '%not confirmed%') OR (lower(j.text) LIKE '%tools absent%') OR (lower(j.text) LIKE '%not reachable%')) THEN '4. Integration or config missing - connect repo, pipeline or settings' WHEN ((lower(j.text) LIKE '%not verified%') OR (lower(j.text) LIKE '%unverified%') OR (lower(j.text) LIKE '%untested%') OR (lower(j.text) LIKE '%not proven%') OR (lower(j.text) LIKE '%cannot be validated%') OR (lower(j.text) LIKE '%not validated%') OR (lower(j.text) LIKE '%only exercised%') OR (lower(j.text) LIKE '%coverage%')) THEN '5. Could not verify - evidence out of reach' ELSE '6. Other gap' END) END) gap_category
       , (CASE WHEN (j.record_type = 'investigation_gap') THEN COALESCE(j.text, j.title) END) gap_text
       , (CASE WHEN (j.record_type = 'mitigation_summary') THEN j.title END) action
-      , (CASE WHEN (j.record_type = 'mitigation_summary') THEN (CASE WHEN ((lower(j.title) LIKE '%monitor%') OR (lower(j.title) LIKE '%alarm%') OR (lower(j.title) LIKE '%cloudwatch%')) THEN 'Monitoring & alarms' WHEN ((lower(j.title) LIKE '%iam%') OR (lower(j.title) LIKE '%permission%') OR (lower(j.title) LIKE '%role%') OR (lower(j.title) LIKE '%policy%')) THEN 'IAM & permissions' WHEN ((lower(j.title) LIKE '%scale%') OR (lower(j.title) LIKE '%desired count%') OR (lower(j.title) LIKE '%capacity%') OR (lower(j.title) LIKE '%restart%') OR (lower(j.title) LIKE '%rebuild%')) THEN 'Capacity & restart' WHEN ((lower(j.title) LIKE '%code%') OR (lower(j.title) LIKE '%fix%') OR (lower(j.title) LIKE '%deploy%') OR (lower(j.title) LIKE '%handler%') OR (lower(j.title) LIKE '%bug%')) THEN 'Code fix & redeploy' WHEN ((lower(j.title) LIKE '%config%') OR (lower(j.title) LIKE '%agents.md%') OR (lower(j.title) LIKE '%skill%') OR (lower(j.title) LIKE '%readme%') OR (lower(j.title) LIKE '%setting%')) THEN 'Configuration' WHEN ((lower(j.title) LIKE '%delet%') OR (lower(j.title) LIKE '%remove%') OR (lower(j.title) LIKE '%clean%') OR (lower(j.title) LIKE '%orphan%')) THEN 'Cleanup' ELSE 'Other' END) END) action_category
       , rc.root_cause
       FROM
         (("${athena_database_name}".devops_agent_journal_records_view j
@@ -1540,7 +1483,6 @@ views:
       , p.resource_investigations
       , (CASE WHEN (r.resource LIKE 'arn:%') THEN split_part(r.resource, ':', 3) ELSE 'non-ARN' END) resource_service
       , (CASE WHEN (r.resource LIKE 'arn:%') THEN regexp_extract(r.resource, '[^:/]+$') ELSE r.resource END) resource_name
-      , (CASE WHEN (p.resource_investigations >= 3) THEN '1. Chronic (3+ investigations)' WHEN (p.resource_investigations = 2) THEN '2. Recurring (2)' ELSE '3. Seen once' END) recurrence
       FROM
         (r
       INNER JOIN per_res p ON ((p.account_id = r.account_id) AND (p.resource = r.resource)))
@@ -1558,7 +1500,6 @@ views:
       , s.agent_space_name
       , s.task_id chat_id
       , s.created_at
-      , (CASE WHEN ((s.agent_responses = 0) AND (s.user_messages = 0)) THEN 'Agent-initiated' ELSE 'Operator web app' END) channel
       , COALESCE(s.chat_title, s.title, '(no title)') chat_title
       , substr(regexp_replace(COALESCE(s.first_user_message, ''), '\s+', ' '), 1, 300) first_user_message
       , s.user_messages
@@ -1571,12 +1512,6 @@ views:
       , s.custom_agents_used
       , s.duration_minutes active_minutes
       , s.journal_records
-      , (CASE WHEN (s.user_messages = 0) THEN 'Agent-initiated (sub-task chat)' WHEN ((lower(s.first_user_message) LIKE '%production risk analysis%') OR (lower(s.first_user_message) LIKE '%release%') OR (lower(s.first_user_message) LIKE '%deploy%')) THEN 'Release readiness review' WHEN (lower(s.first_user_message) LIKE '%skill%') THEN 'Build or edit a skill' WHEN (lower(s.first_user_message) LIKE '%custom agent%') THEN 'Build or edit a custom agent' WHEN (lower(s.first_user_message) LIKE '%investigat%') THEN 'Ask for an investigation' WHEN ((lower(s.first_user_message) LIKE '%cost%') OR (lower(s.first_user_message) LIKE '%pricing%') OR (lower(s.first_user_message) LIKE '%price%') OR (lower(s.first_user_message) LIKE '%bill%')) THEN 'Cost question' WHEN ((lower(s.first_user_message) LIKE '%alarm%') OR (lower(s.first_user_message) LIKE '%error%') OR (lower(s.first_user_message) LIKE '%lambda%') OR (lower(s.first_user_message) LIKE '%log%') OR (lower(s.first_user_message) LIKE '%cloudtrail%') OR (lower(s.first_user_message) LIKE '%metric%') OR (lower(s.first_user_message) LIKE '%event%')) THEN 'Operational question' WHEN (COALESCE(s.first_user_message, '') = '') THEN 'No user message' ELSE 'Other question' END) intent
-      , (CASE WHEN (s.user_messages = 0) THEN '0 messages' WHEN (s.user_messages = 1) THEN '1 message' WHEN (s.user_messages <= 3) THEN '2-3 messages' WHEN (s.user_messages <= 10) THEN '4-10 messages' ELSE '10+ messages' END) depth
-      , (CASE WHEN (s.tool_errors > 0) THEN 'With tool errors' ELSE 'No tool errors' END) error_state
-      , (CASE WHEN (s.questions_to_user > 0) THEN 'Agent asked back' ELSE 'No clarification needed' END) clarification
-      , (CASE WHEN (s.skills_used_list IS NOT NULL) THEN 'Used a skill' ELSE 'No skill' END) skill_state
-      , (CASE WHEN (s.custom_agents_used IS NOT NULL) THEN 'Used a custom agent' ELSE 'Built-in agent only' END) agent_state
       , hour(s.created_at) hour_of_day
       , concat(concat(CAST(day_of_week(s.created_at) AS varchar), ' '), date_format(s.created_at, '%a')) weekday
       FROM
