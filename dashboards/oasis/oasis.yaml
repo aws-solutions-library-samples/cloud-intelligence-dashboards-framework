@@ -1009,6 +1009,7 @@ views:
          , ROW_NUMBER() OVER (PARTITION BY record_id, COALESCE(tool_use_id, tool_name) ORDER BY collection_time DESC) rn
          FROM
            "${data_collection_database_name}".devops_agent_tool_usage_data
+         WHERE (concat(year, '-', month) >= date_format(date_add('month', -6, current_date), '%Y-%m'))
       )
       , ki AS (
          SELECT
@@ -1016,7 +1017,7 @@ views:
          , arbitrary(title) ki_name
          FROM
            "${data_collection_database_name}".devops_agent_journal_records_data
-         WHERE ((record_type IN ('skill_reference', 'custom_agent_reference')) AND (text IS NOT NULL) AND (title IS NOT NULL))
+         WHERE ((record_type IN ('skill_reference', 'custom_agent_reference')) AND (text IS NOT NULL) AND (title IS NOT NULL) AND (concat(year, '-', month) >= date_format(date_add('month', -6, current_date), '%Y-%m')))
          GROUP BY 1
       )
       SELECT
@@ -1077,6 +1078,7 @@ views:
          , ROW_NUMBER() OVER (PARTITION BY account_id, region, usage_period_start ORDER BY collection_time DESC) rn
          FROM
            "${data_collection_database_name}".devops_agent_account_usage_data
+         WHERE (concat(year, '-', month) >= date_format(date_add('month', -6, current_date), '%Y-%m'))
       )
       SELECT
         payer_id
@@ -1323,6 +1325,7 @@ views:
          , ROW_NUMBER() OVER (PARTITION BY record_id ORDER BY collection_time DESC) rn
          FROM
            "${data_collection_database_name}".devops_agent_journal_records_data
+         WHERE (concat(year, '-', month) >= date_format(date_add('month', -6, current_date), '%Y-%m'))
       )
       SELECT
         payer_id
@@ -1372,6 +1375,7 @@ views:
          , ROW_NUMBER() OVER (PARTITION BY task_id ORDER BY collection_time DESC) rn
          FROM
            "${data_collection_database_name}".devops_agent_tasks_data
+         WHERE (concat(year, '-', month) >= date_format(date_add('month', -6, current_date), '%Y-%m'))
       )
       SELECT
         payer_id
