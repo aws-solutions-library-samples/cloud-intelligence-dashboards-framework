@@ -79,6 +79,8 @@ datasets:
               Type: STRING
             - Name: error_class
               Type: STRING
+            - Name: custom_skill_flag
+              Type: INTEGER
             - Name: denied_action
               Type: STRING
             - Name: error_message
@@ -149,6 +151,7 @@ datasets:
               - tool_category
               - skill_name
               - error_class
+              - custom_skill_flag
               - denied_action
               - error_message
               - log_group
@@ -735,6 +738,8 @@ datasets:
               Type: INTEGER
             - Name: skills_used
               Type: INTEGER
+            - Name: custom_skills_used
+              Type: INTEGER
             - Name: top_skill
               Type: STRING
             - Name: skills_used_list
@@ -821,6 +826,7 @@ datasets:
               - top_aws_service
               - aws_services_touched
               - skills_used
+              - custom_skills_used
               - top_skill
               - skills_used_list
               - burst_size
@@ -913,6 +919,8 @@ datasets:
               Type: INTEGER
             - Name: skills_used
               Type: STRING
+            - Name: custom_skills_used
+              Type: INTEGER
             - Name: custom_agents_used
               Type: STRING
             - Name: active_minutes
@@ -952,6 +960,7 @@ datasets:
               - questions_to_user
               - subagent_runs
               - skills_used
+              - custom_skills_used
               - custom_agents_used
               - active_minutes
               - journal_records
@@ -1033,6 +1042,7 @@ views:
       , r.aws_region
       , r.tool_category
       , COALESCE(ki.ki_name, (CASE WHEN regexp_like(r.skill_name, '^ki-[0-9a-f]{8}-') THEN r.skill_name ELSE regexp_replace(r.skill_name, '^ki-', '') END)) skill_name
+      , (CASE WHEN (r.skill_name IS NULL) THEN null WHEN ((ki.ki_name IS NOT NULL) OR regexp_like(r.skill_name, '^ki-[0-9a-f]{8}-') OR (r.skill_name IN (SELECT ki_name FROM ki))) THEN 1 ELSE 0 END) custom_skill_flag
       , r.error_class
       , r.denied_action
       , r.error_message
@@ -1192,13 +1202,15 @@ views:
          SELECT
            task_id
          , count(DISTINCT skill_name) skills_used
+         , count(DISTINCT (CASE WHEN (custom_skill_flag = 1) THEN skill_name END)) custom_skills_used
          , max_by(skill_name, n) top_skill
-         , array_join(array_agg(DISTINCT skill_name), ', ') skills_list
+         , array_join(array_sort(array_agg(DISTINCT skill_name)), ', ') skills_list
          FROM
            (
             SELECT
               task_id
             , skill_name
+            , max(custom_skill_flag) custom_skill_flag
             , count(*) n
             FROM
               "${athena_database_name}".devops_agent_tool_usage_view
@@ -1219,8 +1231,8 @@ views:
       , refs AS (
          SELECT
            task_id
-         , array_join(array_agg(DISTINCT (CASE WHEN (record_type = 'custom_agent_reference') THEN title END)), ', ') custom_agents_used
-         , array_join(array_agg(DISTINCT (CASE WHEN (record_type = 'skill_reference') THEN title END)), ', ') referenced_skills
+         , array_join(array_sort(array_agg(DISTINCT (CASE WHEN (record_type = 'custom_agent_reference') THEN title END))), ', ') custom_agents_used
+         , array_join(array_sort(array_agg(DISTINCT (CASE WHEN (record_type = 'skill_reference') THEN title END))), ', ') referenced_skills
          FROM
            "${athena_database_name}".devops_agent_journal_records_view
          WHERE (record_type IN ('custom_agent_reference', 'skill_reference'))
@@ -1287,6 +1299,7 @@ views:
       , COALESCE(v.top_aws_service, 'none') top_aws_service
       , COALESCE(v.aws_services_touched, 0) aws_services_touched
       , COALESCE(k.skills_used, 0) skills_used
+      , COALESCE(k.custom_skills_used, 0) custom_skills_used
       , COALESCE(k.top_skill, 'none') top_skill
       , COALESCE(k.skills_list, NULLIF(rf.referenced_skills, '')) skills_used_list
       , COALESCE(b.burst_size, 0) burst_size
@@ -1510,6 +1523,7 @@ views:
       , s.subagent_runs
       , NULLIF(s.skills_used_list, '') skills_used
       , s.custom_agents_used
+      , s.custom_skills_used
       , s.duration_minutes active_minutes
       , s.journal_records
       , hour(s.created_at) hour_of_day

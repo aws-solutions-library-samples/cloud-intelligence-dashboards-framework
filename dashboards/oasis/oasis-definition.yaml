@@ -47,8 +47,7 @@ CalculatedFields:
     )
   Name: chat_group
 - DataSetIdentifier: devops_agent_chats_view
-  Expression: ifelse(distinct_count({chat_id}) > 0, distinct_countIf({chat_id}, isNotNull({skills_used})
-    AND {skills_used} <> '') / distinct_count({chat_id}), 0)
+  Expression: ifelse(distinct_count({chat_id}) > 0, distinct_countIf({chat_id}, {custom_skills_used} > 0) / distinct_count({chat_id}), 0)
   Name: chat_skill_rate
 - DataSetIdentifier: devops_agent_findings_view
   Expression: ifelse(resolution = 'Ruled in', 1, 0)
@@ -347,6 +346,9 @@ CalculatedFields:
       {is_error} = 1, 'Other',
       NULL)
   Name: error_group
+- DataSetIdentifier: devops_agent_tool_usage_view
+  Expression: ifelse(isNull({skill_name}), NULL, {custom_skill_flag} = 1, 'Custom skill', 'System skill')
+  Name: skill_source
 ColumnConfigurations:
 - Column:
     ColumnName: evaluation_hours
@@ -699,8 +701,8 @@ FilterGroups:
   Filters:
   - CategoryFilter:
       Column:
-        ColumnName: skills_used
-        DataSetIdentifier: devops_agent_chats_view
+        ColumnName: skill_name
+        DataSetIdentifier: devops_agent_tool_usage_view
       Configuration:
         CustomFilterConfiguration:
           CategoryValue: ''
@@ -781,6 +783,7 @@ FilterGroups:
         - devops-agent_ch-bar-tools
         - devops-agent_ch-bar-aws
         - devops-agent_ch-bar-actions
+        - devops-agent_ch-bar-skills
   Status: ENABLED
 - CrossDataset: SINGLE_DATASET
   FilterGroupId: fg-chat-actions-only
@@ -6968,18 +6971,18 @@ Sheets:
           AxisLabelOptions:
           - ApplyTo:
               Column:
-                ColumnName: skills_used
-                DataSetIdentifier: devops_agent_chats_view
+                ColumnName: skill_name
+                DataSetIdentifier: devops_agent_tool_usage_view
               FieldId: ch-bar-skills-d
             CustomLabel: Skill
         ColorLabelOptions:
           AxisLabelOptions:
           - ApplyTo:
               Column:
-                ColumnName: intent
-                DataSetIdentifier: devops_agent_chats_view
+                ColumnName: skill_source
+                DataSetIdentifier: devops_agent_tool_usage_view
               FieldId: ch-bar-skills-c
-            CustomLabel: Intent
+            CustomLabel: Skill source
         DataLabels:
           Overlap: DISABLE_OVERLAP
           Visibility: VISIBLE
@@ -6988,21 +6991,21 @@ Sheets:
             Category:
             - CategoricalDimensionField:
                 Column:
-                  ColumnName: skills_used
-                  DataSetIdentifier: devops_agent_chats_view
+                  ColumnName: skill_name
+                  DataSetIdentifier: devops_agent_tool_usage_view
                 FieldId: ch-bar-skills-d
             Colors:
             - CategoricalDimensionField:
                 Column:
-                  ColumnName: intent
-                  DataSetIdentifier: devops_agent_chats_view
+                  ColumnName: skill_source
+                  DataSetIdentifier: devops_agent_tool_usage_view
                 FieldId: ch-bar-skills-c
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
-                  ColumnName: chat_id
-                  DataSetIdentifier: devops_agent_chats_view
+                  ColumnName: task_id
+                  DataSetIdentifier: devops_agent_tool_usage_view
                 FieldId: ch-bar-skills-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -7043,7 +7046,7 @@ Sheets:
                 Visibility: VISIBLE
             - FieldTooltipItem:
                 FieldId: ch-bar-skills-c
-                Label: Intent
+                Label: Skill source
                 Visibility: VISIBLE
             TooltipTitleType: PRIMARY_VALUE
           SelectedTooltipType: DETAILED
@@ -7052,8 +7055,8 @@ Sheets:
           AxisLabelOptions:
           - ApplyTo:
               Column:
-                ColumnName: chat_id
-                DataSetIdentifier: devops_agent_chats_view
+                ColumnName: task_id
+                DataSetIdentifier: devops_agent_tool_usage_view
               FieldId: ch-bar-skills-v
             CustomLabel: Chats
       ColumnHierarchies: []
@@ -7643,7 +7646,7 @@ Sheets:
         FormatText:
           RichText: |-
             <visual-title>
-              <inline font-size="14px">Chats Using Skills</inline>
+              <inline font-size="14px">Chats Using a Custom Skill</inline>
             </visual-title>
         Visibility: VISIBLE
       VisualId: devops-agent_ch-kpi-skills
