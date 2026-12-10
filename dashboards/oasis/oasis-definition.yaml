@@ -156,7 +156,7 @@ CalculatedFields:
     {task_type} = 'CHAT', 'Chat',
     {task_type} = 'SYSTEM_LEARNING', 'System learning',
     {task_type} = 'INVESTIGATION', 'Investigation',
-    {task_type} = 'RELEASE_READINESS_REVIEW', 'Release readiness review',
+    {task_type} = 'RELEASE_READINESS_REVIEW', 'Code change risk analysis',
     {task_type} = 'EVALUATION', 'Evaluation',
     {task_type} = 'GRADER', 'Grader',
     {task_type} = 'RELEASE_TESTING', 'Release testing',
@@ -1165,7 +1165,7 @@ Sheets:
       Type: SINGLE_SELECT
   SheetId: devops-agent_fca207ce-26e3-49e3-8a65-375e35589c87
   TextBoxes:
-  - Content: "<text-box>\n  &#129302;\n  <b>How much is AWS Ops Agent used across the organization?</b>\n  \_An\n  <b>agent run</b>\n  \_is one piece of work started by your users or integrations: an investigation, an evaluation, a release readiness review, a custom agent run or a chat. Background system learning and grader runs are not billed and are not counted on this sheet; their hours appear in Usage Hours. This sheet shows the agent runs, the accounts and Agent Spaces using the agent, and the hours it worked.\n  <b>Active Agent Hours</b>\n  \_are the hours the agent spent working, measured from the activity recorded in each run.\n  <b>Billed Hours</b>\n  \_are the hours AWS reports for the current month. System learning is not billed, so it is left out.\n</text-box>"
+  - Content: "<text-box>\n  &#129302;\n  <b>How much is AWS Ops Agent used across the organization?</b>\n  \_An\n  <b>agent run</b>\n  \_is one piece of work started by your users or integrations: an investigation, an evaluation, a code change risk analysis, a custom agent run or a chat. Background system learning and grader runs are not billed and are not counted on this sheet; their hours appear in Usage Hours. This sheet shows the agent runs, the accounts and Agent Spaces using the agent, and the hours it worked.\n  <b>Active Agent Hours</b>\n  \_are the hours the agent spent working, measured from the activity recorded in each run. Code change risk analysis (formerly release readiness review) is free until February 2, 2027, so Active Agent Hours can be higher than Billed Hours.\n  <b>Billed Hours</b>\n  \_are the hours AWS reports for the current month. System learning is not billed, so it is left out.\n</text-box>"
     SheetTextBoxId: sum-tb-top
   - Content: "<text-box>\n  &#128202;\n  <b>Where is the agent working?</b>\n  \_\
       See how agent activity is distributed across your organization. Choose a grouping\
@@ -1544,7 +1544,12 @@ Sheets:
         SortConfiguration: {}
       ColumnHierarchies: []
       Subtitle:
-        Visibility: HIDDEN
+        FormatText:
+          RichText: |-
+            <visual-subtitle>
+              <inline font-size="11px">all runs, including code change risk analysis (free until Feb 2, 2027)</inline>
+            </visual-subtitle>
+        Visibility: VISIBLE
       Title:
         FormatText:
           RichText: |-

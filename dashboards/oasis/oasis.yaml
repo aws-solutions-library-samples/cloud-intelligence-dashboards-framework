@@ -1312,7 +1312,7 @@ views:
       , (CASE WHEN (t.task_type IN ('SYSTEM_LEARNING', 'GRADER')) THEN 0 ELSE COALESCE(j.active_minutes, t.execution_duration_minutes, 0) END) duration_minutes
       , COALESCE(j.active_minutes, t.execution_duration_minutes, 0) all_active_minutes
       , (CASE WHEN (t.task_type IN ('SYSTEM_LEARNING', 'GRADER')) THEN 0 ELSE 1 END) billable_flag
-      , (CASE t.task_type WHEN 'INVESTIGATION' THEN 'Investigations' WHEN 'EVALUATION' THEN 'Evaluations' WHEN 'SYSTEM_LEARNING' THEN 'System learning (not billed)' WHEN 'GRADER' THEN 'Grader (not billed)' ELSE 'On-demand (chats, custom agents, reviews)' END) billing_category
+      , (CASE t.task_type WHEN 'INVESTIGATION' THEN 'Investigations' WHEN 'EVALUATION' THEN 'Evaluations' WHEN 'SYSTEM_LEARNING' THEN 'System learning (not billed)' WHEN 'GRADER' THEN 'Grader (not billed)' WHEN 'RELEASE_READINESS_REVIEW' THEN 'Code change risk analysis (free until Feb 2027)' ELSE 'On-demand (chats, custom agents)' END) billing_category
       , COALESCE(j.journal_records, 0) journal_records
       , COALESCE(j.symptoms, 0) symptoms
       , COALESCE(j.observations, 0) observations
