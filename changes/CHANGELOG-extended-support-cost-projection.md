@@ -1,5 +1,21 @@
 # What's new in Extended Support Cost Projection
 
+## Extended Support Cost Projection - v5.3.2
+
+**Important:** This version updates the EKS extended support view. A forced and recursive update is required to pick up the changes.
+
+If you have modified the Extended Support Cost Projection dashboard visuals, these changes will be overridden when the dashboard is updated. Consider backing-up the existing dashboard by creating an analysis from it if you want to keep a reference to customised visuals so you can re-apply them after the update takes place.
+
+To update run these commands in your CloudShell (recommended) or other terminal:
+
+```
+python3 -m ensurepip --upgrade
+pip3 install --upgrade cid-cmd
+cid-cmd update --dashboard-id extended-support-cost-projection --force --recursive
+```
+
+* **EKS**: Added Kubernetes versions 1.36 (extended support from 2027-08-03 to 2028-08-02) and 1.37 (2027-12-02 to 2028-12-01) to the EKS release calendar in the view, so clusters on these versions now appear in the EKS sheet with their projected extended support cost.
+
 ## Extended Support Cost Projection - v5.3.1
 * **EKS, OpenSearch and ElastiCache Extended Support (Cost Projection)**: Removed a date range filter bound to a deleted parameter. It had no effect, but every deploy reported it as a dashboard error ([#1558](https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/issues/1558))
 
