@@ -754,6 +754,25 @@ FilterGroups:
         - devops-agent_inv-tbl-mit
   Status: ENABLED
 - CrossDataset: SINGLE_DATASET
+  FilterGroupId: fg-inv-pattern-not-passed
+  Filters:
+  - NumericEqualityFilter:
+      Column:
+        ColumnName: cause_found_flag
+        DataSetIdentifier: devops_agent_task_summary_view
+      FilterId: filter-inv-pattern-not-passed
+      MatchOperator: EQUALS
+      NullOption: NON_NULLS_ONLY
+      Value: 0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: devops-agent_b9bbc751-6577-450a-9db8-32f9414297f7
+        VisualIds:
+        - devops-agent_inv-bar-pattern
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
   FilterGroupId: fg-inv-tool-errors-only
   Filters:
   - CategoryFilter:
