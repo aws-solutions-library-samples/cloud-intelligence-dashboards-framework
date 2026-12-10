@@ -7,7 +7,7 @@ dashboards:
     dashboardId: health-events-dashboard
     category: Advanced
     theme: MIDNIGHT
-    version: v3.1.0
+    version: v3.2.0
     file: ./health-events-definition.yaml
 datasets:
   health_events_view:
@@ -65,6 +65,12 @@ datasets:
             - Name: deprecated_versions
               Type: STRING
             - Name: tags
+              Type: STRING
+            - Name: resource_tags
+              Type: STRING
+            - Name: account_tags
+              Type: STRING
+            - Name: tags_json
               Type: STRING
             - Name: start_time
               Type: DATETIME
@@ -259,6 +265,9 @@ datasets:
               - availability_zone
               - deprecated_versions
               - tags
+              - resource_tags
+              - account_tags
+              - tags_json
               - start_time
               - end_time
               - last_updated_time
@@ -335,6 +344,8 @@ views:
          , "availability_zone"
          , trim(BOTH FROM COALESCE("deprecated_versions", '')) "deprecated_versions"
          , "tags"
+         , COALESCE("resource_tags", '{}') "resource_tags"
+         , COALESCE("account_tags", '{}') "account_tags"
          , TRY(CAST(from_iso8601_timestamp("start_time") AS timestamp)) "start_time"
          , TRY(CAST(from_iso8601_timestamp("end_time") AS timestamp)) "end_time"
          , TRY(CAST(from_iso8601_timestamp("last_updated_time") AS timestamp)) "last_updated_time"
@@ -393,15 +404,40 @@ views:
         "hed_latest".*
       , date_diff('hour', "start_time", "end_time") "duration_hours"
       , CAST(current_timestamp AS timestamp) "qs_refresh"
+      , ${resource_tags} "tags_json"
       FROM
         "hed_latest"
+      -- AWS Health tag enrichment: resource tags take precedence over account tags for the same key
+      CROSS JOIN UNNEST(ARRAY[map_concat(
+          COALESCE(TRY(CAST(json_parse("hed_latest"."account_tags") AS map(varchar, varchar))), CAST(MAP() AS map(varchar, varchar)))
+        , COALESCE(TRY(CAST(json_parse("hed_latest"."resource_tags") AS map(varchar, varchar))), CAST(MAP() AS map(varchar, varchar)))
+      )]) AS "t" ("health_tags")
       WHERE ("ingestion_time" >= ("date_trunc"('day', current_timestamp) - INTERVAL  '120' DAY))
 
     parameters:
       data_collection_database_name:
         type: athena
-        query: SELECT DISTINCT table_schema FROM information_schema.columns WHERE table_name = 'health_events_detail_data'
-        error: "This means that prerequisites for the dashboard are not found. Please make sure you have the needed table: Data Collection installed, needed module is configured and Step Function runs correctly."
+        query: |-
+          SELECT table_schema FROM information_schema.columns
+          WHERE (table_name = 'health_events_detail_data' AND column_name = 'resource_tags') OR table_name = 'health_events_tag_keys'
+          GROUP BY 1 HAVING count(DISTINCT table_name) = 2
+        error: "This means that prerequisites for the dashboard are not found. Please update CID Data Collection to the release that adds AWS Health tags, with the Health Events module enabled, and let its Step Function run once after the update (needs table health_events_detail_data with column resource_tags, and table health_events_tag_keys)."
         default: optimization_data
         description: "Enter the name of the data collection database"
         global: True
+      resource_tags:
+        type: tags_json
+        query: |-
+          SELECT DISTINCT concat('TRY(health_tags[''', k, '''])') FROM (
+            SELECT tag_key AS k FROM "${data_collection_database_name}"."health_events_tag_keys" WHERE tag_key IS NOT NULL
+            UNION
+            SELECT k FROM "${data_collection_database_name}"."health_events_detail_data"
+            CROSS JOIN UNNEST(map_keys(map_concat(
+                COALESCE(TRY(CAST(json_parse(account_tags) AS map(varchar, varchar))), CAST(MAP() AS map(varchar, varchar)))
+              , COALESCE(TRY(CAST(json_parse(resource_tags) AS map(varchar, varchar))), CAST(MAP() AS map(varchar, varchar)))
+            ))) AS t(k)
+            WHERE resource_tags <> '{}' OR account_tags <> '{}'
+          )
+        default: []
+        description: AWS Health tag keys (from AWS Health tag enrichment) to add to the dashboard as filters
+        global: true

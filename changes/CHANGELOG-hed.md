@@ -1,5 +1,12 @@
 # What's new in Health Events Dashboard (HED)
 
+## v3.2.0 (November 2026) -- NOTE: This requires updating the Data Collection Framework to the release that adds AWS Health tags
+
+- Support for [AWS Health tag enrichment](https://docs.aws.amazon.com/health/latest/ug/health-tags.html): resource and account tags on affected entities can be added to the dashboard as filters and group-by fields.
+  - Turn on tag enrichment and configure up to 10 tag keys in the AWS Health console of the management account. CID collects the configured keys (`health_events_tag_keys`) and the tag values (`resource_tags` / `account_tags`).
+  - Select the keys at deploy time: `cid-cmd update --dashboard-id health-events-dashboard --recursive --resource-tags tag_<Key>,... --taxonomy tag_<Key>,...` (or pick them from the interactive prompts). Each key becomes a `tag_<Key>` field; when a resource tag and an account tag share a key, the resource tag value is used.
+  - Tags apply to events collected after tag enrichment was turned on.
+
 ## v3.1.0 (May 2026)
 
 - Address the possibility that Glue creates type `array<string>` or just `string` for the personas field.
