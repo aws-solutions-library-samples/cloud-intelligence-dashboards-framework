@@ -1,5 +1,8 @@
 # What's new in Extended Support Cost Projection
 
+## Extended Support Cost Projection - v5.3.1
+* **EKS, OpenSearch and ElastiCache Extended Support (Cost Projection)**: Removed a date range filter bound to a deleted parameter. It had no effect, but every deploy reported it as a dashboard error ([#1558](https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/issues/1558))
+
 ## Extended Support Cost Projection - v5.3.0
 
 **Important:** This update requires cid-cmd v4.4.12 or later. The Quick Sight datasets of this dashboard will be migrated to the new data preparation experience, which deletes and recreates them with the same IDs. If you have custom dataset modifications, make a copy before updating. You must run the update with `--recursive`: without it, only the dashboard is updated and the datasets stay on the previous data preparation experience.

@@ -138,6 +138,7 @@ views:
 - "Total savings" KPIs must aggregate only positive savings, for example with a calculated field `ifelse({estimated_savings} > 0, {estimated_savings}, 0)`. Summing raw estimates lets items that aren't recommended reduce the total.
 - Prefer a resource's own attribute over one derived from another table when both exist (for example, an instance's `dbclusteridentifier` over the cluster's member list), with `COALESCE` as the fallback. Derived values depend on which table was collected last.
 - Avoid `INNER JOIN` between fact data and enrichment or lookup data unless dropping unmatched rows is intended. Use `LEFT JOIN`.
+- Restrict every CUR view to the billing periods the dashboard shows (for example `billing_period >= date_format(date_add('month', -6, current_date), '%Y-%m')`). `billing_period` is a partition, so the filter limits the scan. Without it, every SPICE refresh reads the whole CUR history.
 
 ---
 
@@ -146,6 +147,9 @@ views:
 - `ImportMode: SPICE` with `schedules: [default]` unless the dashboard has a documented reason for direct query.
 - Keep `InputColumns` and `ProjectedColumns` in sync with the view's output columns and types.
 - Use stable, readable `DataSetId` values. They're referenced by the definition file and by `cid-cmd update`.
+- **Join at the grain the dataset needs.** Don't join two fact tables on a key that isn't unique on the right side (for example, one row per resource joined to every job of that resource): the row count multiplies, counts need distinct counting, and sums over the right side are inflated. Aggregate the right side to the join key in a small view first (for example, one row per resource with the last successful time, the last state and the counts).
+- **Check what a key shortcut loses.** Joining only the latest event (for example, the copy of the latest backup) drops the last *successful* one when the latest failed. Keep the measure the visuals need (last success time) in the aggregate.
+- **Filters in multi-table datasets**: a `FilterOperation` on a logical table that is then joined can make every visual on the dataset fail to render. Filter after the join, and keep the row count before the filter small (see the join rule above).
 
 ---
 
@@ -166,6 +170,8 @@ views:
 - [ ] **No dependencies on other dashboards' helper views**: read CUR directly (section 3).
 - [ ] **Prerequisite checks** cover every Data Collection table, with errors naming the module to enable (section 4).
 - [ ] **No unintended `INNER JOIN`s** that drop fact rows (section 5).
+- [ ] **CUR views** filter `billing_period` to the period shown (section 5).
+- [ ] **Dataset joins** don't multiply rows: the right side is unique on the join key, or aggregated to it in a view (section 6).
 - [ ] **Recommendations and savings**: labels driven by computed savings, non-applicable items excluded, savings KPIs sum only positive values (section 5).
 - [ ] **Metadata**: `category`, a `version` that matches the About text and is bumped for this change, catalog entry, up-to-date changelog (section 7).
 - [ ] **Deployed and tested** with `cid-cmd deploy --resources <file>`, then `cid-cmd update --resources <file> --force --recursive` (`--recursive` is an `update` option; `deploy` rejects it). `deploy` on an existing dashboard updates only datasets and keeps existing views. After `update`, confirm the views in Athena match the branch (`SHOW CREATE VIEW`, or the view's update time in Glue), because an existing view isn't always recreated. Confirm every view returns data and every dataset ingests into SPICE. If the dashboard reads Data Collection tables whose types changed, re-run their crawlers first; old partitions cause `HIVE_PARTITION_SCHEMA_MISMATCH` until re-crawled.

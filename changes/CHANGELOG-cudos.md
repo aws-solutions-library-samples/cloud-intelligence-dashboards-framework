@@ -2,6 +2,10 @@
 
 # CUDOS v5
 
+# CUDOS - 5.10.1
+
+* **Executive: RI/SP Summary, Compute, Amazon S3**: Removed 7 filters that pointed to deleted datasets, columns or a deleted parameter. They had no effect, but every deploy reported them as dashboard errors ([#1558](https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/issues/1558))
+
 # CUDOS - 5.10.0
 
 * **Databases**: Added 'Modernize Amazon Redshift: RA3 to RG Migration' section with 'Monthly Cost Savings Opportunities with Migration to Redshift RG', 'Amazon Redshift RA3: Cost Savings Opportunities with migration to RG', 'Amazon Redshift: RA3 to RG: Cost Breakdown' and 'Amazon Redshift RG: Achieved Cost Efficiency Gains vs RA3' visuals to track Graviton-based RG adoption and estimate savings. Use the Purchase Option and Incremental Snapshot Size controls to adjust the estimate

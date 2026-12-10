@@ -1,5 +1,9 @@
 # What's new in the KPI Dashboard
 
+## KPI - 2.2.2
+* **S3, RDS, Other Graviton**: The Account ID control now filters the 5 visuals that read `kpi_instance_all`. Their account filters pointed to a deleted column and had no effect ([#1557](https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/issues/1557)) ([#1558](https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/issues/1558))
+* **EBS**: Removed 4 Account Name filters that pointed to a deleted column
+
 ## KPI - 2.1.0
 * Fix for Billing Period and Account Name controls
 
