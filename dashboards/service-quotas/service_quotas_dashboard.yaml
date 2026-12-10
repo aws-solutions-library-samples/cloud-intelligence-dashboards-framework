@@ -20,7 +20,7 @@ datasets:
             DataSourceArn: ${athena_datasource_arn}
             Catalog: AwsDataCatalog
             Schema: ${athena_database_name}
-            Name: service_quotas_data
+            Name: service_quotas_view
             InputColumns:
             - Name: servicecode
               Id: service_q-serviceco-38da35
@@ -104,58 +104,36 @@ datasets:
             DestinationTableId: 6af30b97-4995-439d-8ae9-b503686d523b
     dependsOn:
       views:
-      - service_quotas_data
+      - service_quotas_view
     schedules:
     - default
 crawlers: {}
 views:
-  service_quotas_data:
+  service_quotas_view:
     data: |-
-      CREATE EXTERNAL TABLE `service_quotas_data`(
-        `servicecode` string COMMENT 'from deserializer',
-        `servicename` string COMMENT 'from deserializer',
-        `quotacode` string COMMENT 'from deserializer',
-        `quotaname` string COMMENT 'from deserializer',
-        `currentvalue` double COMMENT 'from deserializer',
-        `defaultvalue` double COMMENT 'from deserializer',
-        `unit` string COMMENT 'from deserializer',
-        `adjustable` boolean COMMENT 'from deserializer',
-        `globalquota` boolean COMMENT 'from deserializer',
-        `quotaarn` string COMMENT 'from deserializer',
-        `quotaappliedatlevel` string COMMENT 'from deserializer',
-        `collection_date` string COMMENT 'from deserializer',
-        `utilization` string COMMENT 'from deserializer',
-        `namespace` string COMMENT 'from deserializer',
-        `periodvalue` int COMMENT 'from deserializer',
-        `periodunit` string COMMENT 'from deserializer')
-      PARTITIONED BY (
-        `payer_id` string,
-        `account_id` string,
-        `region` string)
-      ROW FORMAT SERDE
-        'org.openx.data.jsonserde.JsonSerDe'
-      WITH SERDEPROPERTIES (
-        'paths'='Adjustable,CurrentValue,DefaultValue,GlobalQuota,Namespace,Period,QuotaAppliedAtLevel,QuotaArn,QuotaCode,QuotaName,ServiceCode,ServiceName,Unit,Utilization,collection_date')
-      STORED AS INPUTFORMAT
-        'org.apache.hadoop.mapred.TextInputFormat'
-      OUTPUTFORMAT
-        'org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat'
-      LOCATION
-        '${s3path}'
-      TBLPROPERTIES (
-        'CRAWL_RUN_ID'='60d235f4-57d6-424d-ac28-284d7c703196',
-        'CrawlerSchemaDeserializerVersion'='1.0',
-        'CrawlerSchemaSerializerVersion'='1.0',
-        'UPDATED_BY_CRAWLER'='CID-DC-service-quotas-Crawler',
-        'averageRecordSize'='1048',
-        'classification'='json',
-        'compressionType'='none',
-        'objectCount'='50',
-        'partition_filtering.enabled'='true',
-        'recordCount'='201649',
-        'sizeKey'='211349926',
-        'typeOfData'='file',
-        'use.null.for.invalid.data'='true')
+      CREATE OR REPLACE VIEW "${athena_database_name}".service_quotas_view AS
+      SELECT
+        servicecode
+      , servicename
+      , quotacode
+      , quotaname
+      , currentvalue
+      , defaultvalue
+      , unit
+      , adjustable
+      , globalquota
+      , quotaarn
+      , quotaappliedatlevel
+      , collection_date
+      , CAST(TRY_CAST(utilization AS decimal(38, 4)) AS varchar) utilization
+      , namespace
+      , periodvalue
+      , periodunit
+      , payer_id
+      , account_id
+      , region
+      FROM
+        "${data_collection_database_name}".service_quotas_data
     parameters:
       data_collection_database_name:
         default: optimization_data

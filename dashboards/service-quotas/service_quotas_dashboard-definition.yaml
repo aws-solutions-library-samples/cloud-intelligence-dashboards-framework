@@ -31,17 +31,20 @@ CalculatedFields:
   Expression: ifelse(isNotNull({cmp_limit_a}) OR isNotNull({cmp_limit_b}), 'Yes', 'No')
   Name: cmp_in_pair
 - DataSetIdentifier: cfc8ef5d-9668-41e3-8243-b292e0d23c06
-  Expression: ifelse({account_id} = ${CmpAccountA} AND ((isNull(${CmpRegionA}) OR isNull(${CmpRegionB})) OR region = ${CmpRegionA}), currentvalue, NULL)
+  Expression: ifelse(((isNull(${CmpAccountA}) AND isNull(${CmpAccountB})) OR {account_id} = ifelse(isNull(${CmpAccountA}), ifelse(isNull(${CmpAccountB}), '', ${CmpAccountB}), ${CmpAccountA})) AND ((isNull(${CmpRegionA}) OR isNull(${CmpRegionB})) OR region = ${CmpRegionA}), currentvalue, NULL)
   Name: cmp_limit_a
 - DataSetIdentifier: cfc8ef5d-9668-41e3-8243-b292e0d23c06
-  Expression: ifelse({account_id} = ${CmpAccountB} AND ((isNull(${CmpRegionA}) OR isNull(${CmpRegionB})) OR region = ${CmpRegionB}), currentvalue, NULL)
+  Expression: ifelse(((isNull(${CmpAccountA}) AND isNull(${CmpAccountB})) OR {account_id} = ifelse(isNull(${CmpAccountB}), ifelse(isNull(${CmpAccountA}), '', ${CmpAccountA}), ${CmpAccountB})) AND ((isNull(${CmpRegionA}) OR isNull(${CmpRegionB})) OR region = ${CmpRegionB}), currentvalue, NULL)
   Name: cmp_limit_b
 - DataSetIdentifier: cfc8ef5d-9668-41e3-8243-b292e0d23c06
-  Expression: ifelse(${CmpAccountA} = ${CmpAccountB} AND (isNull(${CmpRegionA}) OR isNull(${CmpRegionB})), max(defaultvalue), max({cmp_limit_b}))
+  Expression: ifelse((isNull(${CmpAccountA}) OR isNull(${CmpAccountB}) OR ifelse(isNull(${CmpAccountA}), '', ${CmpAccountA}) = ifelse(isNull(${CmpAccountB}), '', ${CmpAccountB})) AND (isNull(${CmpRegionA}) OR isNull(${CmpRegionB})), max(defaultvalue), max({cmp_limit_b}))
   Name: cmp_limit_b_view
 - DataSetIdentifier: cfc8ef5d-9668-41e3-8243-b292e0d23c06
   Expression: "ifelse((isNull(${CmpRegionA}) OR isNull(${CmpRegionB})), region, ${CmpRegionA} = ${CmpRegionB}, ${CmpRegionA}, concat(${CmpRegionA}, ' vs ', ${CmpRegionB}))"
   Name: cmp_region_view
+- DataSetIdentifier: cfc8ef5d-9668-41e3-8243-b292e0d23c06
+  Expression: "ifelse((isNull(${CmpAccountA}) AND isNull(${CmpAccountB})), {account_id}, ifelse(isNull(${CmpAccountA}), ifelse(isNull(${CmpAccountB}), '', ${CmpAccountB}), ${CmpAccountA}) = ifelse(isNull(${CmpAccountB}), ifelse(isNull(${CmpAccountA}), '', ${CmpAccountA}), ${CmpAccountB}), ifelse(isNull(${CmpAccountA}), ifelse(isNull(${CmpAccountB}), '', ${CmpAccountB}), ${CmpAccountA}), concat(ifelse(isNull(${CmpAccountA}), '', ${CmpAccountA}), ' vs ', ifelse(isNull(${CmpAccountB}), '', ${CmpAccountB})))"
+  Name: cmp_account_view
 - DataSetIdentifier: cfc8ef5d-9668-41e3-8243-b292e0d23c06
   Expression: max({cmp_limit_a}) - {cmp_limit_b_view}
   Name: cmp_limit_diff
@@ -49,7 +52,7 @@ CalculatedFields:
   Expression: "ifelse(isNull(max({cmp_limit_a})), 'Not in scope', round(max({cmp_limit_a})) = max({cmp_limit_a}), toString(decimalToInt(round(max({cmp_limit_a})))), toString(round(max({cmp_limit_a}), 2)))"
   Name: cmp_limit_a_text
 - DataSetIdentifier: cfc8ef5d-9668-41e3-8243-b292e0d23c06
-  Expression: "ifelse(isNull({cmp_limit_b_view}), ifelse(${CmpAccountA} = ${CmpAccountB} AND (isNull(${CmpRegionA}) OR isNull(${CmpRegionB})), 'No default', 'Not in scope'), round({cmp_limit_b_view}) = {cmp_limit_b_view}, toString(decimalToInt(round({cmp_limit_b_view}))), toString(round({cmp_limit_b_view}, 2)))"
+  Expression: "ifelse(isNull({cmp_limit_b_view}), ifelse((isNull(${CmpAccountA}) OR isNull(${CmpAccountB}) OR ifelse(isNull(${CmpAccountA}), '', ${CmpAccountA}) = ifelse(isNull(${CmpAccountB}), '', ${CmpAccountB})) AND (isNull(${CmpRegionA}) OR isNull(${CmpRegionB})), 'No default', 'Not in scope'), round({cmp_limit_b_view}) = {cmp_limit_b_view}, toString(decimalToInt(round({cmp_limit_b_view}))), toString(round({cmp_limit_b_view}, 2)))"
   Name: cmp_limit_b_text
 - DataSetIdentifier: cfc8ef5d-9668-41e3-8243-b292e0d23c06
   Expression: "ifelse(isNull({cmp_limit_diff}), '–', round({cmp_limit_diff}) = {cmp_limit_diff}, toString(decimalToInt(round({cmp_limit_diff}))), toString(round({cmp_limit_diff}, 2)))"
@@ -58,7 +61,7 @@ CalculatedFields:
   Expression: ifelse(${CmpShow} = 'All' OR ({cmp_status} <> 'Same' AND {cmp_status} <> 'Default'), 1, 0)
   Name: cmp_show
 - DataSetIdentifier: cfc8ef5d-9668-41e3-8243-b292e0d23c06
-  Expression: "ifelse(isNull(max({cmp_limit_a})), 'Only in B', ${CmpAccountA} = ${CmpAccountB} AND (isNull(${CmpRegionA}) OR isNull(${CmpRegionB})), ifelse(isNull({cmp_limit_b_view}), 'No default', max({cmp_limit_a}) > {cmp_limit_b_view}, 'Raised', max({cmp_limit_a}) = {cmp_limit_b_view}, 'Default', 'Below default'), isNull({cmp_limit_b_view}), 'Only in A', max({cmp_limit_a}) = {cmp_limit_b_view}, 'Same', 'Different')"
+  Expression: "ifelse(isNull(max({cmp_limit_a})), 'Only in B', (isNull(${CmpAccountA}) OR isNull(${CmpAccountB}) OR ifelse(isNull(${CmpAccountA}), '', ${CmpAccountA}) = ifelse(isNull(${CmpAccountB}), '', ${CmpAccountB})) AND (isNull(${CmpRegionA}) OR isNull(${CmpRegionB})), ifelse(isNull({cmp_limit_b_view}), 'No default', max({cmp_limit_a}) > {cmp_limit_b_view}, 'Raised', max({cmp_limit_a}) = {cmp_limit_b_view}, 'Default', 'Below default'), isNull({cmp_limit_b_view}), 'Only in A', max({cmp_limit_a}) = {cmp_limit_b_view}, 'Same', 'Different')"
   Name: cmp_status
 - DataSetIdentifier: cfc8ef5d-9668-41e3-8243-b292e0d23c06
   Expression: ifelse(isNotNull(utilization) AND utilization <> '', 'Yes', 'No')
@@ -1729,54 +1732,54 @@ Sheets:
           ElementId: a4dd86ed-4d53-56a5-883d-436a462b0603
           ElementType: TEXT_BOX
           RowIndex: 0
-          RowSpan: 3
+          RowSpan: 5
         - ColumnIndex: 0
           ColumnSpan: 6
           ElementId: acdecbd6-2fdf-5fa3-8353-ad6e792909cf
           ElementType: PARAMETER_CONTROL
-          RowIndex: 3
+          RowIndex: 5
           RowSpan: 3
         - ColumnIndex: 6
           ColumnSpan: 6
           ElementId: 61ee5c06-bc63-55f3-a3b2-860b5e6bb961
           ElementType: PARAMETER_CONTROL
-          RowIndex: 3
+          RowIndex: 5
           RowSpan: 3
         - ColumnIndex: 12
           ColumnSpan: 6
           ElementId: 5e1a0c3a-6c1f-4b8e-9a51-2f0d6b7e1a01
           ElementType: PARAMETER_CONTROL
-          RowIndex: 3
+          RowIndex: 5
           RowSpan: 3
         - ColumnIndex: 18
           ColumnSpan: 6
           ElementId: 5e1a0c3a-6c1f-4b8e-9a51-2f0d6b7e1a02
           ElementType: PARAMETER_CONTROL
-          RowIndex: 3
+          RowIndex: 5
           RowSpan: 3
         - ColumnIndex: 24
           ColumnSpan: 6
           ElementId: 34fd8cff-13b7-57b3-b490-02544c19b949
           ElementType: FILTER_CONTROL
-          RowIndex: 3
+          RowIndex: 5
           RowSpan: 3
         - ColumnIndex: 30
           ColumnSpan: 6
           ElementId: f9039963-0d3b-505c-bba2-889bb38e1502
           ElementType: PARAMETER_CONTROL
-          RowIndex: 3
+          RowIndex: 5
           RowSpan: 3
         - ColumnIndex: 0
           ColumnSpan: 8
           ElementId: 0082ed1f-32af-535a-938a-992be7147f4a
           ElementType: VISUAL
-          RowIndex: 6
+          RowIndex: 8
           RowSpan: 12
         - ColumnIndex: 8
           ColumnSpan: 28
           ElementId: cb9b5891-fe0b-537f-a0ef-6e70070fc657
           ElementType: VISUAL
-          RowIndex: 6
+          RowIndex: 8
           RowSpan: 20
   Name: Quota Comparison
   ParameterControls:
@@ -1874,7 +1877,7 @@ Sheets:
       Type: SINGLE_SELECT
   SheetId: 51795334-c06d-56b0-8df4-5dfacdb74063
   TextBoxes:
-  - Content: "<text-box>\n  <b>Compare quota limits: account vs account, region vs region, or region vs AWS default.</b>\n  <br/>\n  Different accounts, Region A and Region B on All: each region of A vs the same region of B. Same account, regions on All: each region vs the AWS default. Region A and Region B both set: Account A in Region A vs Account B in Region B (also two regions of one account, e.g. primary vs DR). Not in scope: that account's data has no value for this quota in that region (the collection didn't include that service or region), so no difference is shown. Details: About tab.\n</text-box>"
+  - Content: "<text-box>\n  <b>Compare quota limits: account vs account, region vs region, or region vs AWS default.</b>\n  <br/>\n  <br/>\n  Account A and Account B on All: every account vs the AWS default, one row per account.\n  <br/>\n  Different accounts, Region A and Region B on All: each region of A vs the same region of B.\n  <br/>\n  Same account, Regions on All: each region vs the AWS default.\n  <br/>\n  Region A and Region B both set: Account A in Region A vs Account B in Region B. This also covers two regions of one account, such as primary vs DR.\n  <br/>\n  Not in scope: that account's data has no value for this quota in that region, because the collection didn't include that service or region. No difference is shown.\n  <br/>\n  Details: About tab.\n</text-box>"
     SheetTextBoxId: a4dd86ed-4d53-56a5-883d-436a462b0603
   Visuals:
   - TableVisual:
@@ -1957,6 +1960,8 @@ Sheets:
           - CustomLabel: Quota name
             FieldId: d_name
             Width: 351px
+          - CustomLabel: Account (A vs B)
+            FieldId: d_account
           - CustomLabel: Region (A vs B)
             FieldId: d_region
           - CustomLabel: Status
@@ -1985,6 +1990,11 @@ Sheets:
                   ColumnName: quotaname
                   DataSetIdentifier: cfc8ef5d-9668-41e3-8243-b292e0d23c06
                 FieldId: d_name
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: cmp_account_view
+                  DataSetIdentifier: cfc8ef5d-9668-41e3-8243-b292e0d23c06
+                FieldId: d_account
             - CategoricalDimensionField:
                 Column:
                   ColumnName: cmp_region_view
@@ -2041,7 +2051,7 @@ Sheets:
                   Expression: '{cmp_limit_diff} <> 0'
       Subtitle:
         FormatText:
-          PlainText: 'One row per quota and region. Latest snapshot only. What is compared depends on Account A/B and Region A/B: see the text above or the About tab.'
+          PlainText: 'One row per quota, account and region. Latest snapshot only. What is compared depends on Account A/B and Region A/B: see the text above or the About tab.'
         Visibility: VISIBLE
       Title:
         FormatText:
@@ -2068,7 +2078,7 @@ Sheets:
   SheetId: 1edb8068-0e24-4cdc-b94a-b4b77a911e68
   TextBoxes:
   - Content: "<text-box>\n  <inline font-size=\"20px\">\n    <b>Service Quotas Dashboard</b>\n  </inline>\n  <br/>\n  <b>Version: 1.0.0</b>\n   (25 November 2026)\n  <br/>\n  <br/>\n  <inline font-size=\"24px\">\n    <b>About This Dashboard</b>\n  </inline>\n  <br/>\n  Service Quotas Dashboard provides org-wide visibility into AWS service quota consumption across all accounts, regions, and services — collected automatically via the CID Data Collection framework.\n  <br/>\n  <br/>\n  <br/>\n  <inline font-size=\"20px\">\n    <b>What This Dashboard Is For</b>\n  </inline>\n  <br/>\n  AWS service quotas define the maximum limits for resources and API calls across every AWS service. When a quota is reached, workloads fail — deployments block, API calls return errors, and incidents follow. This dashboard gives engineering and operations teams a proactive view of quota consumption across their entire AWS Organization, enabling them to identify risks before they become incidents.\n  <br/>\n\
-      \  <br/>\n  <br/>\n  <inline font-size=\"20px\">\n    <b>Dashboard Views-Overview Tab </b>\n  </inline>\n  <br/>\n  Summary of the quotas collected across accounts, regions and services.\n  <br/>\n  <br/>\n  <b>Key figures</b>\n  <ul>\n    <li class=\"ql-indent-0\"><b>Total Accounts</b>: number of accounts in the data.</li>\n    <li class=\"ql-indent-0\"><b>Total Service Quotas Tracked</b>: number of distinct quota codes collected across all accounts and regions.</li>\n    <li class=\"ql-indent-0\"><b>Total Services Tracked</b>: number of AWS services with at least one quota collected.</li>\n    <li class=\"ql-indent-0\"><b>Total AWS Regions Covered</b>: number of regions with at least one quota collected.</li>\n    <li class=\"ql-indent-0\"><b>Total Adjustable Service Quotas</b>: quotas that can be raised with a quota increase request.</li>\n    <li class=\"ql-indent-0\"><b>Quotas with usage reported</b>: number of quota, account and region combinations where AWS reports utilization above 0%.</li>\n  </ul>\n  <br/>\n  <b>Visuals</b>\n  <ul>\n    <li class=\"ql-indent-0\"><b>Quota Count by AWS Service</b>: services ranked by the number of quotas collected. Shows which services have the most quotas in your data.</li>\n    <li class=\"ql-indent-0\"><b>Service Quota Count by Region</b>: number of quotas collected per region. Regions where more services were collected show more quotas.</li>\n    <li class=\"ql-indent-0\"><b>Adjustable vs Non-Adjustable Quotas</b>: share of quotas that can be raised with a quota increase request, against fixed limits.</li>\n    <li class=\"ql-indent-0\"><b>Global vs Regional Quota Distribution</b>: share of quotas that apply to the whole account (global), against those that apply to one region.</li>\n    <li class=\"ql-indent-0\"><b>Adjusted Service Quotas Breakdown</b>: quotas whose current value differs from the AWS default, by account and region, and by how much. Show: Adjusted only (default) lists only these quotas; All quotas also lists the ones at the AWS default.</li>\n    <li class=\"ql-indent-0\"><b>Service Quota Utilization High Level Overview by Account</b>: one bar per quota, account and region with usage reported, highest utilization first, on a 0–100% scale. Colors: green below 20%, amber 20–80%, red 80% and above. Controls: Number of quotas to show (250 by default, up to 1,000), Minimum utilization % and Risk level (High, Medium, Low).</li>\n    <li class=\"ql-indent-0\"><b>Service Quota Utilization Details by Account</b>: quotas with utilization above 0%, with their values. Based on periodic snapshots, not live data. Use it to find quotas close to their limit.</li>\n  </ul>\n  <br/>\n  <br/>\n  <inline font-size=\"20px\">\n    <b>Dashboard Views-Quota Comparison</b>\n  </inline>\n  <br/>\n  Compares quota limits side by side. Latest snapshot only. Pick the accounts in Account A and Account B (or click an account in the Accounts table and choose Set as Account A / Set as Account B), then choose what to compare:\n  <br/>\n  <ul>\n    <li class=\"ql-indent-0\"><b>Two accounts, region by region.</b> Account A and Account B different, Region A and Region B on All. Each region of Account A is compared with the same region of Account B. Example: is a new production account set up like the existing one?</li>\n    <li class=\"ql-indent-0\"><b>One account against the AWS default.</b> The same account in A and B, Region A and Region B on All. Each region is compared with the AWS default value of the quota. Example: where did we raise this quota, and where is it still the default?</li>\n    <li class=\"ql-indent-0\"><b>Two regions of one account.</b> The same account in A and B, Region A and Region B both set. Example: does the DR region (Region B) have the same limits as the primary region (Region A)?</li>\n    <li class=\"ql-indent-0\"><b>Two accounts in different regions.</b> Account A and Account B different, Region A and Region B both set. Example: if Account B runs in Region B what Account A runs in Region A, are the limits there?</li>\n  </ul>\n  Region A and Region B apply only when both are set. If either is on All, the table compares region by region (two accounts) or against the AWS default (one account).\n  <br/>\n  <br/>\n  <b>Columns</b>\n  <br/>\n  <ul>\n    <li class=\"ql-indent-0\">Region (A vs B): the region, or Region A vs Region B when both are set.</li>\n    <li class=\"ql-indent-0\">Limit – A: the limit of Account A.</li>\n    <li class=\"ql-indent-0\">Limit – B / AWS default: the limit of Account B, or the AWS default value when one account is compared with the AWS default.</li>\n    <li class=\"ql-indent-0\">Difference (A − B): Limit – A minus Limit – B. – when one side has no value.</li>\n    <li class=\"ql-indent-0\">Limits are shown as text (no thousand separators) so that Not in scope can be shown in the same column.</li>\n  </ul>\n  <br/>\n  <b>Status</b>\n  <br/>\n  <ul>\n    <li class=\"ql-indent-0\">Same / Different: the two limits match or don't (comparisons between accounts or regions).</li>\n    <li class=\"ql-indent-0\">Raised / Default / Below default (one account against the AWS default): the limit is above, equal to or below the AWS default. No default: AWS publishes no default for this quota.</li>\n    <li class=\"ql-indent-0\">Only in A / Only in B: only one side has a value for this quota; the other side shows Not in scope.</li>\n    <li class=\"ql-indent-0\">Highlighted: every status except Same and Default.</li>\n  </ul>\n  <br/>\n  <b>Not in scope</b>\n  <br/>\n  <ul>\n    <li class=\"ql-indent-0\">Means that account's data has no value for this quota in that region: the data collection didn't include that service or region for the account (for example, a collection limited to the services and regions an account uses).</li>\n    <li class=\"ql-indent-0\">It is not an error and not a limit of zero. The account still has a limit, usually the AWS default; it just wasn't collected.</li>\n    <li class=\"ql-indent-0\">To compare it, collect that service and region for the account and refresh the dataset.</li>\n  </ul>\n  <br/>\n  <b>Filters</b>\n  <br/>\n  <ul>\n    <li class=\"ql-indent-0\">Service: only the selected services.</li>\n    <li class=\"ql-indent-0\">Show: Differences only (default) hides Same and Default rows; All shows every quota.</li>\n  </ul>\n  <br/>\n  \n  <br/>\n  <inline font-size=\"20px\">\n    <b>Fields Reference</b>\n  </inline>\n  <br/>\n  <ul>\n    <li class=\"ql-indent-0\">account_id — AWS account ID</li>\n    <li class=\"ql-indent-0\">region — AWS region where the\
+      \  <br/>\n  <br/>\n  <inline font-size=\"20px\">\n    <b>Dashboard Views-Overview Tab </b>\n  </inline>\n  <br/>\n  Summary of the quotas collected across accounts, regions and services.\n  <br/>\n  <br/>\n  <b>Key figures</b>\n  <ul>\n    <li class=\"ql-indent-0\"><b>Total Accounts</b>: number of accounts in the data.</li>\n    <li class=\"ql-indent-0\"><b>Total Service Quotas Tracked</b>: number of distinct quota codes collected across all accounts and regions.</li>\n    <li class=\"ql-indent-0\"><b>Total Services Tracked</b>: number of AWS services with at least one quota collected.</li>\n    <li class=\"ql-indent-0\"><b>Total AWS Regions Covered</b>: number of regions with at least one quota collected.</li>\n    <li class=\"ql-indent-0\"><b>Total Adjustable Service Quotas</b>: quotas that can be raised with a quota increase request.</li>\n    <li class=\"ql-indent-0\"><b>Quotas with usage reported</b>: number of quota, account and region combinations where AWS reports utilization above 0%.</li>\n  </ul>\n  <br/>\n  <b>Visuals</b>\n  <ul>\n    <li class=\"ql-indent-0\"><b>Quota Count by AWS Service</b>: services ranked by the number of quotas collected. Shows which services have the most quotas in your data.</li>\n    <li class=\"ql-indent-0\"><b>Service Quota Count by Region</b>: number of quotas collected per region. Regions where more services were collected show more quotas.</li>\n    <li class=\"ql-indent-0\"><b>Adjustable vs Non-Adjustable Quotas</b>: share of quotas that can be raised with a quota increase request, against fixed limits.</li>\n    <li class=\"ql-indent-0\"><b>Global vs Regional Quota Distribution</b>: share of quotas that apply to the whole account (global), against those that apply to one region.</li>\n    <li class=\"ql-indent-0\"><b>Adjusted Service Quotas Breakdown</b>: quotas whose current value differs from the AWS default, by account and region, and by how much. Show: Adjusted only (default) lists only these quotas; All quotas also lists the ones at the AWS default.</li>\n    <li class=\"ql-indent-0\"><b>Service Quota Utilization High Level Overview by Account</b>: one bar per quota, account and region with usage reported, highest utilization first, on a 0–100% scale. Colors: green below 20%, amber 20–80%, red 80% and above. Controls: Number of quotas to show (250 by default, up to 1,000), Minimum utilization % and Risk level (High, Medium, Low).</li>\n    <li class=\"ql-indent-0\"><b>Service Quota Utilization Details by Account</b>: quotas with utilization above 0%, with their values. Based on periodic snapshots, not live data. Use it to find quotas close to their limit.</li>\n  </ul>\n  <br/>\n  <br/>\n  <inline font-size=\"20px\">\n    <b>Dashboard Views-Quota Comparison</b>\n  </inline>\n  <br/>\n  Compares quota limits side by side. Latest snapshot only. Pick the accounts in Account A and Account B (or click an account in the Accounts table and choose Set as Account A / Set as Account B), then choose what to compare:\n  <br/>\n  <ul>\n    <li class=\"ql-indent-0\"><b>Every account against the AWS default.</b> Account A and Account B on All (the default when the tab opens). Each account and region is compared with the AWS default value of the quota, one row per account. With Region A and Region B both set, each account's Region A is compared with its Region B.</li>\n    <li class=\"ql-indent-0\"><b>Two accounts, region by region.</b> Account A and Account B different, Region A and Region B on All. Each region of Account A is compared with the same region of Account B. Example: is a new production account set up like the existing one?</li>\n    <li class=\"ql-indent-0\"><b>One account against the AWS default.</b> The same account in A and B, Region A and Region B on All. Each region is compared with the AWS default value of the quota. Example: where did we raise this quota, and where is it still the default?</li>\n    <li class=\"ql-indent-0\"><b>Two regions of one account.</b> The same account in A and B, Region A and Region B both set. Example: does the DR region (Region B) have the same limits as the primary region (Region A)?</li>\n    <li class=\"ql-indent-0\"><b>Two accounts in different regions.</b> Account A and Account B different, Region A and Region B both set. Example: if Account B runs in Region B what Account A runs in Region A, are the limits there?</li>\n  </ul>\n  Region A and Region B apply only when both are set. If either is on All, the table compares region by region (two accounts) or against the AWS default (one account).\n  <br/>\n  <br/>\n  <b>Columns</b>\n  <br/>\n  <ul>\n    <li class=\"ql-indent-0\">Region (A vs B): the region, or Region A vs Region B when both are set.</li>\n    <li class=\"ql-indent-0\">Limit – A: the limit of Account A.</li>\n    <li class=\"ql-indent-0\">Limit – B / AWS default: the limit of Account B, or the AWS default value when one account is compared with the AWS default.</li>\n    <li class=\"ql-indent-0\">Difference (A − B): Limit – A minus Limit – B. – when one side has no value.</li>\n    <li class=\"ql-indent-0\">Limits are shown as text (no thousand separators) so that Not in scope can be shown in the same column.</li>\n  </ul>\n  <br/>\n  <b>Status</b>\n  <br/>\n  <ul>\n    <li class=\"ql-indent-0\">Same / Different: the two limits match or don't (comparisons between accounts or regions).</li>\n    <li class=\"ql-indent-0\">Raised / Default / Below default (one account against the AWS default): the limit is above, equal to or below the AWS default. No default: AWS publishes no default for this quota.</li>\n    <li class=\"ql-indent-0\">Only in A / Only in B: only one side has a value for this quota; the other side shows Not in scope.</li>\n    <li class=\"ql-indent-0\">Highlighted: every status except Same and Default.</li>\n  </ul>\n  <br/>\n  <b>Not in scope</b>\n  <br/>\n  <ul>\n    <li class=\"ql-indent-0\">Means that account's data has no value for this quota in that region: the data collection didn't include that service or region for the account (for example, a collection limited to the services and regions an account uses).</li>\n    <li class=\"ql-indent-0\">It is not an error and not a limit of zero. The account still has a limit, usually the AWS default; it just wasn't collected.</li>\n    <li class=\"ql-indent-0\">To compare it, collect that service and region for the account and refresh the dataset.</li>\n  </ul>\n  <br/>\n  <b>Filters</b>\n  <br/>\n  <ul>\n    <li class=\"ql-indent-0\">Service: only the selected services.</li>\n    <li class=\"ql-indent-0\">Show: Differences only (default) hides Same and Default rows; All shows every quota.</li>\n  </ul>\n  <br/>\n  \n  <br/>\n  <inline font-size=\"20px\">\n    <b>Fields Reference</b>\n  </inline>\n  <br/>\n  <ul>\n    <li class=\"ql-indent-0\">account_id — AWS account ID</li>\n    <li class=\"ql-indent-0\">region — AWS region where the\
       \ quota applies</li>\n    <li class=\"ql-indent-0\">servicename — AWS service name (e.g. Amazon EC2, AWS Lambda)</li>\n    <li class=\"ql-indent-0\">quotacode — Unique quota identifier (e.g. L-1216C47A)</li>\n    <li class=\"ql-indent-0\">quotaname — Human-readable quota description</li>\n    <li class=\"ql-indent-0\">currentvalue — Applied quota limit in this account — may differ from the default if a limit increase was previously requested</li>\n    <li class=\"ql-indent-0\">defaultvalue — AWS baseline limit before any customer-requested increases</li>\n    <li class=\"ql-indent-0\">adjustable — Whether this quota supports limit increase requests</li>\n    <li class=\"ql-indent-0\">globalquota — Whether this quota applies account-wide (true) or is scoped per-region (false)</li>\n    <li class=\"ql-indent-0\">utilization — % of the quota consumed at collection time — only available for quotas where AWS natively tracks usage (~1,255 quotas across ~68 services)</li>\n    <li class=\"\
       ql-indent-0\">collection_date — Timestamp of when this data was collected — refreshes every 14 days</li>\n  </ul>\n  <br/>\n  <br/>\n  <br/>\n  <inline font-size=\"20px\">\n    <b>Data Freshness</b>\n  </inline>\n  <br/>\n  Data is collected every 14 days via the CID Data Collection framework. The dashboard defaults to the latest\n  <inline font-size=\"12px\">collection_date</inline>\n  . Use the collection date filter to compare quota posture over time.\n</text-box>"
     SheetTextBoxId: a235a6c6-6426-4584-8e1f-164da83baee0
