@@ -228,7 +228,7 @@ datasets:
             - Name: grader_hours
               Type: DECIMAL
               SubType: FIXED
-            - Name: total_hours
+            - Name: metered_hours
               Type: DECIMAL
               SubType: FIXED
         f7caf008-834a-4372-9bbe-ff9bcde10642:
@@ -263,7 +263,7 @@ datasets:
               - system_learning_hours
               - on_demand_hours
               - grader_hours
-              - total_hours
+              - metered_hours
               - account_name
           Source:
             JoinInstruction:
@@ -1128,7 +1128,7 @@ views:
       , system_learning_hours
       , on_demand_hours
       , grader_hours
-      , ((((investigation_hours + evaluation_hours) + system_learning_hours) + on_demand_hours) + grader_hours) total_hours
+      , ((((investigation_hours + evaluation_hours) + system_learning_hours) + on_demand_hours) + grader_hours) metered_hours
       FROM
         ranked
       WHERE (rn = 1)

@@ -9,7 +9,7 @@ AnalysisDefaults:
     SheetContentType: INTERACTIVE
 CalculatedFields:
 - DataSetIdentifier: devops_agent_account_usage_view
-  Expression: '{investigation_hours} + {evaluation_hours} + {on_demand_hours} + {grader_hours}'
+  Expression: '{investigation_hours} + {evaluation_hours} + {on_demand_hours}'
   Name: Billed hours
 - DataSetIdentifier: devops_agent_account_usage_view
   Expression: '{evaluation_hours}'
@@ -269,7 +269,7 @@ ColumnConfigurations:
           DecimalPlacesConfiguration:
             DecimalPlaces: 1
 - Column:
-    ColumnName: total_hours
+    ColumnName: metered_hours
     DataSetIdentifier: devops_agent_account_usage_view
   FormatConfiguration:
     NumberFormatConfiguration:
@@ -1165,7 +1165,7 @@ Sheets:
       Type: SINGLE_SELECT
   SheetId: devops-agent_fca207ce-26e3-49e3-8a65-375e35589c87
   TextBoxes:
-  - Content: "<text-box>\n  &#129302;\n  <b>How much is AWS Ops Agent used across the organization?</b>\n  \_An\n  <b>agent run</b>\n  \_is one piece of work started by your users or integrations: an investigation, an evaluation, a code change risk analysis, a custom agent run or a chat. Background system learning and grader runs are not billed and are not counted on this sheet; their hours appear in Usage Hours. This sheet shows the agent runs, the accounts and Agent Spaces using the agent, and the hours it worked.\n  <b>Active Agent Hours</b>\n  \_are the hours the agent spent working, measured from the activity recorded in each run. Code change risk analysis (formerly release readiness review) is free until February 2, 2027, so Active Agent Hours can be higher than Billed Hours.\n  <b>Billed Hours</b>\n  \_are the hours AWS reports for the current month. System learning is not billed, so it is left out.\n</text-box>"
+  - Content: "<text-box>\n  &#129302;\n  <b>How much is AWS Ops Agent used across the organization?</b>\n  \_An\n  <b>agent run</b>\n  \_is one piece of work started by your users or integrations: an investigation, an evaluation, a code change risk analysis, a custom agent run or a chat. Background system learning and grader runs are not billed and are not counted on this sheet; their hours appear in Usage Hours. This sheet shows the agent runs, the accounts and Agent Spaces using the agent, and the hours it worked.\n  <b>Active Agent Hours</b>\n  \_are the hours the agent spent working, measured from the activity recorded in each run. Code change risk analysis (formerly release readiness review) is free until February 2, 2027, so Active Agent Hours can be higher than Billed Hours.\n  <b>Billed Hours</b>\n  \_are the hours AWS reports for the current month. Investigations, evaluations and on-demand runs are the priced categories; system learning and grader hours are not on the pricing page, so they are left out.\n</text-box>"
     SheetTextBoxId: sum-tb-top
   - Content: "<text-box>\n  &#128202;\n  <b>Where is the agent working?</b>\n  \_\
       See how agent activity is distributed across your organization. Choose a grouping\
@@ -1664,7 +1664,7 @@ Sheets:
         FormatText:
           RichText: |-
             <visual-subtitle>
-              <inline font-size="11px">current billing period, as metered by the service; system learning is not billed</inline>
+              <inline font-size="11px">current billing period, as metered by the service: investigations, evaluations and on-demand; system learning and grader are not billed</inline>
             </visual-subtitle>
         Visibility: VISIBLE
       Title:
@@ -2287,7 +2287,7 @@ Sheets:
                 Visibility: VISIBLE
             - FieldTooltipItem:
                 FieldId: bar-usage-month-gr
-                Label: Grader
+                Label: Grader (not on pricing page)
                 Visibility: VISIBLE
             TooltipTitleType: PRIMARY_VALUE
           SelectedTooltipType: DETAILED
@@ -2323,7 +2323,7 @@ Sheets:
                 ColumnName: Grader
                 DataSetIdentifier: devops_agent_account_usage_view
               FieldId: bar-usage-month-gr
-            CustomLabel: Grader
+            CustomLabel: Grader (not on pricing page)
       ColumnHierarchies:
       - DateTimeHierarchy:
           DrillDownFilters: []
