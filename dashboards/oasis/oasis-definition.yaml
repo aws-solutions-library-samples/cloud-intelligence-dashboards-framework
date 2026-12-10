@@ -754,6 +754,23 @@ FilterGroups:
         - devops-agent_inv-tbl-mit
   Status: ENABLED
 - CrossDataset: SINGLE_DATASET
+  FilterGroupId: fg-sum-billable-runs
+  Filters:
+  - NumericEqualityFilter:
+      Column:
+        ColumnName: billable_flag
+        DataSetIdentifier: devops_agent_task_summary_view
+      FilterId: filter-sum-billable-runs
+      MatchOperator: EQUALS
+      NullOption: NON_NULLS_ONLY
+      Value: 1
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: ALL_VISUALS
+        SheetId: devops-agent_fca207ce-26e3-49e3-8a65-375e35589c87
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
   FilterGroupId: fg-inv-pattern-not-passed
   Filters:
   - NumericEqualityFilter:
@@ -1148,17 +1165,7 @@ Sheets:
       Type: SINGLE_SELECT
   SheetId: devops-agent_fca207ce-26e3-49e3-8a65-375e35589c87
   TextBoxes:
-  - Content: "<text-box>\n  &#129302;\n  <b>How much is AWS Ops Agent used across\
-      \ the organization?</b>\n  \_An\n  <b>agent run</b>\n  \_is one piece of work\
-      \ the agent carried out: an investigation, an evaluation, a release readiness\
-      \ review, a custom agent run, a chat or a system learning run. This sheet shows\
-      \ the agent runs, the accounts and Agent Spaces using the agent, and the hours\
-      \ it worked.\n  <b>Active Agent Hours</b>\n  \_are the hours the agent spent\
-      \ working, measured from the activity recorded in each investigation, evaluation\
-      \ and on-demand run (chats, custom agents, release reviews). System learning\
-      \ and grader runs are not included.\n  <b>Billed Hours</b>\n  \_are the hours\
-      \ AWS reports for the current month. System learning is not billed, so it is\
-      \ left out.\n</text-box>"
+  - Content: "<text-box>\n  &#129302;\n  <b>How much is AWS Ops Agent used across the organization?</b>\n  \_An\n  <b>agent run</b>\n  \_is one piece of work started by your users or integrations: an investigation, an evaluation, a release readiness review, a custom agent run or a chat. Background system learning and grader runs are not billed and are not counted on this sheet; their hours appear in Usage Hours. This sheet shows the agent runs, the accounts and Agent Spaces using the agent, and the hours it worked.\n  <b>Active Agent Hours</b>\n  \_are the hours the agent spent working, measured from the activity recorded in each run.\n  <b>Billed Hours</b>\n  \_are the hours AWS reports for the current month. System learning is not billed, so it is left out.\n</text-box>"
     SheetTextBoxId: sum-tb-top
   - Content: "<text-box>\n  &#128202;\n  <b>Where is the agent working?</b>\n  \_\
       See how agent activity is distributed across your organization. Choose a grouping\
