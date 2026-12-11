@@ -3,9 +3,7 @@ dashboards:
     dependsOn:
       datasets:
       - devops_agent_account_usage_view
-      - devops_agent_chats_view
       - devops_agent_findings_view
-      - devops_agent_investigation_funnel_view
       - devops_agent_resources_view
       - devops_agent_task_summary_view
       - devops_agent_tool_usage_view
@@ -289,111 +287,6 @@ datasets:
     dependsOn:
       views:
       - devops_agent_account_usage_view
-      - account_map
-    schedules:
-    - default
-  devops_agent_investigation_funnel_view:
-    data:
-      DataSetId: devops_agent_investigation_funnel_view
-      Name: devops_agent_investigation_funnel_view
-      PhysicalTableMap:
-        0ddda36e-19b1-4a91-8296-502cd4aa4a29:
-          RelationalTable:
-            DataSourceArn: ${athena_datasource_arn}
-            Catalog: AwsDataCatalog
-            Schema: ${athena_database_name}
-            Name: account_map
-            InputColumns:
-            - Name: account_id
-              Type: STRING
-            - Name: account_name
-              Type: STRING
-        123f759b-22c0-4b88-85a7-ace7bbc25f2c:
-          RelationalTable:
-            DataSourceArn: ${athena_datasource_arn}
-            Catalog: AwsDataCatalog
-            Schema: ${athena_database_name}
-            Name: devops_agent_investigation_funnel_view
-            InputColumns:
-            - Name: payer_id
-              Type: STRING
-            - Name: account_id
-              Type: STRING
-            - Name: region
-              Type: STRING
-            - Name: agent_space_id
-              Type: STRING
-            - Name: agent_space_name
-              Type: STRING
-            - Name: task_id
-              Type: STRING
-            - Name: task_type
-              Type: STRING
-            - Name: task_title
-              Type: STRING
-            - Name: status
-              Type: STRING
-            - Name: created_at
-              Type: DATETIME
-            - Name: stage_order
-              Type: INTEGER
-            - Name: stage
-              Type: STRING
-            - Name: value
-              Type: INTEGER
-            - Name: task_label
-              Type: STRING
-      ImportMode: SPICE
-      LogicalTableMap:
-        1a5d411a-1e31-4646-8828-5d6907e06455:
-          Alias: Intermediate Table
-          DataTransforms:
-          - CreateColumnsOperation:
-              Columns:
-              - ColumnName: account_name
-                ColumnId: 1e6ee71a-3667-4bae-8989-9873ebbb6f7b
-                Expression: ifelse(strlen({account_name[account_map]}) > 0, {account_name[account_map]}, {account_id})
-          - ProjectOperation:
-              ProjectedColumns:
-              - payer_id
-              - account_id
-              - region
-              - agent_space_id
-              - agent_space_name
-              - task_id
-              - task_type
-              - task_title
-              - status
-              - created_at
-              - stage_order
-              - stage
-              - value
-              - task_label
-              - account_name
-          Source:
-            JoinInstruction:
-              LeftOperand: 345baeac-5958-476e-8c79-350538fe3431
-              RightOperand: 37410d54-e601-4357-8435-3e7a56966cf5
-              Type: LEFT
-              OnClause: '{account_id} = {account_id[account_map]}'
-        345baeac-5958-476e-8c79-350538fe3431:
-          Alias: devops_agent_investigation_funnel_view
-          Source:
-            PhysicalTableId: 123f759b-22c0-4b88-85a7-ace7bbc25f2c
-        37410d54-e601-4357-8435-3e7a56966cf5:
-          Alias: account_map
-          DataTransforms:
-          - RenameColumnOperation:
-              ColumnName: account_id
-              NewColumnName: account_id[account_map]
-          - RenameColumnOperation:
-              ColumnName: account_name
-              NewColumnName: account_name[account_map]
-          Source:
-            PhysicalTableId: 0ddda36e-19b1-4a91-8296-502cd4aa4a29
-    dependsOn:
-      views:
-      - devops_agent_investigation_funnel_view
       - account_map
     schedules:
     - default
@@ -763,6 +656,14 @@ datasets:
               Type: STRING
             - Name: cause_title
               Type: STRING
+            - Name: chat_name
+              Type: STRING
+            - Name: chat_first_message
+              Type: STRING
+            - Name: hour_of_day
+              Type: INTEGER
+            - Name: weekday
+              Type: STRING
         2ac9dd6c-4f35-4466-aead-d4184d3be8fb:
           RelationalTable:
             DataSourceArn: ${athena_datasource_arn}
@@ -841,6 +742,10 @@ datasets:
               - investigation_flag
               - task_label
               - cause_title
+              - chat_name
+              - chat_first_message
+              - hour_of_day
+              - weekday
               - account_name
           Source:
             JoinInstruction:
@@ -869,137 +774,6 @@ datasets:
       - account_map
     schedules:
     - default
-  devops_agent_chats_view:
-    data:
-      DataSetId: devops_agent_chats_view
-      Name: devops_agent_chats_view
-      PhysicalTableMap:
-        24dbda6f-1bec-4278-96dd-0a7e56a15d3a:
-          RelationalTable:
-            DataSourceArn: ${athena_datasource_arn}
-            Catalog: AwsDataCatalog
-            Schema: ${athena_database_name}
-            Name: account_map
-            InputColumns:
-            - Name: account_id
-              Type: STRING
-            - Name: account_name
-              Type: STRING
-        9645e2c1-de73-4884-bf1c-586d742962d5:
-          RelationalTable:
-            DataSourceArn: ${athena_datasource_arn}
-            Catalog: AwsDataCatalog
-            Schema: ${athena_database_name}
-            Name: devops_agent_chats_view
-            InputColumns:
-            - Name: payer_id
-              Type: STRING
-            - Name: account_id
-              Type: STRING
-            - Name: region
-              Type: STRING
-            - Name: agent_space_id
-              Type: STRING
-            - Name: agent_space_name
-              Type: STRING
-            - Name: chat_id
-              Type: STRING
-            - Name: created_at
-              Type: DATETIME
-            - Name: chat_title
-              Type: STRING
-            - Name: first_user_message
-              Type: STRING
-            - Name: user_messages
-              Type: INTEGER
-            - Name: agent_responses
-              Type: INTEGER
-            - Name: tool_calls
-              Type: INTEGER
-            - Name: tool_errors
-              Type: INTEGER
-            - Name: questions_to_user
-              Type: INTEGER
-            - Name: subagent_runs
-              Type: INTEGER
-            - Name: skills_used
-              Type: STRING
-            - Name: custom_skills_used
-              Type: INTEGER
-            - Name: custom_agents_used
-              Type: STRING
-            - Name: active_minutes
-              Type: DECIMAL
-              SubType: FIXED
-            - Name: journal_records
-              Type: INTEGER
-            - Name: hour_of_day
-              Type: INTEGER
-            - Name: weekday
-              Type: STRING
-      ImportMode: SPICE
-      LogicalTableMap:
-        483a71d2-b611-4fe8-827e-e9ac75b573e3:
-          Alias: Intermediate Table
-          DataTransforms:
-          - CreateColumnsOperation:
-              Columns:
-              - ColumnName: account_name
-                ColumnId: 71c1e31c-85db-4205-bf05-dd7e4428adf9
-                Expression: ifelse(strlen({account_name[account_map]}) > 0, {account_name[account_map]}, {account_id})
-          - ProjectOperation:
-              ProjectedColumns:
-              - payer_id
-              - account_id
-              - region
-              - agent_space_id
-              - agent_space_name
-              - chat_id
-              - created_at
-              - chat_title
-              - first_user_message
-              - user_messages
-              - agent_responses
-              - tool_calls
-              - tool_errors
-              - questions_to_user
-              - subagent_runs
-              - skills_used
-              - custom_skills_used
-              - custom_agents_used
-              - active_minutes
-              - journal_records
-              - hour_of_day
-              - weekday
-              - account_name
-          Source:
-            JoinInstruction:
-              LeftOperand: d96359f3-b06f-4de6-860b-0b1b14a2402d
-              RightOperand: d86ab906-d17b-4385-869d-7d04a2016458
-              Type: LEFT
-              OnClause: '{account_id} = {account_id[account_map]}'
-        d86ab906-d17b-4385-869d-7d04a2016458:
-          Alias: account_map
-          DataTransforms:
-          - RenameColumnOperation:
-              ColumnName: account_id
-              NewColumnName: account_id[account_map]
-          - RenameColumnOperation:
-              ColumnName: account_name
-              NewColumnName: account_name[account_map]
-          Source:
-            PhysicalTableId: 24dbda6f-1bec-4278-96dd-0a7e56a15d3a
-        d96359f3-b06f-4de6-860b-0b1b14a2402d:
-          Alias: devops_agent_chats_view
-          Source:
-            PhysicalTableId: 9645e2c1-de73-4884-bf1c-586d742962d5
-    dependsOn:
-      views:
-      - devops_agent_chats_view
-      - account_map
-    schedules:
-    - default
-crawlers: {}
 views:
   devops_agent_tool_usage_view:
     dependsOn:
@@ -1116,31 +890,6 @@ views:
         default: optimization_data
         description: Enter the name of the data collection database
         global: true
-  devops_agent_investigation_funnel_view:
-    dependsOn:
-      views:
-      - devops_agent_task_summary_view
-    data: |-
-      CREATE OR REPLACE VIEW "${athena_database_name}".devops_agent_investigation_funnel_view AS
-      SELECT
-        s.payer_id
-      , s.account_id
-      , s.region
-      , s.agent_space_id
-      , s.agent_space_name
-      , s.task_id
-      , s.task_type
-      , s.title task_title
-      , s.task_label
-      , s.status
-      , s.created_at
-      , st.stage_order
-      , st.stage
-      , st.value
-      FROM
-        ("${athena_database_name}".devops_agent_task_summary_view s
-      CROSS JOIN UNNEST(ARRAY[1,2,3,4,5,6], ARRAY['Started','Gathered evidence (tool calls)','Recorded observations','Produced findings','Identified root cause','Proposed a mitigation'], ARRAY[1,(CASE WHEN (s.tool_calls > 0) THEN 1 ELSE 0 END),(CASE WHEN (s.observations > 0) THEN 1 ELSE 0 END),(CASE WHEN (s.findings > 0) THEN 1 ELSE 0 END),s.cause_found_flag,(CASE WHEN (s.mitigations > 0) THEN 1 ELSE 0 END)]) st (stage_order, stage, value))
-      WHERE (s.task_type = 'INVESTIGATION')
   devops_agent_task_summary_view:
     dependsOn:
       views:
@@ -1308,6 +1057,10 @@ views:
       , COALESCE(a.subagent_runs, 0) subagent_runs
       , j.chat_title
       , j.first_user_message
+      , COALESCE(j.chat_title, t.title, '(no title)') chat_name
+      , substr(regexp_replace(COALESCE(j.first_user_message, ''), '\s+', ' '), 1, 300) chat_first_message
+      , hour(t.created_at) hour_of_day
+      , concat(concat(CAST(day_of_week(t.created_at) AS varchar), ' '), date_format(t.created_at, '%a')) weekday
       , NULLIF(rf.custom_agents_used, '') custom_agents_used
       , (CASE WHEN ((t.status = 'COMPLETED') AND (COALESCE(j.causes, 0) > 0)) THEN 1 ELSE 0 END) cause_found_flag
       , ROUND((date_diff('second', t.created_at, j.first_finding_at) / 6E1), 1) minutes_to_first_finding
@@ -1525,35 +1278,3 @@ views:
       FROM
         (r
       INNER JOIN per_res p ON ((p.account_id = r.account_id) AND (p.resource = r.resource)))
-  devops_agent_chats_view:
-    dependsOn:
-      views:
-      - devops_agent_task_summary_view
-    data: |-
-      CREATE OR REPLACE VIEW "${athena_database_name}".devops_agent_chats_view AS
-      SELECT
-        s.payer_id
-      , s.account_id
-      , s.region
-      , s.agent_space_id
-      , s.agent_space_name
-      , s.task_id chat_id
-      , s.created_at
-      , COALESCE(s.chat_title, s.title, '(no title)') chat_title
-      , substr(regexp_replace(COALESCE(s.first_user_message, ''), '\s+', ' '), 1, 300) first_user_message
-      , s.user_messages
-      , s.agent_responses
-      , s.tool_calls
-      , s.tool_errors
-      , s.questions_to_user
-      , s.subagent_runs
-      , NULLIF(s.skills_used_list, '') skills_used
-      , s.custom_agents_used
-      , s.custom_skills_used
-      , s.duration_minutes active_minutes
-      , s.journal_records
-      , hour(s.created_at) hour_of_day
-      , concat(concat(CAST(day_of_week(s.created_at) AS varchar), ' '), date_format(s.created_at, '%a')) weekday
-      FROM
-        "${athena_database_name}".devops_agent_task_summary_view s
-      WHERE (s.task_type = 'CHAT')
