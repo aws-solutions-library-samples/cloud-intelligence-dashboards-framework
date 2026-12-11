@@ -229,11 +229,11 @@ CalculatedFields:
   Expression: |-
     ifelse(
       {task_type} <> 'INVESTIGATION', NULL,
-      {cause_found_flag} = 1, '1. Passed - cause identified',
-      status = 'COMPLETED', '2. Passed - no cause identified',
-      in(status, ['CANCELED', 'CANCELLED']), '3. Canceled',
-      status = 'FAILED', '4. Failed',
-      concat('5. ', status))
+      {cause_found_flag} = 1, 'Passed - cause identified',
+      status = 'COMPLETED', 'Passed - no cause identified',
+      in(status, ['CANCELED', 'CANCELLED']), 'Canceled',
+      status = 'FAILED', 'Failed',
+      status)
   Name: result
 - DataSetIdentifier: devops_agent_task_summary_view
   Expression: |-
@@ -310,14 +310,14 @@ CalculatedFields:
     ifelse(
       {record_type} <> 'investigation_gap', NULL,
       isNull(coalesce({text}, {finding_title})), 'Unclassified (text collection off)',
-      contains(coalesce({text}, {finding_title}), 'no specific', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'no investigation target', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'no incident', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not provided', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'no alarm', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'could not be fulfilled', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'did not include a symptom', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'contained no resource', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'cannot begin until', CASE_INSENSITIVE), '1. No target given - start from an alarm or resource',
-      contains(coalesce({text}, {finding_title}), 'denied', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not allowed', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not permitted', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'blocked', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'approval', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'permission', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'lacks ', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'cancelled', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not owned by', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'session policy', CASE_INSENSITIVE), '2. Access blocked - grant permission or approve the action',
-      contains(coalesce({text}, {finding_title}), 'not available', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'neither', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'unavailable', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not in the toolset', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'absent from the toolset', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not present in', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not provisioned', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'no write', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'read-only', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'file-write', CASE_INSENSITIVE), '3. Tool missing - the agent lacks a tool or write access',
-      contains(coalesce({text}, {finding_title}), 'data event', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'only go back', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'aged out', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'retention', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'expired', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'logging disabled', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'no data before', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'returned no', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'returned zero', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'no log', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not logged', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not traced', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not searched', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'unmeasurable', CASE_INSENSITIVE), '4. Telemetry missing - enable logs, metrics or CloudTrail data events',
-      contains(coalesce({text}, {finding_title}), 'no code repository', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'repository connected', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'repo returns', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'inaccessible', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'could not be opened', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not exposed', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not connected', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not registered', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'shallow clone', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'placeholder', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'pipeline context', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'configuration details', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not reachable', CASE_INSENSITIVE), '5. Integration or config missing - connect repo, pipeline or settings',
-      contains(coalesce({text}, {finding_title}), 'not verified', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'unverified', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'cannot be verified', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'could not be v', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not exercis', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'untested', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not proven', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not validated', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'cannot be validated', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'fixture', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'synthetic', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'end-to-end', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'only exercised', CASE_INSENSITIVE), '6. Could not verify - test data or scope too narrow',
-      contains(coalesce({text}, {finding_title}), 'skill', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'pricing.md', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'step 2', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'step 4', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'line 6', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'line 2', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'cosmetic', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'guidance', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'documented', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'the doc', CASE_INSENSITIVE), '7. Skill or runbook needs an update',
-      '8. Other gap')
+      contains(coalesce({text}, {finding_title}), 'no specific', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'no investigation target', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'no incident', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not provided', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'no alarm', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'could not be fulfilled', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'did not include a symptom', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'contained no resource', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'cannot begin until', CASE_INSENSITIVE), 'No target given - start from an alarm or resource',
+      contains(coalesce({text}, {finding_title}), 'denied', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not allowed', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not permitted', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'blocked', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'approval', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'permission', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'lacks ', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'cancelled', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not owned by', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'session policy', CASE_INSENSITIVE), 'Access blocked - grant permission or approve the action',
+      contains(coalesce({text}, {finding_title}), 'not available', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'neither', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'unavailable', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not in the toolset', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'absent from the toolset', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not present in', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not provisioned', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'no write', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'read-only', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'file-write', CASE_INSENSITIVE), 'Tool missing - the agent lacks a tool or write access',
+      contains(coalesce({text}, {finding_title}), 'data event', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'only go back', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'aged out', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'retention', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'expired', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'logging disabled', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'no data before', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'returned no', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'returned zero', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'no log', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not logged', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not traced', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not searched', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'unmeasurable', CASE_INSENSITIVE), 'Telemetry missing - enable logs, metrics or CloudTrail data events',
+      contains(coalesce({text}, {finding_title}), 'no code repository', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'repository connected', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'repo returns', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'inaccessible', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'could not be opened', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not exposed', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not connected', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not registered', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'shallow clone', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'placeholder', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'pipeline context', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'configuration details', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not reachable', CASE_INSENSITIVE), 'Integration or config missing - connect repo, pipeline or settings',
+      contains(coalesce({text}, {finding_title}), 'not verified', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'unverified', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'cannot be verified', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'could not be v', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not exercis', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'untested', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not proven', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'not validated', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'cannot be validated', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'fixture', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'synthetic', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'end-to-end', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'only exercised', CASE_INSENSITIVE), 'Could not verify - test data or scope too narrow',
+      contains(coalesce({text}, {finding_title}), 'skill', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'pricing.md', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'step 2', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'step 4', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'line 6', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'line 2', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'cosmetic', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'guidance', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'documented', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'the doc', CASE_INSENSITIVE), 'Skill or runbook needs an update',
+      'Other gap')
   Name: gap_category
 - DataSetIdentifier: devops_agent_findings_view
   Expression: |-
@@ -2196,6 +2196,7 @@ Sheets:
                         ThousandsSeparator:
                           Visibility: VISIBLE
         Legend:
+          Height: 110px
           Position: BOTTOM
           Title:
             Visibility: HIDDEN
@@ -2994,7 +2995,7 @@ Sheets:
           RowIndex: 9
           RowSpan: 14
         - ColumnIndex: 0
-          ColumnSpan: 18
+          ColumnSpan: 12
           ElementId: devops-agent_inv-bar-week
           ElementType: VISUAL
           RowIndex: 23
@@ -3053,8 +3054,8 @@ Sheets:
           ElementType: VISUAL
           RowIndex: 67
           RowSpan: 12
-        - ColumnIndex: 18
-          ColumnSpan: 18
+        - ColumnIndex: 12
+          ColumnSpan: 12
           ElementId: devops-agent_inv-line-effort
           ElementType: VISUAL
           RowIndex: 23
@@ -3119,6 +3120,12 @@ Sheets:
           ElementType: VISUAL
           RowIndex: 56
           RowSpan: 11
+        - ColumnIndex: 24
+          ColumnSpan: 12
+          ElementId: devops-agent_inv-line-ttc
+          ElementType: VISUAL
+          RowIndex: 23
+          RowSpan: 8
   Name: Investigations
   ParameterControls:
   - List:
@@ -3285,6 +3292,9 @@ Sheets:
                   DecimalPlaces: 0
             ComparisonMethod: PERCENT_DIFFERENCE
           PrimaryValueDisplayType: ACTUAL
+          PrimaryValueFontConfiguration:
+            FontSize:
+              Relative: EXTRA_LARGE
           SecondaryValue:
             Visibility: VISIBLE
           SecondaryValueFontConfiguration:
@@ -3360,6 +3370,9 @@ Sheets:
                 Suffix: ' pts'
             ComparisonMethod: DIFFERENCE
           PrimaryValueDisplayType: ACTUAL
+          PrimaryValueFontConfiguration:
+            FontSize:
+              Relative: EXTRA_LARGE
           SecondaryValue:
             Visibility: VISIBLE
           SecondaryValueFontConfiguration:
@@ -3434,6 +3447,9 @@ Sheets:
                   DecimalPlaces: 1
             ComparisonMethod: PERCENT_DIFFERENCE
           PrimaryValueDisplayType: ACTUAL
+          PrimaryValueFontConfiguration:
+            FontSize:
+              Relative: EXTRA_LARGE
           SecondaryValue:
             Visibility: VISIBLE
           SecondaryValueFontConfiguration:
@@ -3508,6 +3524,9 @@ Sheets:
                   DecimalPlaces: 0
             ComparisonMethod: PERCENT_DIFFERENCE
           PrimaryValueDisplayType: ACTUAL
+          PrimaryValueFontConfiguration:
+            FontSize:
+              Relative: EXTRA_LARGE
           SecondaryValue:
             Visibility: VISIBLE
           SecondaryValueFontConfiguration:
@@ -3583,6 +3602,9 @@ Sheets:
                 Suffix: ' pts'
             ComparisonMethod: DIFFERENCE
           PrimaryValueDisplayType: ACTUAL
+          PrimaryValueFontConfiguration:
+            FontSize:
+              Relative: EXTRA_LARGE
           SecondaryValue:
             Visibility: VISIBLE
           SecondaryValueFontConfiguration:
@@ -3658,6 +3680,9 @@ Sheets:
                 Suffix: ' pts'
             ComparisonMethod: DIFFERENCE
           PrimaryValueDisplayType: ACTUAL
+          PrimaryValueFontConfiguration:
+            FontSize:
+              Relative: EXTRA_LARGE
           SecondaryValue:
             Visibility: VISIBLE
           SecondaryValueFontConfiguration:
@@ -3960,6 +3985,7 @@ Sheets:
                         ThousandsSeparator:
                           Visibility: VISIBLE
         Legend:
+          Height: 110px
           Position: BOTTOM
           Visibility: VISIBLE
         SortConfiguration:
@@ -4880,7 +4906,7 @@ Sheets:
         - FieldSeriesItem:
             AxisBinding: PRIMARY_YAXIS
             FieldId: inv-line-effort-min
-            Settings:
+            Settings: &id002
               LineStyleSettings:
                 LineInterpolation: SMOOTH
                 LineWidth: 2px
@@ -4961,7 +4987,7 @@ Sheets:
         FormatText:
           RichText: |-
             <visual-title>
-              <inline font-size="14px">Effort per Investigation per Week</inline>
+              <inline font-size="14px">Agent Work per Investigation, by Week</inline>
             </visual-title>
         Visibility: VISIBLE
       VisualId: devops-agent_inv-line-effort
@@ -5022,9 +5048,14 @@ Sheets:
         Orientation: HORIZONTAL
         SortConfiguration:
           CategorySort:
-          - FieldSort:
+          - ColumnSort:
+              AggregationFunction:
+                NumericalAggregationFunction:
+                  SimpleNumericalAggregation: MIN
               Direction: ASC
-              FieldId: inv-funnel-d
+              SortBy:
+                ColumnName: stage_order
+                DataSetIdentifier: devops_agent_investigation_funnel_view
         Tooltip:
           FieldBasedTooltip:
             AggregationVisibility: HIDDEN
@@ -5955,6 +5986,129 @@ Sheets:
             </visual-title>
         Visibility: VISIBLE
       VisualId: devops-agent_inv-bar-skills
+  - LineChartVisual:
+      Actions:
+      - ActionOperations:
+        - FilterOperation:
+            SelectedFieldsConfiguration:
+              SelectedFieldOptions: ALL_FIELDS
+            TargetVisualsConfiguration:
+              SameSheetTargetVisualConfiguration:
+                TargetVisualOptions: ALL_VISUALS
+        CustomActionId: inv-line-ttc-act
+        Name: Filter same sheet
+        Status: ENABLED
+        Trigger: DATA_POINT_CLICK
+      ChartConfiguration:
+        DataLabels:
+          Overlap: DISABLE_OVERLAP
+          Visibility: VISIBLE
+        FieldWells:
+          LineChartAggregatedFieldWells:
+            Category:
+            - DateDimensionField:
+                Column:
+                  ColumnName: created_at
+                  DataSetIdentifier: devops_agent_task_summary_view
+                DateGranularity: WEEK
+                FieldId: inv-line-ttc-d
+                HierarchyId: 85a425cd-8834-4b2e-8de0-a067efc0eea0
+            Colors: []
+            Values:
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: MEDIAN
+                Column:
+                  ColumnName: Minutes to first finding
+                  DataSetIdentifier: devops_agent_task_summary_view
+                FieldId: inv-line-ttc-first
+                FormatConfiguration: &id001
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 1
+                      NumberScale: NONE
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: MEDIAN
+                Column:
+                  ColumnName: Minutes to conclusion
+                  DataSetIdentifier: devops_agent_task_summary_view
+                FieldId: inv-line-ttc-conc
+                FormatConfiguration: *id001
+        Legend:
+          Position: BOTTOM
+          Title:
+            Visibility: HIDDEN
+          Visibility: VISIBLE
+        PrimaryYAxisDisplayOptions:
+          AxisOptions:
+            GridLineVisibility: VISIBLE
+        PrimaryYAxisLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: Minutes to conclusion
+                DataSetIdentifier: devops_agent_task_summary_view
+              FieldId: inv-line-ttc-conc
+            CustomLabel: Median minutes
+        Series:
+        - FieldSeriesItem:
+            AxisBinding: PRIMARY_YAXIS
+            FieldId: inv-line-ttc-first
+            Settings: *id002
+        - FieldSeriesItem:
+            AxisBinding: PRIMARY_YAXIS
+            FieldId: inv-line-ttc-conc
+            Settings: *id002
+        SortConfiguration:
+          CategorySort:
+          - FieldSort:
+              Direction: ASC
+              FieldId: inv-line-ttc-d
+        Tooltip:
+          FieldBasedTooltip:
+            AggregationVisibility: HIDDEN
+            TooltipFields:
+            - FieldTooltipItem:
+                FieldId: inv-line-ttc-first
+                Label: Median minutes to first finding
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: inv-line-ttc-conc
+                Label: Median minutes to conclusion
+                Visibility: VISIBLE
+            TooltipTitleType: PRIMARY_VALUE
+          SelectedTooltipType: DETAILED
+          TooltipVisibility: VISIBLE
+        Type: LINE
+        XAxisDisplayOptions:
+          ScrollbarOptions:
+            Visibility: HIDDEN
+        XAxisLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: created_at
+                DataSetIdentifier: devops_agent_task_summary_view
+              FieldId: inv-line-ttc-d
+            CustomLabel: Week
+      ColumnHierarchies:
+      - DateTimeHierarchy:
+          DrillDownFilters: []
+          HierarchyId: 85a425cd-8834-4b2e-8de0-a067efc0eea0
+      Subtitle:
+        FormatText:
+          PlainText: from investigation start; week of the start date
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: |-
+            <visual-title>
+              <inline font-size="14px">Median Minutes to First Finding and to Conclusion, by Week</inline>
+            </visual-title>
+        Visibility: VISIBLE
+      VisualId: devops-agent_inv-line-ttc
 - ContentType: INTERACTIVE
   FilterControls:
   - CrossSheet:
@@ -6584,6 +6738,7 @@ Sheets:
                         ThousandsSeparator:
                           Visibility: VISIBLE
         Legend:
+          Height: 110px
           Position: BOTTOM
           Visibility: VISIBLE
         SortConfiguration:
@@ -6689,6 +6844,7 @@ Sheets:
                         ThousandsSeparator:
                           Visibility: VISIBLE
         Legend:
+          Height: 110px
           Position: BOTTOM
           Visibility: VISIBLE
         SortConfiguration:
@@ -6791,6 +6947,7 @@ Sheets:
                         ThousandsSeparator:
                           Visibility: VISIBLE
         Legend:
+          Height: 110px
           Position: BOTTOM
           Visibility: VISIBLE
         SortConfiguration:
@@ -6893,6 +7050,7 @@ Sheets:
                         ThousandsSeparator:
                           Visibility: VISIBLE
         Legend:
+          Height: 110px
           Position: BOTTOM
           Visibility: VISIBLE
         SortConfiguration:
@@ -6996,6 +7154,7 @@ Sheets:
                         ThousandsSeparator:
                           Visibility: VISIBLE
         Legend:
+          Height: 110px
           Position: BOTTOM
           Visibility: VISIBLE
         SortConfiguration:

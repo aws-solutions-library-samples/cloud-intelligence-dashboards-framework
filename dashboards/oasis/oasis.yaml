@@ -1139,7 +1139,7 @@ views:
       , st.value
       FROM
         ("${athena_database_name}".devops_agent_task_summary_view s
-      CROSS JOIN UNNEST(ARRAY[1,2,3,4,5,6], ARRAY['1. Started','2. Gathered evidence (tool calls)','3. Recorded observations','4. Produced findings','5. Identified root cause','6. Proposed a mitigation'], ARRAY[1,(CASE WHEN (s.tool_calls > 0) THEN 1 ELSE 0 END),(CASE WHEN (s.observations > 0) THEN 1 ELSE 0 END),(CASE WHEN (s.findings > 0) THEN 1 ELSE 0 END),s.cause_found_flag,(CASE WHEN (s.mitigations > 0) THEN 1 ELSE 0 END)]) st (stage_order, stage, value))
+      CROSS JOIN UNNEST(ARRAY[1,2,3,4,5,6], ARRAY['Started','Gathered evidence (tool calls)','Recorded observations','Produced findings','Identified root cause','Proposed a mitigation'], ARRAY[1,(CASE WHEN (s.tool_calls > 0) THEN 1 ELSE 0 END),(CASE WHEN (s.observations > 0) THEN 1 ELSE 0 END),(CASE WHEN (s.findings > 0) THEN 1 ELSE 0 END),s.cause_found_flag,(CASE WHEN (s.mitigations > 0) THEN 1 ELSE 0 END)]) st (stage_order, stage, value))
       WHERE (s.task_type = 'INVESTIGATION')
   devops_agent_task_summary_view:
     dependsOn:
