@@ -1081,6 +1081,27 @@ FilterGroups:
         - devops-agent_inv-kpi-auto
         - devops-agent_inv-kpi-notpassed
   Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: fg-inv-skills-nonempty
+  Filters:
+  - CategoryFilter:
+      Column:
+        ColumnName: skill_name
+        DataSetIdentifier: devops_agent_tool_usage_view
+      Configuration:
+        CustomFilterConfiguration:
+          CategoryValue: ''
+          MatchOperator: DOES_NOT_EQUAL
+          NullOption: NON_NULLS_ONLY
+      FilterId: filter-inv-skills-nonempty
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: devops-agent_b9bbc751-6577-450a-9db8-32f9414297f7
+        VisualIds:
+        - devops-agent_inv-bar-skills
+  Status: ENABLED
 ParameterDeclarations:
 - StringParameterDeclaration:
     DefaultValues:
@@ -1151,144 +1172,144 @@ Sheets:
           ElementId: sum-tb-top
           ElementType: TEXT_BOX
           RowIndex: 0
-          RowSpan: 5
+          RowSpan: 3
         - ColumnIndex: 0
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-2m
           ElementType: VISUAL
-          RowIndex: 5
+          RowIndex: 3
           RowSpan: 4
         - ColumnIndex: 6
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-1m
           ElementType: VISUAL
-          RowIndex: 5
+          RowIndex: 3
           RowSpan: 4
         - ColumnIndex: 12
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-0m
           ElementType: VISUAL
-          RowIndex: 5
+          RowIndex: 3
           RowSpan: 4
         - ColumnIndex: 18
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-trend
           ElementType: VISUAL
-          RowIndex: 5
+          RowIndex: 3
           RowSpan: 4
         - ColumnIndex: 24
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-accounts
           ElementType: VISUAL
-          RowIndex: 5
+          RowIndex: 3
           RowSpan: 4
         - ColumnIndex: 30
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-spaces
           ElementType: VISUAL
-          RowIndex: 5
+          RowIndex: 3
           RowSpan: 4
         - ColumnIndex: 0
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-inv
           ElementType: VISUAL
-          RowIndex: 9
+          RowIndex: 7
           RowSpan: 4
         - ColumnIndex: 6
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-inv-find
           ElementType: VISUAL
-          RowIndex: 9
+          RowIndex: 7
           RowSpan: 4
         - ColumnIndex: 12
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-hours
           ElementType: VISUAL
-          RowIndex: 9
+          RowIndex: 7
           RowSpan: 4
         - ColumnIndex: 18
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-hours-trend
           ElementType: VISUAL
-          RowIndex: 9
+          RowIndex: 7
           RowSpan: 4
         - ColumnIndex: 24
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-billed
           ElementType: VISUAL
-          RowIndex: 9
+          RowIndex: 7
           RowSpan: 4
         - ColumnIndex: 30
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-notpassed
           ElementType: VISUAL
-          RowIndex: 9
+          RowIndex: 7
           RowSpan: 4
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: sum-tb-group
           ElementType: TEXT_BOX
-          RowIndex: 13
-          RowSpan: 3
+          RowIndex: 11
+          RowSpan: 2
         - ColumnIndex: 0
           ColumnSpan: 6
           ElementId: sum-groupby-ctl
           ElementType: PARAMETER_CONTROL
-          RowIndex: 16
+          RowIndex: 13
           RowSpan: 12
         - ColumnIndex: 6
           ColumnSpan: 15
           ElementId: devops-agent_sum-bar-tasks-month
           ElementType: VISUAL
-          RowIndex: 16
+          RowIndex: 13
           RowSpan: 12
         - ColumnIndex: 21
           ColumnSpan: 15
           ElementId: devops-agent_sum-bar-hours-month
           ElementType: VISUAL
-          RowIndex: 16
+          RowIndex: 13
           RowSpan: 12
         - ColumnIndex: 0
           ColumnSpan: 12
           ElementId: devops-agent_sum-donut-group
           ElementType: VISUAL
-          RowIndex: 28
+          RowIndex: 25
           RowSpan: 10
         - ColumnIndex: 12
           ColumnSpan: 12
           ElementId: devops-agent_sum-cloud-spaces
           ElementType: VISUAL
-          RowIndex: 28
+          RowIndex: 25
           RowSpan: 10
         - ColumnIndex: 24
           ColumnSpan: 12
           ElementId: devops-agent_f146f56a-ba84-4c8a-b8dd-711e38089b24
           ElementType: VISUAL
-          RowIndex: 28
+          RowIndex: 25
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: sum-tb-top10
           ElementType: TEXT_BOX
-          RowIndex: 38
-          RowSpan: 3
+          RowIndex: 35
+          RowSpan: 2
         - ColumnIndex: 0
           ColumnSpan: 18
           ElementId: devops-agent_sum-bar-top-accounts
           ElementType: VISUAL
-          RowIndex: 41
+          RowIndex: 37
           RowSpan: 10
         - ColumnIndex: 18
           ColumnSpan: 18
           ElementId: devops-agent_sum-bar-top-spaces
           ElementType: VISUAL
-          RowIndex: 41
+          RowIndex: 37
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_sum-pivot-mom
           ElementType: VISUAL
-          RowIndex: 51
+          RowIndex: 47
           RowSpan: 10
   Name: Executive Summary
   ParameterControls:
@@ -1321,7 +1342,7 @@ Sheets:
   TextBoxes:
   - Content: |-
       <text-box>
-        <inline font-size="20px">
+        <inline font-size="16px">
         &#129302;
         <b>How much is AWS Ops Agent used across the organization?</b>
          An
@@ -1890,7 +1911,8 @@ Sheets:
       - ActionOperations:
         - FilterOperation:
             SelectedFieldsConfiguration:
-              SelectedFieldOptions: ALL_FIELDS
+              SelectedFields:
+              - sum-bar-tasks-month-c
             TargetVisualsConfiguration:
               SameSheetTargetVisualConfiguration:
                 TargetVisualOptions: ALL_VISUALS
@@ -2019,7 +2041,8 @@ Sheets:
       - ActionOperations:
         - FilterOperation:
             SelectedFieldsConfiguration:
-              SelectedFieldOptions: ALL_FIELDS
+              SelectedFields:
+              - sum-bar-hours-month-c
             TargetVisualsConfiguration:
               SameSheetTargetVisualConfiguration:
                 TargetVisualOptions: ALL_VISUALS
@@ -2778,7 +2801,8 @@ Sheets:
       - ActionOperations:
         - FilterOperation:
             SelectedFieldsConfiguration:
-              SelectedFieldOptions: ALL_FIELDS
+              SelectedFields:
+              - sum-pivot-mom-r
             TargetVisualsConfiguration:
               SameSheetTargetVisualConfiguration:
                 TargetVisualOptions: ALL_VISUALS
@@ -2930,186 +2954,192 @@ Sheets:
           ElementId: inv-tb-top
           ElementType: TEXT_BOX
           RowIndex: 0
-          RowSpan: 3
+          RowSpan: 2
         - ColumnIndex: 0
           ColumnSpan: 6
           ElementId: devops-agent_inv-kpi-total
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 2
           RowSpan: 5
         - ColumnIndex: 6
           ColumnSpan: 6
           ElementId: devops-agent_inv-kpi-cause
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 2
           RowSpan: 5
         - ColumnIndex: 12
           ColumnSpan: 6
           ElementId: devops-agent_inv-kpi-ttc
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 2
           RowSpan: 5
         - ColumnIndex: 18
           ColumnSpan: 6
           ElementId: devops-agent_inv-kpi-hours
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 2
           RowSpan: 5
         - ColumnIndex: 24
           ColumnSpan: 6
           ElementId: devops-agent_inv-kpi-auto
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 2
           RowSpan: 5
         - ColumnIndex: 30
           ColumnSpan: 6
           ElementId: devops-agent_inv-kpi-notpassed
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 2
           RowSpan: 5
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: inv-tb-where
           ElementType: TEXT_BOX
-          RowIndex: 8
-          RowSpan: 3
+          RowIndex: 7
+          RowSpan: 2
         - ColumnIndex: 0
           ColumnSpan: 7
           ElementId: inv-dim1-ctl
           ElementType: PARAMETER_CONTROL
-          RowIndex: 11
+          RowIndex: 9
           RowSpan: 14
         - ColumnIndex: 7
           ColumnSpan: 22
           ElementId: devops-agent_inv-sankey-dims
           ElementType: VISUAL
-          RowIndex: 11
+          RowIndex: 9
           RowSpan: 14
         - ColumnIndex: 29
           ColumnSpan: 7
           ElementId: inv-dim2-ctl
           ElementType: PARAMETER_CONTROL
-          RowIndex: 11
+          RowIndex: 9
           RowSpan: 14
         - ColumnIndex: 0
           ColumnSpan: 18
           ElementId: devops-agent_inv-bar-week
           ElementType: VISUAL
-          RowIndex: 25
+          RowIndex: 23
           RowSpan: 8
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: inv-tb-what
           ElementType: TEXT_BOX
-          RowIndex: 33
-          RowSpan: 3
+          RowIndex: 31
+          RowSpan: 2
         - ColumnIndex: 0
           ColumnSpan: 12
           ElementId: devops-agent_inv-donut-start
           ElementType: VISUAL
-          RowIndex: 36
+          RowIndex: 33
           RowSpan: 10
         - ColumnIndex: 12
           ColumnSpan: 12
           ElementId: devops-agent_inv-bar-service
           ElementType: VISUAL
-          RowIndex: 36
+          RowIndex: 33
           RowSpan: 10
         - ColumnIndex: 24
           ColumnSpan: 12
           ElementId: devops-agent_inv-bar-time
           ElementType: VISUAL
-          RowIndex: 36
+          RowIndex: 33
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: inv-tb-why
           ElementType: TEXT_BOX
-          RowIndex: 46
-          RowSpan: 4
+          RowIndex: 43
+          RowSpan: 3
         - ColumnIndex: 0
           ColumnSpan: 18
           ElementId: devops-agent_inv-bar-gaps
           ElementType: VISUAL
-          RowIndex: 50
+          RowIndex: 46
           RowSpan: 10
         - ColumnIndex: 18
           ColumnSpan: 18
           ElementId: devops-agent_inv-bar-pattern
           ElementType: VISUAL
-          RowIndex: 50
+          RowIndex: 46
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 18
           ElementId: devops-agent_inv-tbl-gaps
           ElementType: VISUAL
-          RowIndex: 60
+          RowIndex: 56
           RowSpan: 11
         - ColumnIndex: 18
           ColumnSpan: 18
           ElementId: devops-agent_inv-bar-err-tool
           ElementType: VISUAL
-          RowIndex: 60
+          RowIndex: 56
           RowSpan: 11
         - ColumnIndex: 18
           ColumnSpan: 18
           ElementId: devops-agent_inv-line-effort
           ElementType: VISUAL
-          RowIndex: 25
+          RowIndex: 23
           RowSpan: 8
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: inv-tb-out
           ElementType: TEXT_BOX
-          RowIndex: 83
-          RowSpan: 4
+          RowIndex: 79
+          RowSpan: 2
         - ColumnIndex: 0
           ColumnSpan: 14
           ElementId: devops-agent_inv-funnel
           ElementType: VISUAL
-          RowIndex: 87
+          RowIndex: 81
           RowSpan: 12
         - ColumnIndex: 14
           ColumnSpan: 22
           ElementId: devops-agent_inv-bar-hot
           ElementType: VISUAL
-          RowIndex: 87
+          RowIndex: 81
           RowSpan: 12
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_inv-tbl-mit
           ElementType: VISUAL
-          RowIndex: 99
+          RowIndex: 93
           RowSpan: 13
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: inv-tb-trail
           ElementType: TEXT_BOX
-          RowIndex: 112
-          RowSpan: 3
+          RowIndex: 106
+          RowSpan: 2
         - ColumnIndex: 0
           ColumnSpan: 12
           ElementId: fc-inv-investigation
           ElementType: FILTER_CONTROL
-          RowIndex: 115
+          RowIndex: 108
           RowSpan: 3
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_inv-tbl-latest
           ElementType: VISUAL
-          RowIndex: 118
+          RowIndex: 111
           RowSpan: 13
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_inv-pvt-trail
           ElementType: VISUAL
-          RowIndex: 131
+          RowIndex: 124
           RowSpan: 16
         - ColumnIndex: 0
-          ColumnSpan: 36
+          ColumnSpan: 22
           ElementId: devops-agent_inv-bar-tools
           ElementType: VISUAL
-          RowIndex: 71
+          RowIndex: 67
+          RowSpan: 12
+        - ColumnIndex: 22
+          ColumnSpan: 14
+          ElementId: devops-agent_inv-bar-skills
+          ElementType: VISUAL
+          RowIndex: 67
           RowSpan: 12
   Name: Investigations
   ParameterControls:
@@ -3196,7 +3226,7 @@ Sheets:
         <inline font-size="20px">
         ⚙
         <b>How do investigations start, and what do they look at?</b>
-        <b>Origin</b>
+         <b>Origin</b>
          shows what set each investigation in motion: an agent recommendation, an integration or alarm through a webhook, or a person in the console. The timing chart shows how quickly the agent moves from a first finding to a conclusion.
         </inline>
       </text-box>
@@ -3221,7 +3251,7 @@ Sheets:
         <inline font-size="20px">
         ✅
         <b>What did the investigations produce, and where should you focus next?</b>
-        <b>Progress by Stage</b>
+         <b>Progress by Stage</b>
          shows how far investigations advanced.
         <b>Hot Spots</b>
          are the resources that appear most often across investigations, where an improvement pays off most.
@@ -3774,7 +3804,8 @@ Sheets:
       - ActionOperations:
         - FilterOperation:
             SelectedFieldsConfiguration:
-              SelectedFieldOptions: ALL_FIELDS
+              SelectedFields:
+              - inv-bar-week-c
             TargetVisualsConfiguration:
               SameSheetTargetVisualConfiguration:
                 TargetVisualOptions: ALL_VISUALS
@@ -5817,6 +5848,128 @@ Sheets:
             </visual-title>
         Visibility: VISIBLE
       VisualId: devops-agent_inv-bar-tools
+  - BarChartVisual:
+      Actions:
+      - ActionOperations:
+        - FilterOperation:
+            SelectedFieldsConfiguration:
+              SelectedFieldOptions: ALL_FIELDS
+            TargetVisualsConfiguration:
+              SameSheetTargetVisualConfiguration:
+                TargetVisualOptions: ALL_VISUALS
+        CustomActionId: inv-bar-skills-act
+        Name: Filter same sheet
+        Status: ENABLED
+        Trigger: DATA_POINT_CLICK
+      ChartConfiguration:
+        BarsArrangement: STACKED
+        CategoryLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: skill_name
+                DataSetIdentifier: devops_agent_tool_usage_view
+              FieldId: inv-bar-skills-d
+            CustomLabel: Skill
+        ColorLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: skill_source
+                DataSetIdentifier: devops_agent_tool_usage_view
+              FieldId: inv-bar-skills-c
+            CustomLabel: Skill source
+        DataLabels:
+          Overlap: DISABLE_OVERLAP
+          Visibility: VISIBLE
+        FieldWells:
+          BarChartAggregatedFieldWells:
+            Category:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: skill_name
+                  DataSetIdentifier: devops_agent_tool_usage_view
+                FieldId: inv-bar-skills-d
+            Colors:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: skill_source
+                  DataSetIdentifier: devops_agent_tool_usage_view
+                FieldId: inv-bar-skills-c
+            Values:
+            - CategoricalMeasureField:
+                AggregationFunction: DISTINCT_COUNT
+                Column:
+                  ColumnName: task_id
+                  DataSetIdentifier: devops_agent_tool_usage_view
+                FieldId: inv-bar-skills-v
+                FormatConfiguration:
+                  NumericFormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
+                      NumberScale: NONE
+                      SeparatorConfiguration:
+                        ThousandsSeparator:
+                          Visibility: VISIBLE
+        Legend:
+          Position: BOTTOM
+          Title:
+            CustomLabel: Skill source
+            Visibility: VISIBLE
+          Visibility: VISIBLE
+        Orientation: HORIZONTAL
+        SortConfiguration:
+          CategoryItemsLimit:
+            ItemsLimit: 10
+            OtherCategories: EXCLUDE
+          CategorySort:
+          - FieldSort:
+              Direction: DESC
+              FieldId: inv-bar-skills-v
+          ColorItemsLimit:
+            ItemsLimit: 12
+            OtherCategories: EXCLUDE
+          SmallMultiplesLimitConfiguration:
+            OtherCategories: EXCLUDE
+        Tooltip:
+          FieldBasedTooltip:
+            AggregationVisibility: HIDDEN
+            TooltipFields:
+            - FieldTooltipItem:
+                FieldId: inv-bar-skills-d
+                Label: Skill
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: inv-bar-skills-v
+                Label: Chats
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: inv-bar-skills-c
+                Label: Skill source
+                Visibility: VISIBLE
+            TooltipTitleType: PRIMARY_VALUE
+          SelectedTooltipType: DETAILED
+          TooltipVisibility: VISIBLE
+        ValueLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: task_id
+                DataSetIdentifier: devops_agent_tool_usage_view
+              FieldId: inv-bar-skills-v
+            CustomLabel: Chats
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: |-
+            <visual-title>
+              <inline font-size="14px">Skills Used in Investigations</inline>
+            </visual-title>
+        Visibility: VISIBLE
+      VisualId: devops-agent_inv-bar-skills
 - ContentType: INTERACTIVE
   FilterControls:
   - CrossSheet:
@@ -5850,150 +6003,150 @@ Sheets:
           ElementId: ch-tb-top
           ElementType: TEXT_BOX
           RowIndex: 0
-          RowSpan: 4
+          RowSpan: 2
         - ColumnIndex: 0
           ColumnSpan: 6
           ElementId: chat-groupby-ctl
           ElementType: PARAMETER_CONTROL
-          RowIndex: 21
+          RowIndex: 19
           RowSpan: 13
         - ColumnIndex: 6
           ColumnSpan: 18
           ElementId: devops-agent_ch-bar-week
           ElementType: VISUAL
-          RowIndex: 21
+          RowIndex: 19
           RowSpan: 13
         - ColumnIndex: 24
           ColumnSpan: 12
           ElementId: devops-agent_ch-donut-group
           ElementType: VISUAL
-          RowIndex: 21
+          RowIndex: 19
           RowSpan: 13
         - ColumnIndex: 0
           ColumnSpan: 9
           ElementId: devops-agent_ch-donut-intent
           ElementType: VISUAL
-          RowIndex: 34
+          RowIndex: 32
           RowSpan: 10
         - ColumnIndex: 9
           ColumnSpan: 9
           ElementId: devops-agent_ch-donut-channel
           ElementType: VISUAL
-          RowIndex: 34
+          RowIndex: 32
           RowSpan: 10
         - ColumnIndex: 18
           ColumnSpan: 9
           ElementId: devops-agent_ch-donut-depth
           ElementType: VISUAL
-          RowIndex: 34
+          RowIndex: 32
           RowSpan: 10
         - ColumnIndex: 27
           ColumnSpan: 9
           ElementId: devops-agent_ch-donut-tools
           ElementType: VISUAL
-          RowIndex: 34
+          RowIndex: 32
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 18
           ElementId: devops-agent_ch-heat-when
           ElementType: VISUAL
-          RowIndex: 44
+          RowIndex: 42
           RowSpan: 10
         - ColumnIndex: 18
           ColumnSpan: 18
           ElementId: devops-agent_ch-bar-tools
           ElementType: VISUAL
-          RowIndex: 44
+          RowIndex: 42
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 12
           ElementId: devops-agent_ch-bar-aws
           ElementType: VISUAL
-          RowIndex: 54
+          RowIndex: 52
           RowSpan: 10
         - ColumnIndex: 12
           ColumnSpan: 12
           ElementId: devops-agent_ch-bar-skills
           ElementType: VISUAL
-          RowIndex: 54
+          RowIndex: 52
           RowSpan: 10
         - ColumnIndex: 24
           ColumnSpan: 12
           ElementId: devops-agent_ch-bar-agents
           ElementType: VISUAL
-          RowIndex: 54
+          RowIndex: 52
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 4
           ElementId: devops-agent_ch-kpi-chats
           ElementType: VISUAL
-          RowIndex: 4
+          RowIndex: 2
           RowSpan: 4
         - ColumnIndex: 4
           ColumnSpan: 4
           ElementId: devops-agent_ch-kpi-trend
           ElementType: VISUAL
-          RowIndex: 4
+          RowIndex: 2
           RowSpan: 4
         - ColumnIndex: 8
           ColumnSpan: 5
           ElementId: devops-agent_ch-kpi-spaces
           ElementType: VISUAL
-          RowIndex: 4
+          RowIndex: 2
           RowSpan: 4
         - ColumnIndex: 13
           ColumnSpan: 4
           ElementId: devops-agent_ch-kpi-msgs
           ElementType: VISUAL
-          RowIndex: 4
+          RowIndex: 2
           RowSpan: 4
         - ColumnIndex: 17
           ColumnSpan: 5
           ElementId: devops-agent_ch-kpi-tools
           ElementType: VISUAL
-          RowIndex: 4
+          RowIndex: 2
           RowSpan: 4
         - ColumnIndex: 27
           ColumnSpan: 5
           ElementId: devops-agent_ch-kpi-asked
           ElementType: VISUAL
-          RowIndex: 4
+          RowIndex: 2
           RowSpan: 4
         - ColumnIndex: 32
           ColumnSpan: 4
           ElementId: devops-agent_ch-kpi-min
           ElementType: VISUAL
-          RowIndex: 4
+          RowIndex: 2
           RowSpan: 4
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_ch-pivot-acct
           ElementType: VISUAL
-          RowIndex: 64
+          RowIndex: 62
           RowSpan: 14
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_ch-tbl-asked
           ElementType: VISUAL
-          RowIndex: 78
+          RowIndex: 76
           RowSpan: 11
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_ch-insight-intents
           ElementType: VISUAL
-          RowIndex: 8
+          RowIndex: 6
           RowSpan: 5
         - ColumnIndex: 22
           ColumnSpan: 5
           ElementId: devops-agent_ch-kpi-skills
           ElementType: VISUAL
-          RowIndex: 4
+          RowIndex: 2
           RowSpan: 4
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_ch-bar-actions
           ElementType: VISUAL
-          RowIndex: 13
+          RowIndex: 11
           RowSpan: 8
   Name: Chats
   ParameterControls:
@@ -6265,7 +6418,8 @@ Sheets:
       - ActionOperations:
         - FilterOperation:
             SelectedFieldsConfiguration:
-              SelectedFieldOptions: ALL_FIELDS
+              SelectedFields:
+              - ch-bar-week-c
             TargetVisualsConfiguration:
               SameSheetTargetVisualConfiguration:
                 TargetVisualOptions: ALL_VISUALS
@@ -7791,7 +7945,10 @@ Sheets:
       - ActionOperations:
         - FilterOperation:
             SelectedFieldsConfiguration:
-              SelectedFieldOptions: ALL_FIELDS
+              SelectedFields:
+              - ch-tbl-asked-account_name
+              - ch-tbl-asked-intent
+              - ch-tbl-asked-first_user_message
             TargetVisualsConfiguration:
               SameSheetTargetVisualConfiguration:
                 TargetVisualOptions: ALL_VISUALS
