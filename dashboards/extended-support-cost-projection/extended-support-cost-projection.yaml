@@ -6,6 +6,7 @@ dashboards:
       - rds_extended_support_view
       - opensearch_extended_support_view
       - elasticache_extended_support_view
+      - documentdb_extended_support_view
       - extended_support_tagging_view
     name: Extended Support Cost Projection
     dashboardId: extended-support-cost-projection
@@ -16,12 +17,13 @@ dashboards:
     - eks_extended_support_view
     - opensearch_extended_support_view
     - elasticache_extended_support_view
+    - documentdb_extended_support_view
     nonTaxonomyColumns:
     - line_item_usage_account_id
     - line_item_product_code
     - tags_json
     file: ./extended-support-cost-projection-definition.yaml
-    version: v5.3.2
+    version: v5.4.0
 datasets:
   elasticache_extended_support_view:
     data:
@@ -631,6 +633,166 @@ datasets:
         type: athena
         query: SELECT DISTINCT table_schema FROM information_schema.columns WHERE table_name = 'account_map'
         error: "This means that prerequisites for the dashboard are not found. Please make sure you have the needed table: Data Collection installed, needed module is configured and Step Function runs correctly."
+        error: You need to install Foundational Dashboards that provide account_map view.
+        default: cid_cur
+        description: Database of account_map table (from foundational dashboards)
+        global: True
+  documentdb_extended_support_view:
+    data:
+      DataSetId: 9e133563-ac82-404f-bbd7-bea67838e986
+      Name: documentdb_extended_support_view
+      PhysicalTableMap:
+        e9ddc0c9-d9b9-414f-907a-3ab6b91c153d:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${athena_database_name}
+            Name: documentdb_extended_support_view
+            InputColumns:
+            - Name: billing_period
+              Id: documentdb.billing_period
+              Type: DATETIME
+            - Name: usage_date
+              Id: documentdb.usage_date
+              Type: DATETIME
+            - Name: payer_account_id
+              Id: documentdb.payer_account_id
+              Type: STRING
+            - Name: linked_account_id
+              Id: documentdb.linked_account_id
+              Type: STRING
+            - Name: engine
+              Id: documentdb.engine
+              Type: STRING
+            - Name: region_code
+              Id: documentdb.region_code
+              Type: STRING
+            - Name: engineversion
+              Id: documentdb.engineversion
+              Type: STRING
+            - Name: instance_type
+              Id: documentdb.instance_type
+              Type: STRING
+            - Name: item_description
+              Id: documentdb.item_description
+              Type: STRING
+            - Name: dbinstanceidentifier
+              Id: documentdb.dbinstanceidentifier
+              Type: STRING
+            - Name: dbclusteridentifier
+              Id: documentdb.dbclusteridentifier
+              Type: STRING
+            - Name: resource_id
+              Id: documentdb.resource_id
+              Type: STRING
+            - Name: original_usage_type
+              Id: documentdb.original_usage_type
+              Type: STRING
+            - Name: on_demand_rate_per_unit
+              Id: documentdb.on_demand_rate_per_unit
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: usage_amount
+              Id: documentdb.usage_amount
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: year_1_start
+              Id: documentdb.year_1_start
+              Type: DATETIME
+            - Name: is_year_1_2
+              Id: documentdb.is_year_1_2
+              Type: STRING
+            - Name: year_3_start
+              Id: documentdb.year_3_start
+              Type: DATETIME
+            - Name: is_year_3
+              Id: documentdb.is_year_3
+              Type: STRING
+            - Name: end_of_extended_support
+              Id: documentdb.end_of_extended_support
+              Type: DATETIME
+            - Name: is_unsupported
+              Id: documentdb.is_unsupported
+              Type: STRING
+            - Name: year_1_2_cost
+              Id: documentdb.year_1_2_cost
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: ext_sup_year_1_2_price
+              Id: documentdb.ext_sup_year_1_2_price
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: year_3_cost
+              Id: documentdb.year_3_cost
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: ext_sup_year_3_price
+              Id: documentdb.ext_sup_year_3_price
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: tags_json
+              Id: documentdb.tags_json
+              Type: STRING
+        d6641995-c6c8-416b-b62e-2e2ac849c618:
+          RelationalTable:
+            DataSourceArn: ${athena_datasource_arn}
+            Catalog: AwsDataCatalog
+            Schema: ${account_map_database_name}
+            Name: account_map
+            InputColumns:
+            - Name: account_id
+              Id: documentdb-account-map.account_id
+              Type: STRING
+            - Name: account_name
+              Id: documentdb-account-map.account_name
+              Type: STRING
+      ImportMode: SPICE
+      DataPrepConfiguration:
+        SourceTableMap:
+          src-documentdb-extended-support-view:
+            PhysicalTableId: e9ddc0c9-d9b9-414f-907a-3ab6b91c153d
+          src-documentdb-account-map:
+            PhysicalTableId: d6641995-c6c8-416b-b62e-2e2ac849c618
+        TransformStepMap:
+          import-documentdb-extended-support-view:
+            ImportTableStep:
+              Alias: documentdb_extended_support_view
+              Source:
+                SourceTableId: src-documentdb-extended-support-view
+          import-documentdb-account-map:
+            ImportTableStep:
+              Alias: account_map
+              Source:
+                SourceTableId: src-documentdb-account-map
+          join-documentdb-account-map:
+            JoinStep:
+              Alias: Join 1
+              LeftOperand:
+                TransformOperationId: import-documentdb-extended-support-view
+              RightOperand:
+                TransformOperationId: import-documentdb-account-map
+              Type: LEFT
+              OnClause: '{linked_account_id} = {account_id}'
+        DestinationTableMap:
+          DefaultDestinationTableId:
+            Alias: Destination Table 1
+            Source:
+              TransformOperationId: join-documentdb-account-map
+      SemanticModelConfiguration:
+        TableMap:
+          DefaultSemanticTableId:
+            Alias: Table1
+            DestinationTableId: DefaultDestinationTableId
+    dependsOn:
+      views:
+      - documentdb_extended_support_view
+      - account_map
+    schedules:
+    - default
+    parameters:
+      account_map_database_name:
+        type: athena
+        query: SELECT DISTINCT table_schema FROM information_schema.columns WHERE table_name = 'account_map'
         error: You need to install Foundational Dashboards that provide account_map view.
         default: cid_cur
         description: Database of account_map table (from foundational dashboards)
@@ -1412,6 +1574,120 @@ views:
           type: athena
           query: SELECT DISTINCT table_schema FROM information_schema.columns WHERE table_name = 'inventory_opensearch_domains_data'
           error: "This means that prerequisites for the dashboard are not found. Please make sure you have the needed table: Data Collection installed, needed module is configured and Step Function runs correctly."
+          default: optimization_data
+          description: "Enter the name of the data collection database"
+          global: True
+  documentdb_extended_support_view:
+    dependsOn:
+      tags: json
+      cur2:
+        - product_product_family
+        - product_servicecode
+        - product_instance_type
+        - product['region']
+        - pricing_public_on_demand_rate
+    data: |-
+      CREATE OR REPLACE VIEW "${athena_database_name}".documentdb_extended_support_view AS
+      WITH
+        engine_release_calendar (engineversion, year_1_start, year_3_start, end_of_extended_support) AS (
+         SELECT *
+         FROM
+           (
+       VALUES
+              ROW ('docdb3.6', CAST('2026-07-01' AS timestamp), CAST('2028-03-31' AS timestamp), CAST('2029-03-30' AS timestamp))
+         )
+      )
+      , preprocessed_docdb_instances (payer_id, accountid, region, dbinstanceidentifier, dbclusteridentifier, engine, engineversion, collection_day, max_collection_day, row_num) AS (
+         SELECT
+           payer_id
+         , accountid
+         , region
+         , dbinstanceidentifier
+         , dbclusteridentifier
+         , engine
+         , concat(engine, regexp_extract(engineversion, '^[0-9]+\.[0-9]+'))
+         , CAST(concat("year", '-', "month", '-', "day") AS date)
+         , max(CAST(concat("year", '-', "month", '-', "day") AS date)) OVER (PARTITION BY payer_id, accountid, region)
+         , row_number() OVER (PARTITION BY payer_id, accountid, region, dbinstanceidentifier ORDER BY collection_date DESC)
+         FROM
+           ${data_collection_database_name}.inventory_docdb_instances_data
+         WHERE (CAST(concat("year", '-', "month", '-', "day") AS date) >= (date_trunc('day', current_date) - INTERVAL  '30' DAY))
+           AND (engine = 'docdb')
+      )
+      , sanitised_docdb_instances (payer_id, accountid, region, dbinstanceidentifier, dbclusteridentifier, engine, engineversion) AS (
+         SELECT
+           payer_id
+         , accountid
+         , region
+         , dbinstanceidentifier
+         , dbclusteridentifier
+         , engine
+         , engineversion
+         FROM
+           preprocessed_docdb_instances
+         WHERE (collection_day = max_collection_day) AND (row_num = 1)
+      )
+      , documentdb_resources (billing_period, usage_date, payer_account_id, linked_account_id, region_code, engine, engineversion, instance_type, item_description, dbinstanceidentifier, dbclusteridentifier, resource_id, original_usage_type, on_demand_rate_per_unit, tags_json, usage_amount, ext_sup_year_1_2_price, ext_sup_year_3_price) AS (
+         SELECT
+           c.bill_billing_period_start_date billing_period
+         , date_trunc('day', c.line_item_usage_start_date) usage_date
+         , c.bill_payer_account_id payer_account_id
+         , c.line_item_usage_account_id linked_account_id
+         , c.product['region'] region_code
+         , ddbi.engine
+         , ddbi.engineversion
+         , c.product_instance_type instance_type
+         , c.line_item_line_item_description item_description
+         , ddbi.dbinstanceidentifier
+         , ddbi.dbclusteridentifier
+         , c.line_item_resource_id resource_id
+         , c.line_item_usage_type original_usage_type
+         , round(CAST(c.pricing_public_on_demand_rate AS double), 4) on_demand_rate_per_unit
+         , ${cur_tags_json} tags_json
+         , sum(c.line_item_usage_amount) usage_amount
+         , sum(((c.line_item_usage_amount * CAST(c.pricing_public_on_demand_rate AS double)) * 8E-1)) ext_sup_year_1_2_price
+         , sum(((c.line_item_usage_amount * CAST(c.pricing_public_on_demand_rate AS double)) * 1.6E0)) ext_sup_year_3_price
+         FROM
+           ("${cur2_database}"."${cur2_table_name}" c
+         INNER JOIN sanitised_docdb_instances ddbi ON ((c.bill_payer_account_id = ddbi.payer_id) AND (c.line_item_usage_account_id = ddbi.accountid) AND (c.product['region'] = ddbi.region) AND (split_part(c.line_item_resource_id, ':', 7) = ddbi.dbinstanceidentifier)))
+         WHERE (((c.bill_billing_period_start_date >= (date_trunc('month', current_timestamp) - INTERVAL  '4' MONTH)) AND (CAST(concat(c.billing_period, '-01') AS date) >= (date_trunc('month', current_date) - INTERVAL  '4' MONTH))) AND (c.product_servicecode = 'AmazonDocDB') AND (c.product_product_family = 'Database Instance') AND (c.line_item_usage_type LIKE '%InstanceUsage%') AND (NOT (c.line_item_usage_type LIKE '%ExtendedSupport%')) AND (c.line_item_line_item_type IN ('DiscountedUsage', 'Usage', 'SavingsPlanCoveredUsage')))
+         GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
+      )
+      SELECT
+        ddbr.billing_period
+      , ddbr.usage_date
+      , ddbr.payer_account_id
+      , ddbr.linked_account_id
+      , ddbr.engine
+      , ddbr.region_code
+      , erc.engineversion
+      , ddbr.instance_type
+      , ddbr.item_description
+      , ddbr.dbinstanceidentifier
+      , ddbr.dbclusteridentifier
+      , ddbr.resource_id
+      , ddbr.original_usage_type
+      , ddbr.on_demand_rate_per_unit
+      , ddbr.usage_amount
+      , erc.year_1_start
+      , (CASE WHEN ((current_timestamp >= erc.year_1_start) AND (current_timestamp < erc.year_3_start)) THEN 'Y' ELSE 'N' END) is_year_1_2
+      , erc.year_3_start
+      , (CASE WHEN ((current_timestamp >= erc.year_3_start) AND (current_timestamp < erc.end_of_extended_support)) THEN 'Y' ELSE 'N' END) is_year_3
+      , erc.end_of_extended_support
+      , (CASE WHEN (current_timestamp >= erc.end_of_extended_support) THEN 'Y' ELSE 'N' END) is_unsupported
+      , (CASE WHEN ((current_timestamp >= erc.year_1_start) AND (current_timestamp < erc.year_3_start)) THEN ddbr.ext_sup_year_1_2_price ELSE 0 END) year_1_2_cost
+      , ddbr.ext_sup_year_1_2_price
+      , (CASE WHEN ((current_timestamp >= erc.year_3_start) AND (current_timestamp < erc.end_of_extended_support)) THEN ddbr.ext_sup_year_3_price ELSE 0 END) year_3_cost
+      , ddbr.ext_sup_year_3_price
+      , ddbr.tags_json
+      FROM
+        (documentdb_resources ddbr
+      INNER JOIN engine_release_calendar erc ON (ddbr.engineversion = erc.engineversion))
+    parameters:
+        data_collection_database_name:
+          type: athena
+          query: SELECT DISTINCT table_schema FROM information_schema.columns WHERE table_name = 'inventory_docdb_instances_data'
+          error: "Prerequisites not found: table inventory_docdb_instances_data. Enable the Inventory module in CID Data Collection, using a Data Collection version that collects Amazon DocumentDB instances (DocdbInstances), and make sure its Step Function runs correctly."
           default: optimization_data
           description: "Enter the name of the data collection database"
           global: True

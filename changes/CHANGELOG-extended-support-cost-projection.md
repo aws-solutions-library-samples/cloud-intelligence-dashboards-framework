@@ -1,5 +1,24 @@
 # What's new in Extended Support Cost Projection
 
+## Extended Support Cost Projection - v5.4.0
+
+**Important:** This version adds a new view (`documentdb_extended_support_view`) and a new dataset. A forced and recursive update is required to create them.
+
+The new Amazon DocumentDB sheet needs the Inventory module of CID Data Collection with Amazon DocumentDB instances (table `inventory_docdb_instances_data`). Update your Data Collection stack to the release that adds Amazon DocumentDB to the Inventory module before you update this dashboard; otherwise the update stops with a prerequisites error.
+
+If you have modified the Extended Support Cost Projection dashboard visuals, these changes will be overridden when the dashboard is updated. Consider backing-up the existing dashboard by creating an analysis from it if you want to keep a reference to customised visuals so you can re-apply them after the update takes place.
+
+To update run these commands in your CloudShell (recommended) or other terminal:
+
+```
+python3 -m ensurepip --upgrade
+pip3 install --upgrade cid-cmd
+cid-cmd update --dashboard-id extended-support-cost-projection --force --recursive
+```
+
+* **DocumentDB Extended Support (Cost Projection)**: New sheet for Amazon DocumentDB 3.6 instance-based clusters. It shows the instances in Extended Support, the estimated monthly cost for years 1-2 (80% of the On-Demand instance rate) and year 3 (160%), usage by account or engine version, and a per-instance cost breakdown with the cluster ID. Year 1 starts on 2026-07-01, when Extended Support billing started (enrollment started on 2026-03-31); year 3 starts on 2028-03-31 and Extended Support ends on 2029-03-30.
+* **About**: Lists the covered services and the Data Collection prerequisite for Amazon DocumentDB.
+
 ## Extended Support Cost Projection - v5.3.2
 
 **Important:** This version updates the EKS extended support view. A forced and recursive update is required to pick up the changes.
