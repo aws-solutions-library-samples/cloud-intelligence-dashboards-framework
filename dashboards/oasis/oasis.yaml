@@ -210,6 +210,8 @@ datasets:
               Type: STRING
             - Name: usage_period_start
               Type: DATETIME
+            - Name: created_at
+              Type: DATETIME
             - Name: investigation_hours
               Type: DECIMAL
               SubType: FIXED
@@ -255,6 +257,7 @@ datasets:
               - account_id
               - region
               - usage_period_start
+              - created_at
               - investigation_hours
               - evaluation_hours
               - system_learning_hours
@@ -1089,6 +1092,7 @@ views:
       , account_id
       , region
       , CAST(from_iso8601_timestamp(usage_period_start) AS timestamp) usage_period_start
+      , CAST(from_iso8601_timestamp(usage_period_start) AS timestamp) created_at
       , investigation_hours
       , evaluation_hours
       , system_learning_hours

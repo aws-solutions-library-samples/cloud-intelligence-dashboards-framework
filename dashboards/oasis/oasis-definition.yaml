@@ -47,7 +47,8 @@ CalculatedFields:
     )
   Name: chat_group
 - DataSetIdentifier: devops_agent_chats_view
-  Expression: ifelse(distinct_count({chat_id}) > 0, distinct_countIf({chat_id}, {custom_skills_used} > 0) / distinct_count({chat_id}), 0)
+  Expression: ifelse(distinct_count({chat_id}) > 0, distinct_countIf({chat_id}, {custom_skills_used}
+    > 0) / distinct_count({chat_id}), 0)
   Name: chat_skill_rate
 - DataSetIdentifier: devops_agent_findings_view
   Expression: ifelse(resolution = 'Ruled in', 1, 0)
@@ -139,10 +140,12 @@ CalculatedFields:
   Expression: ifelse({task_type} = 'INVESTIGATION' AND findings > 0, 1, 0)
   Name: inv_with_findings_flag
 - DataSetIdentifier: devops_agent_task_summary_view
-  Expression: ifelse(in(status, ['CANCELED', 'CANCELLED', 'FAILED', 'TIMED_OUT']), 1, 0)
+  Expression: ifelse(in(status, ['CANCELED', 'CANCELLED', 'FAILED', 'TIMED_OUT']),
+    1, 0)
   Name: failed_flag
 - DataSetIdentifier: devops_agent_task_summary_view
-  Expression: ifelse(in(status, ['COMPLETED', 'CANCELED', 'CANCELLED', 'FAILED', 'TIMED_OUT']), 1, 0)
+  Expression: ifelse(in(status, ['COMPLETED', 'CANCELED', 'CANCELLED', 'FAILED', 'TIMED_OUT']),
+    1, 0)
   Name: finished_flag
 - DataSetIdentifier: devops_agent_task_summary_view
   Expression: ifelse(sum({finished_flag}) > 0, sum({failed_flag}) / sum({finished_flag}),
@@ -219,7 +222,8 @@ CalculatedFields:
     NULL)
   Name: chat_action
 - DataSetIdentifier: devops_agent_tool_usage_view
-  Expression: ifelse(isNull(status), 'No result recorded', status)
+  Expression: ifelse(isNull(status), 'No result recorded', status = 'success', 'Succeeded',
+    status = 'error', 'Error', status)
   Name: tool_call_status
 - DataSetIdentifier: devops_agent_task_summary_view
   Expression: |-
@@ -249,8 +253,8 @@ CalculatedFields:
       status)
   Name: pattern
 - DataSetIdentifier: devops_agent_task_summary_view
-  Expression: |-
-    ifelse({burst_size} >= 3, concat('Burst (', toString({burst_size}), ' in one hour)'), 'Isolated')
+  Expression: ifelse({burst_size} >= 3, concat('Burst (', toString({burst_size}),
+    ' in one hour)'), 'Isolated')
   Name: burst_flag
 - DataSetIdentifier: devops_agent_task_summary_view
   Expression: |-
@@ -261,8 +265,8 @@ CalculatedFields:
       'Console')
   Name: origin
 - DataSetIdentifier: devops_agent_chats_view
-  Expression: |-
-    ifelse({user_messages} = 0 AND {agent_responses} = 0, 'Agent-initiated (sub-task chat)', 'Started by a user')
+  Expression: ifelse({user_messages} = 0 AND {agent_responses} = 0, 'Agent-initiated
+    (sub-task chat)', 'Started by a user')
   Name: channel
 - DataSetIdentifier: devops_agent_chats_view
   Expression: |-
@@ -288,20 +292,18 @@ CalculatedFields:
       '10+ messages')
   Name: depth
 - DataSetIdentifier: devops_agent_chats_view
-  Expression: |-
-    ifelse({tool_errors} > 0, 'With tool errors', 'No tool errors')
+  Expression: ifelse({tool_errors} > 0, 'With tool errors', 'No tool errors')
   Name: error_state
 - DataSetIdentifier: devops_agent_chats_view
-  Expression: |-
-    ifelse({questions_to_user} > 0, 'Agent asked back', 'No clarification needed')
+  Expression: ifelse({questions_to_user} > 0, 'Agent asked back', 'No clarification
+    needed')
   Name: clarification
 - DataSetIdentifier: devops_agent_chats_view
-  Expression: |-
-    ifelse(isNotNull({skills_used}), 'Used a skill', 'No skill')
+  Expression: ifelse(isNotNull({skills_used}), 'Used a skill', 'No skill')
   Name: skill_state
 - DataSetIdentifier: devops_agent_chats_view
-  Expression: |-
-    ifelse(isNotNull({custom_agents_used}), 'Used a custom agent', 'Built-in agent only')
+  Expression: ifelse(isNotNull({custom_agents_used}), 'Used a custom agent', 'Built-in
+    agent only')
   Name: agent_state
 - DataSetIdentifier: devops_agent_findings_view
   Expression: |-
@@ -347,8 +349,24 @@ CalculatedFields:
       NULL)
   Name: error_group
 - DataSetIdentifier: devops_agent_tool_usage_view
-  Expression: ifelse(isNull({skill_name}), NULL, {custom_skill_flag} = 1, 'Custom skill', 'System skill')
+  Expression: ifelse(isNull({skill_name}), NULL, {custom_skill_flag} = 1, 'Custom
+    skill', 'System skill')
   Name: skill_source
+- DataSetIdentifier: devops_agent_task_summary_view
+  Expression: '{minutes_to_first_finding}'
+  Name: Minutes to first finding
+- DataSetIdentifier: devops_agent_task_summary_view
+  Expression: '{minutes_to_conclusion}'
+  Name: Minutes to conclusion
+- DataSetIdentifier: devops_agent_task_summary_view
+  Expression: '{tool_calls}'
+  Name: Tool calls
+- DataSetIdentifier: devops_agent_task_summary_view
+  Expression: '{duration_minutes}'
+  Name: Active minutes
+- DataSetIdentifier: devops_agent_task_summary_view
+  Expression: '{findings}'
+  Name: Findings
 ColumnConfigurations:
 - Column:
     ColumnName: evaluation_hours
@@ -1133,144 +1151,144 @@ Sheets:
           ElementId: sum-tb-top
           ElementType: TEXT_BOX
           RowIndex: 0
-          RowSpan: 4
+          RowSpan: 5
         - ColumnIndex: 0
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-2m
           ElementType: VISUAL
-          RowIndex: 4
+          RowIndex: 5
           RowSpan: 4
         - ColumnIndex: 6
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-1m
           ElementType: VISUAL
-          RowIndex: 4
+          RowIndex: 5
           RowSpan: 4
         - ColumnIndex: 12
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-0m
           ElementType: VISUAL
-          RowIndex: 4
+          RowIndex: 5
           RowSpan: 4
         - ColumnIndex: 18
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-trend
           ElementType: VISUAL
-          RowIndex: 4
+          RowIndex: 5
           RowSpan: 4
         - ColumnIndex: 24
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-accounts
           ElementType: VISUAL
-          RowIndex: 4
+          RowIndex: 5
           RowSpan: 4
         - ColumnIndex: 30
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-spaces
           ElementType: VISUAL
-          RowIndex: 4
+          RowIndex: 5
           RowSpan: 4
         - ColumnIndex: 0
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-inv
           ElementType: VISUAL
-          RowIndex: 8
+          RowIndex: 9
           RowSpan: 4
         - ColumnIndex: 6
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-inv-find
           ElementType: VISUAL
-          RowIndex: 8
+          RowIndex: 9
           RowSpan: 4
         - ColumnIndex: 12
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-hours
           ElementType: VISUAL
-          RowIndex: 8
+          RowIndex: 9
           RowSpan: 4
         - ColumnIndex: 18
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-hours-trend
           ElementType: VISUAL
-          RowIndex: 8
+          RowIndex: 9
           RowSpan: 4
         - ColumnIndex: 24
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-billed
           ElementType: VISUAL
-          RowIndex: 8
+          RowIndex: 9
           RowSpan: 4
         - ColumnIndex: 30
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-notpassed
           ElementType: VISUAL
-          RowIndex: 8
+          RowIndex: 9
           RowSpan: 4
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: sum-tb-group
           ElementType: TEXT_BOX
-          RowIndex: 12
-          RowSpan: 2
+          RowIndex: 13
+          RowSpan: 3
         - ColumnIndex: 0
           ColumnSpan: 6
           ElementId: sum-groupby-ctl
           ElementType: PARAMETER_CONTROL
-          RowIndex: 14
+          RowIndex: 16
           RowSpan: 12
         - ColumnIndex: 6
           ColumnSpan: 15
           ElementId: devops-agent_sum-bar-tasks-month
           ElementType: VISUAL
-          RowIndex: 14
+          RowIndex: 16
           RowSpan: 12
         - ColumnIndex: 21
           ColumnSpan: 15
           ElementId: devops-agent_sum-bar-hours-month
           ElementType: VISUAL
-          RowIndex: 14
+          RowIndex: 16
           RowSpan: 12
         - ColumnIndex: 0
           ColumnSpan: 12
           ElementId: devops-agent_sum-donut-group
           ElementType: VISUAL
-          RowIndex: 26
+          RowIndex: 28
           RowSpan: 10
         - ColumnIndex: 12
           ColumnSpan: 12
           ElementId: devops-agent_sum-cloud-spaces
           ElementType: VISUAL
-          RowIndex: 26
+          RowIndex: 28
           RowSpan: 10
         - ColumnIndex: 24
           ColumnSpan: 12
           ElementId: devops-agent_f146f56a-ba84-4c8a-b8dd-711e38089b24
           ElementType: VISUAL
-          RowIndex: 26
+          RowIndex: 28
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: sum-tb-top10
           ElementType: TEXT_BOX
-          RowIndex: 36
-          RowSpan: 2
+          RowIndex: 38
+          RowSpan: 3
         - ColumnIndex: 0
           ColumnSpan: 18
           ElementId: devops-agent_sum-bar-top-accounts
           ElementType: VISUAL
-          RowIndex: 38
+          RowIndex: 41
           RowSpan: 10
         - ColumnIndex: 18
           ColumnSpan: 18
           ElementId: devops-agent_sum-bar-top-spaces
           ElementType: VISUAL
-          RowIndex: 38
+          RowIndex: 41
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_sum-pivot-mom
           ElementType: VISUAL
-          RowIndex: 48
+          RowIndex: 51
           RowSpan: 10
   Name: Executive Summary
   ParameterControls:
@@ -1301,16 +1319,38 @@ Sheets:
       Type: SINGLE_SELECT
   SheetId: devops-agent_fca207ce-26e3-49e3-8a65-375e35589c87
   TextBoxes:
-  - Content: "<text-box>\n  &#129302;\n  <b>How much is AWS Ops Agent used across the organization?</b>\n  \_An\n  <b>agent run</b>\n  \_is one piece of work started by your users or integrations: an investigation, an evaluation, a code change risk analysis, a custom agent run or a chat. Background system learning and grader runs are not billed and are not counted on this sheet; their hours appear in Usage Hours. This sheet shows the agent runs, the accounts and Agent Spaces using the agent, and the hours it worked.\n  <b>Active Agent Hours</b>\n  \_are the hours the agent spent working, measured from the activity recorded in each run. Code change risk analysis (formerly release readiness review) is free until February 2, 2027, so Active Agent Hours can be higher than Billed Hours.\n  <b>Billed Hours</b>\n  \_are the hours AWS reports for the current month. Investigations, evaluations and on-demand runs are the priced categories; system learning and grader hours are not on the pricing page, so they are left out. Billed Hours and Usage Hours are account-level totals summed across regions; the Period, Agent Space and Run Type filters do not apply to them.\n</text-box>"
+  - Content: |-
+      <text-box>
+        <inline font-size="20px">
+        &#129302;
+        <b>How much is AWS Ops Agent used across the organization?</b>
+         An
+        <b>agent run</b>
+         is one piece of work started by your users or integrations: an investigation, an evaluation, a code change risk analysis, a custom agent run or a chat. Background system learning and grader runs are not billed and are not counted on this sheet; their hours appear in Usage Hours. This sheet shows the agent runs, the accounts and Agent Spaces using the agent, and the hours it worked.
+        <b>Active Agent Hours</b>
+         are the hours the agent spent working, measured from the activity recorded in each run. Code change risk analysis (formerly release readiness review) is free until February 2, 2027, so Active Agent Hours can be higher than Billed Hours.
+        <b>Billed Hours</b>
+         are the hours AWS reports for the current month. Investigations, evaluations and on-demand runs are the priced categories; system learning and grader hours are not on the pricing page, so they are left out. Billed Hours and Usage Hours are account-level totals summed across regions; the Agent Space and Run Type filters do not apply to them.
+        </inline>
+      </text-box>
     SheetTextBoxId: sum-tb-top
-  - Content: "<text-box>\n  &#128202;\n  <b>Where is the agent working?</b>\n  \_\
-      See how agent activity is distributed across your organization. Choose a grouping\
-      \ on the left, and the monthly charts and the share chart follow your selection.\n\
-      </text-box>"
+  - Content: |-
+      <text-box>
+        <inline font-size="20px">
+        &#128202;
+        <b>Where is the agent working?</b>
+         See how agent activity is distributed across your organization. Choose a grouping on the left, and the monthly charts and the share chart follow your selection.
+        </inline>
+      </text-box>
     SheetTextBoxId: sum-tb-group
-  - Content: "<text-box>\n  &#127942;\n  <b>Which accounts and Agent Spaces use it\
-      \ most?</b>\n  \_The accounts and Agent Spaces driving the most agent activity.\
-      \ Select a bar to focus the entire sheet on that account or Agent Space.\n</text-box>"
+  - Content: |-
+      <text-box>
+        <inline font-size="20px">
+        &#127942;
+        <b>Which accounts and Agent Spaces use it most?</b>
+         The accounts and Agent Spaces driving the most agent activity. Select a bar to focus the entire sheet on that account or Agent Space.
+        </inline>
+      </text-box>
     SheetTextBoxId: sum-tb-top10
   Visuals:
   - KPIVisual:
@@ -1489,7 +1529,7 @@ Sheets:
         FormatText:
           RichText: |-
             <visual-subtitle>
-              <inline font-size="11px">% change, last complete month vs the month before (value below = last complete month)</inline>
+              <inline font-size="11px">last complete month vs the month before</inline>
             </visual-subtitle>
         Visibility: VISIBLE
       Title:
@@ -1758,7 +1798,7 @@ Sheets:
         FormatText:
           RichText: |-
             <visual-subtitle>
-              <inline font-size="11px">% change, last complete month vs the month before (value below = last complete month)</inline>
+              <inline font-size="11px">last complete month vs the month before</inline>
             </visual-subtitle>
         Visibility: VISIBLE
       Title:
@@ -1965,9 +2005,13 @@ Sheets:
         Visibility: HIDDEN
       Title:
         FormatText:
-          RichText: "<visual-title>\n  <inline font-size=\"14px\">Agent Runs per Month\
-            \ by\_</inline>\n  <inline font-size=\"14px\">\n    <parameter>${SummaryGroupBy}</parameter>\n\
-            \  </inline>\n</visual-title>"
+          RichText: |-
+            <visual-title>
+              <inline font-size="14px">Agent Runs per Month by </inline>
+              <inline font-size="14px">
+                <parameter>${SummaryGroupBy}</parameter>
+              </inline>
+            </visual-title>
         Visibility: VISIBLE
       VisualId: devops-agent_sum-bar-tasks-month
   - BarChartVisual:
@@ -2088,9 +2132,13 @@ Sheets:
         Visibility: HIDDEN
       Title:
         FormatText:
-          RichText: "<visual-title>\n  <inline font-size=\"14px\">Active Agent Hours\
-            \ per Month by\_</inline>\n  <inline font-size=\"14px\">\n    <parameter>${SummaryGroupBy}</parameter>\n\
-            \  </inline>\n</visual-title>"
+          RichText: |-
+            <visual-title>
+              <inline font-size="14px">Active Agent Hours per Month by </inline>
+              <inline font-size="14px">
+                <parameter>${SummaryGroupBy}</parameter>
+              </inline>
+            </visual-title>
         Visibility: VISIBLE
       VisualId: devops-agent_sum-bar-hours-month
   - PieChartVisual:
@@ -2116,7 +2164,9 @@ Sheets:
               FieldId: sum-donut-group-d
             CustomLabel: Group
         DataLabels:
+          CategoryLabelVisibility: VISIBLE
           LabelContent: PERCENT
+          MeasureLabelVisibility: VISIBLE
           Overlap: DISABLE_OVERLAP
           Visibility: VISIBLE
         DonutOptions:
@@ -2189,9 +2239,13 @@ Sheets:
         Visibility: HIDDEN
       Title:
         FormatText:
-          RichText: "<visual-title>\n  <inline font-size=\"14px\">Share of Agent Runs\
-            \ by\_</inline>\n  <inline font-size=\"14px\">\n    <parameter>${SummaryGroupBy}</parameter>\n\
-            \  </inline>\n</visual-title>"
+          RichText: |-
+            <visual-title>
+              <inline font-size="14px">Share of Agent Runs by </inline>
+              <inline font-size="14px">
+                <parameter>${SummaryGroupBy}</parameter>
+              </inline>
+            </visual-title>
         Visibility: VISIBLE
       VisualId: devops-agent_sum-donut-group
   - WordCloudVisual:
@@ -2293,7 +2347,7 @@ Sheets:
           Visibility: HIDDEN
         DataLabels:
           Overlap: DISABLE_OVERLAP
-          Visibility: HIDDEN
+          Visibility: VISIBLE
         FieldWells:
           BarChartAggregatedFieldWells:
             Category:
@@ -2466,7 +2520,7 @@ Sheets:
           HierarchyId: d2c2fda0-f483-43dd-8053-1e861612c41b
       Subtitle:
         FormatText:
-          PlainText: Account level, all regions; Period, Agent Space and Run Type filters
+          PlainText: Account level, all regions; Agent Space and Run Type filters
             don't apply
         Visibility: VISIBLE
       Title:
@@ -2544,7 +2598,8 @@ Sheets:
         Legend:
           Position: BOTTOM
           Title:
-            Visibility: HIDDEN
+            CustomLabel: Run Type
+            Visibility: VISIBLE
           Visibility: VISIBLE
         Orientation: HORIZONTAL
         SortConfiguration:
@@ -2664,7 +2719,8 @@ Sheets:
         Legend:
           Position: BOTTOM
           Title:
-            Visibility: HIDDEN
+            CustomLabel: Status
+            Visibility: VISIBLE
           Visibility: VISIBLE
         Orientation: HORIZONTAL
         SortConfiguration:
@@ -2874,181 +2930,187 @@ Sheets:
           ElementId: inv-tb-top
           ElementType: TEXT_BOX
           RowIndex: 0
-          RowSpan: 2
+          RowSpan: 3
         - ColumnIndex: 0
           ColumnSpan: 6
           ElementId: devops-agent_inv-kpi-total
           ElementType: VISUAL
-          RowIndex: 2
+          RowIndex: 3
           RowSpan: 5
         - ColumnIndex: 6
           ColumnSpan: 6
           ElementId: devops-agent_inv-kpi-cause
           ElementType: VISUAL
-          RowIndex: 2
+          RowIndex: 3
           RowSpan: 5
         - ColumnIndex: 12
           ColumnSpan: 6
           ElementId: devops-agent_inv-kpi-ttc
           ElementType: VISUAL
-          RowIndex: 2
+          RowIndex: 3
           RowSpan: 5
         - ColumnIndex: 18
           ColumnSpan: 6
           ElementId: devops-agent_inv-kpi-hours
           ElementType: VISUAL
-          RowIndex: 2
+          RowIndex: 3
           RowSpan: 5
         - ColumnIndex: 24
           ColumnSpan: 6
           ElementId: devops-agent_inv-kpi-auto
           ElementType: VISUAL
-          RowIndex: 2
+          RowIndex: 3
           RowSpan: 5
         - ColumnIndex: 30
           ColumnSpan: 6
           ElementId: devops-agent_inv-kpi-notpassed
           ElementType: VISUAL
-          RowIndex: 2
+          RowIndex: 3
           RowSpan: 5
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: inv-tb-where
           ElementType: TEXT_BOX
-          RowIndex: 7
-          RowSpan: 2
+          RowIndex: 8
+          RowSpan: 3
         - ColumnIndex: 0
           ColumnSpan: 7
           ElementId: inv-dim1-ctl
           ElementType: PARAMETER_CONTROL
-          RowIndex: 9
+          RowIndex: 11
           RowSpan: 14
         - ColumnIndex: 7
           ColumnSpan: 22
           ElementId: devops-agent_inv-sankey-dims
           ElementType: VISUAL
-          RowIndex: 9
+          RowIndex: 11
           RowSpan: 14
         - ColumnIndex: 29
           ColumnSpan: 7
           ElementId: inv-dim2-ctl
           ElementType: PARAMETER_CONTROL
-          RowIndex: 9
+          RowIndex: 11
           RowSpan: 14
         - ColumnIndex: 0
           ColumnSpan: 18
           ElementId: devops-agent_inv-bar-week
           ElementType: VISUAL
-          RowIndex: 23
+          RowIndex: 25
           RowSpan: 8
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: inv-tb-what
           ElementType: TEXT_BOX
-          RowIndex: 31
-          RowSpan: 2
+          RowIndex: 33
+          RowSpan: 3
         - ColumnIndex: 0
           ColumnSpan: 12
           ElementId: devops-agent_inv-donut-start
           ElementType: VISUAL
-          RowIndex: 33
+          RowIndex: 36
           RowSpan: 10
         - ColumnIndex: 12
           ColumnSpan: 12
           ElementId: devops-agent_inv-bar-service
           ElementType: VISUAL
-          RowIndex: 33
+          RowIndex: 36
           RowSpan: 10
         - ColumnIndex: 24
           ColumnSpan: 12
           ElementId: devops-agent_inv-bar-time
           ElementType: VISUAL
-          RowIndex: 33
+          RowIndex: 36
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: inv-tb-why
           ElementType: TEXT_BOX
-          RowIndex: 43
-          RowSpan: 3
+          RowIndex: 46
+          RowSpan: 4
         - ColumnIndex: 0
           ColumnSpan: 18
           ElementId: devops-agent_inv-bar-gaps
           ElementType: VISUAL
-          RowIndex: 46
+          RowIndex: 50
           RowSpan: 10
         - ColumnIndex: 18
           ColumnSpan: 18
           ElementId: devops-agent_inv-bar-pattern
           ElementType: VISUAL
-          RowIndex: 46
+          RowIndex: 50
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 18
           ElementId: devops-agent_inv-tbl-gaps
           ElementType: VISUAL
-          RowIndex: 56
+          RowIndex: 60
           RowSpan: 11
         - ColumnIndex: 18
           ColumnSpan: 18
           ElementId: devops-agent_inv-bar-err-tool
           ElementType: VISUAL
-          RowIndex: 56
+          RowIndex: 60
           RowSpan: 11
         - ColumnIndex: 18
           ColumnSpan: 18
           ElementId: devops-agent_inv-line-effort
           ElementType: VISUAL
-          RowIndex: 23
+          RowIndex: 25
           RowSpan: 8
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: inv-tb-out
           ElementType: TEXT_BOX
-          RowIndex: 67
-          RowSpan: 3
+          RowIndex: 83
+          RowSpan: 4
         - ColumnIndex: 0
           ColumnSpan: 14
           ElementId: devops-agent_inv-funnel
           ElementType: VISUAL
-          RowIndex: 70
+          RowIndex: 87
           RowSpan: 12
         - ColumnIndex: 14
           ColumnSpan: 22
           ElementId: devops-agent_inv-bar-hot
           ElementType: VISUAL
-          RowIndex: 70
+          RowIndex: 87
           RowSpan: 12
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_inv-tbl-mit
           ElementType: VISUAL
-          RowIndex: 82
+          RowIndex: 99
           RowSpan: 13
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: inv-tb-trail
           ElementType: TEXT_BOX
-          RowIndex: 95
-          RowSpan: 2
+          RowIndex: 112
+          RowSpan: 3
         - ColumnIndex: 0
           ColumnSpan: 12
           ElementId: fc-inv-investigation
           ElementType: FILTER_CONTROL
-          RowIndex: 97
+          RowIndex: 115
           RowSpan: 3
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_inv-tbl-latest
           ElementType: VISUAL
-          RowIndex: 100
+          RowIndex: 118
           RowSpan: 13
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_inv-pvt-trail
           ElementType: VISUAL
-          RowIndex: 113
+          RowIndex: 131
           RowSpan: 16
+        - ColumnIndex: 0
+          ColumnSpan: 36
+          ElementId: devops-agent_inv-bar-tools
+          ElementType: VISUAL
+          RowIndex: 71
+          RowSpan: 12
   Name: Investigations
   ParameterControls:
   - List:
@@ -3111,39 +3173,71 @@ Sheets:
       Type: SINGLE_SELECT
   SheetId: devops-agent_b9bbc751-6577-450a-9db8-32f9414297f7
   TextBoxes:
-  - Content: "<text-box>\n  &#128269;\n  <b>What are investigations achieving?</b>\n\
-      \  \_The volume of investigations the agent handled, how often it pinpointed\
-      \ a root cause, how quickly it reached a conclusion, and the investigation hours\
-      \ it carried for your teams. Arrows show month-over-month momentum.\n</text-box>"
+  - Content: |-
+      <text-box>
+        <inline font-size="20px">
+        &#128269;
+        <b>What are investigations achieving?</b>
+         The volume of investigations the agent handled, how often it pinpointed a root cause, how quickly it reached a conclusion, and the investigation hours it carried for your teams. Arrows show month-over-month momentum.
+        </inline>
+      </text-box>
     SheetTextBoxId: inv-tb-top
-  - Content: "<text-box>\n  &#127758;\n  <b>Where is it used, and what are the results?</b>\n\
-      \  \_Follow investigations from where they start to how they conclude. Pick\
-      \ two dimensions, for example Account \u2192 Result, Agent Space \u2192 AWS\
-      \ Service, or Origin \u2192 Result.\n</text-box>"
+  - Content: |-
+      <text-box>
+        <inline font-size="20px">
+        &#127758;
+        <b>Where is it used, and what are the results?</b>
+         Follow investigations from where they start to how they conclude. Pick two dimensions, for example Account → Result, Agent Space → AWS Service, or Origin → Result.
+        </inline>
+      </text-box>
     SheetTextBoxId: inv-tb-where
-  - Content: "<text-box>\n  \u2699\n  <b>How do investigations start, and what do\
-      \ they look at?</b>\n  <b>Origin</b>\n  \_shows what set each investigation\
-      \ in motion: an agent recommendation, an integration or alarm through a webhook,\
-      \ or a person in the console. The timing chart shows how quickly the agent moves\
-      \ from a first finding to a conclusion.\n</text-box>"
+  - Content: |-
+      <text-box>
+        <inline font-size="20px">
+        ⚙
+        <b>How do investigations start, and what do they look at?</b>
+        <b>Origin</b>
+         shows what set each investigation in motion: an agent recommendation, an integration or alarm through a webhook, or a person in the console. The timing chart shows how quickly the agent moves from a first finding to a conclusion.
+        </inline>
+      </text-box>
     SheetTextBoxId: inv-tb-what
-  - Content: "<text-box>\n  &#128161;\n  <b>How can you help the agent do more?</b>\n\
-      \  \_The agent tells you what would take its investigations further.\n  <b>Gaps</b>\n\
-      \  \_are grouped by the action you can take, such as granting access or enabling\
-      \ telemetry.\n  <b>Patterns</b>\n  \_highlight what investigations without a\
-      \ confirmed cause have in common.\n  <b>Tool errors</b>\n  \_are grouped by\
-      \ cause. Prioritize the actions that benefit the most investigations.\n</text-box>"
+  - Content: |-
+      <text-box>
+        <inline font-size="20px">
+        &#128161;
+        <b>How can you help the agent do more?</b>
+         The agent tells you what would take its investigations further.
+        <b>Gaps</b>
+         are grouped by the action you can take, such as granting access or enabling telemetry.
+        <b>Patterns</b>
+         highlight what investigations without a confirmed cause have in common.
+        <b>Tool errors</b>
+         are grouped by cause, and <b>Top Tools</b> shows every tool the agent called with how many calls succeeded. Prioritize the actions that benefit the most investigations.
+        </inline>
+      </text-box>
     SheetTextBoxId: inv-tb-why
-  - Content: "<text-box>\n  \u2705\n  <b>What did the investigations produce, and\
-      \ where should you focus next?</b>\n  <b>Progress by Stage</b>\n  \_shows how\
-      \ far investigations advanced.\n  <b>Hot Spots</b>\n  \_are the resources that\
-      \ appear most often across investigations, where an improvement pays off most.\n\
-      \  <b>Mitigations</b>\n  \_are the agent's recommended actions, ready to review\
-      \ and assign.\n</text-box>"
+  - Content: |-
+      <text-box>
+        <inline font-size="20px">
+        ✅
+        <b>What did the investigations produce, and where should you focus next?</b>
+        <b>Progress by Stage</b>
+         shows how far investigations advanced.
+        <b>Hot Spots</b>
+         are the resources that appear most often across investigations, where an improvement pays off most.
+        <b>Mitigations</b>
+         are the agent's recommended actions, ready to review and assign.
+        </inline>
+      </text-box>
     SheetTextBoxId: inv-tb-out
-  - Content: "<text-box>\n  &#128270;\n  <b>How did the agent reach its conclusion?</b>\n\
-      \  \_Select an investigation to follow the agent's reasoning: the findings and\
-      \ hypotheses it considered, and why each one was confirmed or ruled out.\n</text-box>"
+  - Content: |-
+      <text-box>
+        <inline font-size="20px">
+        &#128270;
+        <b>How did the agent reach its conclusion?</b>
+         Select an investigation to follow the agent's reasoning: the findings and hypotheses it considered, and why each one was confirmed or ruled out.
+        </inline>
+      </text-box>
     SheetTextBoxId: inv-tb-trail
   Visuals:
   - KPIVisual:
@@ -3662,11 +3756,17 @@ Sheets:
         Visibility: VISIBLE
       Title:
         FormatText:
-          RichText: "<visual-title>\n  <inline font-size=\"14px\">Investigations:\_\
-            </inline>\n  <inline font-size=\"14px\">\n    <parameter>${InvDim1}</parameter>\n\
-            \  </inline>\n  <inline font-size=\"14px\">\_\u2192\_</inline>\n  <inline\
-            \ font-size=\"14px\">\n    <parameter>${InvDim2}</parameter>\n  </inline>\n\
-            </visual-title>"
+          RichText: |-
+            <visual-title>
+              <inline font-size="14px">Investigations: </inline>
+              <inline font-size="14px">
+                <parameter>${InvDim1}</parameter>
+              </inline>
+              <inline font-size="14px"> → </inline>
+              <inline font-size="14px">
+                <parameter>${InvDim2}</parameter>
+              </inline>
+            </visual-title>
         Visibility: VISIBLE
       VisualId: devops-agent_inv-sankey-dims
   - BarChartVisual:
@@ -3702,7 +3802,7 @@ Sheets:
             CustomLabel: Result
         DataLabels:
           Overlap: DISABLE_OVERLAP
-          Visibility: HIDDEN
+          Visibility: VISIBLE
         FieldWells:
           BarChartAggregatedFieldWells:
             Category:
@@ -3736,6 +3836,10 @@ Sheets:
                         ThousandsSeparator:
                           Visibility: VISIBLE
         Legend:
+          Position: BOTTOM
+          Title:
+            CustomLabel: Result
+            Visibility: VISIBLE
           Visibility: VISIBLE
         Orientation: VERTICAL
         SortConfiguration:
@@ -3814,7 +3918,9 @@ Sheets:
               FieldId: inv-donut-start-d
             CustomLabel: Origin
         DataLabels:
+          CategoryLabelVisibility: VISIBLE
           LabelContent: PERCENT
+          MeasureLabelVisibility: VISIBLE
           Overlap: DISABLE_OVERLAP
           Visibility: VISIBLE
         DonutOptions:
@@ -3845,7 +3951,7 @@ Sheets:
                         ThousandsSeparator:
                           Visibility: VISIBLE
         Legend:
-          Position: RIGHT
+          Position: BOTTOM
           Visibility: VISIBLE
         SortConfiguration:
           CategoryItemsLimit:
@@ -3956,6 +4062,10 @@ Sheets:
                         ThousandsSeparator:
                           Visibility: VISIBLE
         Legend:
+          Position: BOTTOM
+          Title:
+            CustomLabel: Result
+            Visibility: VISIBLE
           Visibility: VISIBLE
         Orientation: HORIZONTAL
         SortConfiguration:
@@ -4048,7 +4158,7 @@ Sheets:
                 AggregationFunction:
                   SimpleNumericalAggregation: MEDIAN
                 Column:
-                  ColumnName: minutes_to_first_finding
+                  ColumnName: Minutes to first finding
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: inv-bar-time-v0
                 FormatConfiguration:
@@ -4061,7 +4171,7 @@ Sheets:
                 AggregationFunction:
                   SimpleNumericalAggregation: MEDIAN
                 Column:
-                  ColumnName: minutes_to_conclusion
+                  ColumnName: Minutes to conclusion
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: inv-bar-time-v1
                 FormatConfiguration:
@@ -4071,6 +4181,9 @@ Sheets:
                         DecimalPlaces: 0
                       NumberScale: NONE
         Legend:
+          Position: BOTTOM
+          Title:
+            Visibility: HIDDEN
           Visibility: VISIBLE
         Orientation: HORIZONTAL
         SortConfiguration:
@@ -4108,13 +4221,13 @@ Sheets:
           AxisLabelOptions:
           - ApplyTo:
               Column:
-                ColumnName: minutes_to_first_finding
+                ColumnName: Minutes to first finding
                 DataSetIdentifier: devops_agent_task_summary_view
               FieldId: inv-bar-time-v0
             CustomLabel: Minutes to first finding
           - ApplyTo:
               Column:
-                ColumnName: minutes_to_conclusion
+                ColumnName: Minutes to conclusion
                 DataSetIdentifier: devops_agent_task_summary_view
               FieldId: inv-bar-time-v1
             CustomLabel: Minutes to conclusion
@@ -4194,6 +4307,10 @@ Sheets:
                         ThousandsSeparator:
                           Visibility: VISIBLE
         Legend:
+          Position: BOTTOM
+          Title:
+            CustomLabel: Agent Space
+            Visibility: VISIBLE
           Visibility: VISIBLE
         Orientation: HORIZONTAL
         SortConfiguration:
@@ -4311,6 +4428,10 @@ Sheets:
                         ThousandsSeparator:
                           Visibility: VISIBLE
         Legend:
+          Position: BOTTOM
+          Title:
+            CustomLabel: Timing
+            Visibility: VISIBLE
           Visibility: VISIBLE
         Orientation: HORIZONTAL
         SortConfiguration:
@@ -4590,6 +4711,10 @@ Sheets:
                         ThousandsSeparator:
                           Visibility: VISIBLE
         Legend:
+          Position: BOTTOM
+          Title:
+            CustomLabel: Cause
+            Visibility: VISIBLE
           Visibility: VISIBLE
         Orientation: HORIZONTAL
         SortConfiguration:
@@ -4675,7 +4800,7 @@ Sheets:
                 AggregationFunction:
                   SimpleNumericalAggregation: AVERAGE
                 Column:
-                  ColumnName: tool_calls
+                  ColumnName: Tool calls
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: inv-line-effort-tools
                 FormatConfiguration:
@@ -4688,7 +4813,7 @@ Sheets:
                 AggregationFunction:
                   SimpleNumericalAggregation: AVERAGE
                 Column:
-                  ColumnName: duration_minutes
+                  ColumnName: Active minutes
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: inv-line-effort-min
                 FormatConfiguration:
@@ -4701,7 +4826,7 @@ Sheets:
                 AggregationFunction:
                   SimpleNumericalAggregation: AVERAGE
                 Column:
-                  ColumnName: findings
+                  ColumnName: Findings
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: inv-line-effort-find
                 FormatConfiguration:
@@ -4711,6 +4836,9 @@ Sheets:
                         DecimalPlaces: 1
                       NumberScale: NONE
         Legend:
+          Position: BOTTOM
+          Title:
+            Visibility: HIDDEN
           Visibility: VISIBLE
         PrimaryYAxisDisplayOptions:
           AxisOptions:
@@ -4719,19 +4847,19 @@ Sheets:
           AxisLabelOptions:
           - ApplyTo:
               Column:
-                ColumnName: tool_calls
+                ColumnName: Tool calls
                 DataSetIdentifier: devops_agent_task_summary_view
               FieldId: inv-line-effort-tools
             CustomLabel: Tool calls
           - ApplyTo:
               Column:
-                ColumnName: duration_minutes
+                ColumnName: Active minutes
                 DataSetIdentifier: devops_agent_task_summary_view
               FieldId: inv-line-effort-min
             CustomLabel: Active minutes
           - ApplyTo:
               Column:
-                ColumnName: findings
+                ColumnName: Findings
                 DataSetIdentifier: devops_agent_task_summary_view
               FieldId: inv-line-effort-find
             CustomLabel: Findings
@@ -4983,6 +5111,10 @@ Sheets:
                         ThousandsSeparator:
                           Visibility: VISIBLE
         Legend:
+          Position: BOTTOM
+          Title:
+            CustomLabel: AWS service
+            Visibility: VISIBLE
           Visibility: VISIBLE
         Orientation: HORIZONTAL
         SortConfiguration:
@@ -5560,6 +5692,131 @@ Sheets:
             </visual-title>
         Visibility: VISIBLE
       VisualId: devops-agent_inv-pvt-trail
+  - BarChartVisual:
+      Actions:
+      - ActionOperations:
+        - FilterOperation:
+            SelectedFieldsConfiguration:
+              SelectedFieldOptions: ALL_FIELDS
+            TargetVisualsConfiguration:
+              SameSheetTargetVisualConfiguration:
+                TargetVisualOptions: ALL_VISUALS
+        CustomActionId: inv-bar-tools-act
+        Name: Filter same sheet
+        Status: ENABLED
+        Trigger: DATA_POINT_CLICK
+      ChartConfiguration:
+        BarsArrangement: STACKED
+        CategoryLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: tool_name
+                DataSetIdentifier: devops_agent_tool_usage_view
+              FieldId: inv-bar-tools-d
+            CustomLabel: Tool
+        ColorLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: tool_call_status
+                DataSetIdentifier: devops_agent_tool_usage_view
+              FieldId: inv-bar-tools-c
+            CustomLabel: Status
+        DataLabels:
+          Overlap: DISABLE_OVERLAP
+          Visibility: VISIBLE
+        FieldWells:
+          BarChartAggregatedFieldWells:
+            Category:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: tool_name
+                  DataSetIdentifier: devops_agent_tool_usage_view
+                FieldId: inv-bar-tools-d
+            Colors:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: tool_call_status
+                  DataSetIdentifier: devops_agent_tool_usage_view
+                FieldId: inv-bar-tools-c
+            Values:
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: call_count
+                  DataSetIdentifier: devops_agent_tool_usage_view
+                FieldId: inv-bar-tools-v
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
+                      NumberScale: NONE
+                      SeparatorConfiguration:
+                        ThousandsSeparator:
+                          Visibility: VISIBLE
+        Legend:
+          Position: BOTTOM
+          Title:
+            CustomLabel: Status
+            Visibility: VISIBLE
+          Visibility: VISIBLE
+        Orientation: HORIZONTAL
+        SortConfiguration:
+          CategoryItemsLimit:
+            ItemsLimit: 15
+            OtherCategories: EXCLUDE
+          CategorySort:
+          - FieldSort:
+              Direction: DESC
+              FieldId: inv-bar-tools-v
+          ColorItemsLimit:
+            ItemsLimit: 12
+            OtherCategories: EXCLUDE
+          SmallMultiplesLimitConfiguration:
+            OtherCategories: EXCLUDE
+        Tooltip:
+          FieldBasedTooltip:
+            AggregationVisibility: HIDDEN
+            TooltipFields:
+            - FieldTooltipItem:
+                FieldId: inv-bar-tools-d
+                Label: Tool
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: inv-bar-tools-v
+                Label: Tool calls
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: inv-bar-tools-c
+                Label: Status
+                Visibility: VISIBLE
+            TooltipTitleType: PRIMARY_VALUE
+          SelectedTooltipType: DETAILED
+          TooltipVisibility: VISIBLE
+        ValueLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: call_count
+                DataSetIdentifier: devops_agent_tool_usage_view
+              FieldId: inv-bar-tools-v
+            CustomLabel: Tool calls
+      ColumnHierarchies: []
+      Subtitle:
+        FormatText:
+          PlainText: 'tool calls by status: succeeded, error or no result recorded'
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: |-
+            <visual-title>
+              <inline font-size="14px">Top Tools in Investigations</inline>
+            </visual-title>
+        Visibility: VISIBLE
+      VisualId: devops-agent_inv-bar-tools
 - ContentType: INTERACTIVE
   FilterControls:
   - CrossSheet:
@@ -5593,150 +5850,150 @@ Sheets:
           ElementId: ch-tb-top
           ElementType: TEXT_BOX
           RowIndex: 0
-          RowSpan: 3
+          RowSpan: 4
         - ColumnIndex: 0
           ColumnSpan: 6
           ElementId: chat-groupby-ctl
           ElementType: PARAMETER_CONTROL
-          RowIndex: 20
+          RowIndex: 21
           RowSpan: 13
         - ColumnIndex: 6
           ColumnSpan: 18
           ElementId: devops-agent_ch-bar-week
           ElementType: VISUAL
-          RowIndex: 20
+          RowIndex: 21
           RowSpan: 13
         - ColumnIndex: 24
           ColumnSpan: 12
           ElementId: devops-agent_ch-donut-group
           ElementType: VISUAL
-          RowIndex: 20
+          RowIndex: 21
           RowSpan: 13
         - ColumnIndex: 0
           ColumnSpan: 9
           ElementId: devops-agent_ch-donut-intent
           ElementType: VISUAL
-          RowIndex: 33
+          RowIndex: 34
           RowSpan: 10
         - ColumnIndex: 9
           ColumnSpan: 9
           ElementId: devops-agent_ch-donut-channel
           ElementType: VISUAL
-          RowIndex: 33
+          RowIndex: 34
           RowSpan: 10
         - ColumnIndex: 18
           ColumnSpan: 9
           ElementId: devops-agent_ch-donut-depth
           ElementType: VISUAL
-          RowIndex: 33
+          RowIndex: 34
           RowSpan: 10
         - ColumnIndex: 27
           ColumnSpan: 9
           ElementId: devops-agent_ch-donut-tools
           ElementType: VISUAL
-          RowIndex: 33
+          RowIndex: 34
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 18
           ElementId: devops-agent_ch-heat-when
           ElementType: VISUAL
-          RowIndex: 43
+          RowIndex: 44
           RowSpan: 10
         - ColumnIndex: 18
           ColumnSpan: 18
           ElementId: devops-agent_ch-bar-tools
           ElementType: VISUAL
-          RowIndex: 43
+          RowIndex: 44
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 12
           ElementId: devops-agent_ch-bar-aws
           ElementType: VISUAL
-          RowIndex: 53
+          RowIndex: 54
           RowSpan: 10
         - ColumnIndex: 12
           ColumnSpan: 12
           ElementId: devops-agent_ch-bar-skills
           ElementType: VISUAL
-          RowIndex: 53
+          RowIndex: 54
           RowSpan: 10
         - ColumnIndex: 24
           ColumnSpan: 12
           ElementId: devops-agent_ch-bar-agents
           ElementType: VISUAL
-          RowIndex: 53
+          RowIndex: 54
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 4
           ElementId: devops-agent_ch-kpi-chats
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 4
           RowSpan: 4
         - ColumnIndex: 4
           ColumnSpan: 4
           ElementId: devops-agent_ch-kpi-trend
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 4
           RowSpan: 4
         - ColumnIndex: 8
           ColumnSpan: 5
           ElementId: devops-agent_ch-kpi-spaces
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 4
           RowSpan: 4
         - ColumnIndex: 13
           ColumnSpan: 4
           ElementId: devops-agent_ch-kpi-msgs
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 4
           RowSpan: 4
         - ColumnIndex: 17
           ColumnSpan: 5
           ElementId: devops-agent_ch-kpi-tools
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 4
           RowSpan: 4
         - ColumnIndex: 27
           ColumnSpan: 5
           ElementId: devops-agent_ch-kpi-asked
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 4
           RowSpan: 4
         - ColumnIndex: 32
           ColumnSpan: 4
           ElementId: devops-agent_ch-kpi-min
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 4
           RowSpan: 4
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_ch-pivot-acct
           ElementType: VISUAL
-          RowIndex: 63
+          RowIndex: 64
           RowSpan: 14
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_ch-tbl-asked
           ElementType: VISUAL
-          RowIndex: 77
+          RowIndex: 78
           RowSpan: 11
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_ch-insight-intents
           ElementType: VISUAL
-          RowIndex: 7
+          RowIndex: 8
           RowSpan: 5
         - ColumnIndex: 22
           ColumnSpan: 5
           ElementId: devops-agent_ch-kpi-skills
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 4
           RowSpan: 4
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_ch-bar-actions
           ElementType: VISUAL
-          RowIndex: 12
+          RowIndex: 13
           RowSpan: 8
   Name: Chats
   ParameterControls:
@@ -5771,11 +6028,16 @@ Sheets:
       Type: SINGLE_SELECT
   SheetId: devops-agent_cf664b36-77a6-452e-9c19-d0976a25f7b1
   TextBoxes:
-  - Content: "<text-box>\n  &#128172;\n  <b>How do people use chat with the agent?</b>\n\
-      \  \_How your teams engage with the agent through chat: the conversations started,\
-      \ the time invested, and the work the agent carried out.\n  <b>Intent</b>\n\
-      \  \_groups chats by keywords in the first message. Click any chart to focus\
-      \ the sheet.\n</text-box>"
+  - Content: |-
+      <text-box>
+        <inline font-size="20px">
+        &#128172;
+        <b>How do people use chat with the agent?</b>
+         How your teams engage with the agent through chat: the conversations started, the time invested, and the work the agent carried out.
+        <b>Intent</b>
+         groups chats by keywords in the first message. Click any chart to focus the sheet.
+        </inline>
+      </text-box>
     SheetTextBoxId: ch-tb-top
   Visuals:
   - KPIVisual:
@@ -6031,7 +6293,7 @@ Sheets:
             CustomLabel: Group
         DataLabels:
           Overlap: DISABLE_OVERLAP
-          Visibility: HIDDEN
+          Visibility: VISIBLE
         FieldWells:
           BarChartAggregatedFieldWells:
             Category:
@@ -6065,6 +6327,9 @@ Sheets:
                         ThousandsSeparator:
                           Visibility: VISIBLE
         Legend:
+          Position: BOTTOM
+          Title:
+            Visibility: HIDDEN
           Visibility: VISIBLE
         Orientation: VERTICAL
         SortConfiguration:
@@ -6115,9 +6380,13 @@ Sheets:
         Visibility: HIDDEN
       Title:
         FormatText:
-          RichText: "<visual-title>\n  <inline font-size=\"14px\">Chats per Week by\_\
-            </inline>\n  <inline font-size=\"14px\">\n    <parameter>${ChatGroupBy}</parameter>\n\
-            \  </inline>\n</visual-title>"
+          RichText: |-
+            <visual-title>
+              <inline font-size="14px">Chats per Week by </inline>
+              <inline font-size="14px">
+                <parameter>${ChatGroupBy}</parameter>
+              </inline>
+            </visual-title>
         Visibility: VISIBLE
       VisualId: devops-agent_ch-bar-week
   - PieChartVisual:
@@ -6143,7 +6412,9 @@ Sheets:
               FieldId: ch-donut-group-d
             CustomLabel: Group
         DataLabels:
+          CategoryLabelVisibility: VISIBLE
           LabelContent: PERCENT
+          MeasureLabelVisibility: VISIBLE
           Overlap: DISABLE_OVERLAP
           Visibility: VISIBLE
         DonutOptions:
@@ -6214,9 +6485,13 @@ Sheets:
         Visibility: HIDDEN
       Title:
         FormatText:
-          RichText: "<visual-title>\n  <inline font-size=\"14px\">Chats by\_</inline>\n\
-            \  <inline font-size=\"14px\">\n    <parameter>${ChatGroupBy}</parameter>\n\
-            \  </inline>\n</visual-title>"
+          RichText: |-
+            <visual-title>
+              <inline font-size="14px">Chats by </inline>
+              <inline font-size="14px">
+                <parameter>${ChatGroupBy}</parameter>
+              </inline>
+            </visual-title>
         Visibility: VISIBLE
       VisualId: devops-agent_ch-donut-group
   - PieChartVisual:
@@ -6242,7 +6517,9 @@ Sheets:
               FieldId: ch-donut-intent-d
             CustomLabel: Intent
         DataLabels:
+          CategoryLabelVisibility: VISIBLE
           LabelContent: PERCENT
+          MeasureLabelVisibility: VISIBLE
           Overlap: DISABLE_OVERLAP
           Visibility: VISIBLE
         DonutOptions:
@@ -6342,7 +6619,9 @@ Sheets:
               FieldId: ch-donut-channel-d
             CustomLabel: Started by
         DataLabels:
+          CategoryLabelVisibility: VISIBLE
           LabelContent: PERCENT
+          MeasureLabelVisibility: VISIBLE
           Overlap: DISABLE_OVERLAP
           Visibility: VISIBLE
         DonutOptions:
@@ -6442,7 +6721,9 @@ Sheets:
               FieldId: ch-donut-depth-d
             CustomLabel: User messages
         DataLabels:
+          CategoryLabelVisibility: VISIBLE
           LabelContent: PERCENT
+          MeasureLabelVisibility: VISIBLE
           Overlap: DISABLE_OVERLAP
           Visibility: VISIBLE
         DonutOptions:
@@ -6542,7 +6823,9 @@ Sheets:
               FieldId: ch-donut-tools-d
             CustomLabel: Tool category
         DataLabels:
+          CategoryLabelVisibility: VISIBLE
           LabelContent: PERCENT
+          MeasureLabelVisibility: VISIBLE
           Overlap: DISABLE_OVERLAP
           Visibility: VISIBLE
         DonutOptions:
@@ -6568,7 +6851,7 @@ Sheets:
                   FormatConfiguration:
                     NumberDisplayFormatConfiguration:
                       DecimalPlacesConfiguration:
-                        DecimalPlaces: 1
+                        DecimalPlaces: 0
                       NumberScale: NONE
                       SeparatorConfiguration:
                         ThousandsSeparator:
@@ -6714,8 +6997,10 @@ Sheets:
         Visibility: HIDDEN
       Title:
         FormatText:
-          RichText: "<visual-title>\n  <inline font-size=\"14px\">When People Chat\
-            \ (weekday \xD7 hour, UTC)</inline>\n</visual-title>"
+          RichText: |-
+            <visual-title>
+              <inline font-size="14px">When People Chat (weekday × hour, UTC)</inline>
+            </visual-title>
         Visibility: VISIBLE
       VisualId: devops-agent_ch-heat-when
   - BarChartVisual:
@@ -6778,12 +7063,16 @@ Sheets:
                   FormatConfiguration:
                     NumberDisplayFormatConfiguration:
                       DecimalPlacesConfiguration:
-                        DecimalPlaces: 1
+                        DecimalPlaces: 0
                       NumberScale: NONE
                       SeparatorConfiguration:
                         ThousandsSeparator:
                           Visibility: VISIBLE
         Legend:
+          Position: BOTTOM
+          Title:
+            CustomLabel: Status
+            Visibility: VISIBLE
           Visibility: VISIBLE
         Orientation: HORIZONTAL
         SortConfiguration:
@@ -6897,12 +7186,16 @@ Sheets:
                   FormatConfiguration:
                     NumberDisplayFormatConfiguration:
                       DecimalPlacesConfiguration:
-                        DecimalPlaces: 1
+                        DecimalPlaces: 0
                       NumberScale: NONE
                       SeparatorConfiguration:
                         ThousandsSeparator:
                           Visibility: VISIBLE
         Legend:
+          Position: BOTTOM
+          Title:
+            CustomLabel: Status
+            Visibility: VISIBLE
           Visibility: VISIBLE
         Orientation: HORIZONTAL
         SortConfiguration:
@@ -7021,6 +7314,10 @@ Sheets:
                         ThousandsSeparator:
                           Visibility: VISIBLE
         Legend:
+          Position: BOTTOM
+          Title:
+            CustomLabel: Skill source
+            Visibility: VISIBLE
           Visibility: VISIBLE
         Orientation: HORIZONTAL
         SortConfiguration:
@@ -7139,6 +7436,10 @@ Sheets:
                         ThousandsSeparator:
                           Visibility: VISIBLE
         Legend:
+          Position: BOTTOM
+          Title:
+            CustomLabel: Intent
+            Visibility: VISIBLE
           Visibility: VISIBLE
         Orientation: HORIZONTAL
         SortConfiguration:
@@ -7254,7 +7555,7 @@ Sheets:
         FormatText:
           RichText: |-
             <visual-subtitle>
-              <inline font-size="11px">% change, last complete month vs the month before (value below = last complete month)</inline>
+              <inline font-size="11px">last complete month vs the month before</inline>
             </visual-subtitle>
         Visibility: VISIBLE
       Title:
@@ -7608,14 +7909,27 @@ Sheets:
                   DataSetIdentifier: devops_agent_chats_view
                 FieldId: devops-agent_ch-insight-intents-val
         CustomNarrative:
-          Narrative: "<narrative>\n  <inline font-size=\"19.2px\">Most common chat\
-            \ intents:</inline>\n  <br/>\n  <for level=\"block\" listExpression=\"\
-            Top.items\">\n    <ul>\n      <li>\n        <inline color=\"#fcd200\"\
-            >\n          <b>\n            <expression>Top.items[index].categoryValue.formattedValue</expression>\n\
-            \          </b>\n        </inline>\n        <inline color=\"#fcd200\"\
-            >\_with\_</inline>\n        <inline color=\"#fcd200\">\n          <expression>Top.items[index].metricValue.formattedValue</expression>\n\
-            \        </inline>\n        \_chats\n      </li>\n    </ul>\n  </for>\n\
-            </narrative>"
+          Narrative: |-
+            <narrative>
+              <inline font-size="19.2px">Most common chat intents:</inline>
+              <br/>
+              <for level="block" listExpression="Top.items">
+                <ul>
+                  <li>
+                    <inline color="#fcd200">
+                      <b>
+                        <expression>Top.items[index].categoryValue.formattedValue</expression>
+                      </b>
+                    </inline>
+                    <inline color="#fcd200"> with </inline>
+                    <inline color="#fcd200">
+                      <expression>Top.items[index].metricValue.formattedValue</expression>
+                    </inline>
+                     chats
+                  </li>
+                </ul>
+              </for>
+            </narrative>
       Subtitle:
         Visibility: HIDDEN
       Title:
