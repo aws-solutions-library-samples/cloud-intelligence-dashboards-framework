@@ -986,30 +986,6 @@ FilterGroups:
         - devops-agent_ch-bar-aws
   Status: ENABLED
 - CrossDataset: SINGLE_DATASET
-  FilterGroupId: fg-inv-latest-25
-  Filters:
-  - TopBottomFilter:
-      AggregationSortConfigurations:
-      - AggregationFunction:
-          DateAggregationFunction: MAX
-        Column:
-          ColumnName: created_at
-          DataSetIdentifier: devops_agent_task_summary_view
-        SortDirection: DESC
-      Column:
-        ColumnName: task_id
-        DataSetIdentifier: devops_agent_task_summary_view
-      FilterId: filter-inv-latest-25
-      Limit: 25
-  ScopeConfiguration:
-    SelectedSheets:
-      SheetVisualScopingConfigurations:
-      - Scope: SELECTED_VISUALS
-        SheetId: devops-agent_b9bbc751-6577-450a-9db8-32f9414297f7
-        VisualIds:
-        - devops-agent_inv-tbl-latest
-  Status: ENABLED
-- CrossDataset: SINGLE_DATASET
   FilterGroupId: fg-sum-complete-months
   Filters:
   - TimeRangeFilter:
@@ -3075,8 +3051,8 @@ Sheets:
           ColumnSpan: 18
           ElementId: devops-agent_inv-bar-err-tool
           ElementType: VISUAL
-          RowIndex: 56
-          RowSpan: 11
+          RowIndex: 67
+          RowSpan: 12
         - ColumnIndex: 18
           ColumnSpan: 18
           ElementId: devops-agent_inv-line-effort
@@ -3087,62 +3063,62 @@ Sheets:
           ColumnSpan: 36
           ElementId: inv-tb-out
           ElementType: TEXT_BOX
-          RowIndex: 79
+          RowIndex: 113
           RowSpan: 2
         - ColumnIndex: 0
           ColumnSpan: 14
           ElementId: devops-agent_inv-funnel
           ElementType: VISUAL
-          RowIndex: 81
+          RowIndex: 115
           RowSpan: 12
         - ColumnIndex: 14
           ColumnSpan: 22
           ElementId: devops-agent_inv-bar-hot
           ElementType: VISUAL
-          RowIndex: 81
+          RowIndex: 115
           RowSpan: 12
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_inv-tbl-mit
           ElementType: VISUAL
-          RowIndex: 93
+          RowIndex: 127
           RowSpan: 13
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: inv-tb-trail
           ElementType: TEXT_BOX
-          RowIndex: 106
+          RowIndex: 79
           RowSpan: 2
         - ColumnIndex: 0
           ColumnSpan: 12
           ElementId: fc-inv-investigation
           ElementType: FILTER_CONTROL
-          RowIndex: 108
+          RowIndex: 81
           RowSpan: 3
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_inv-tbl-latest
           ElementType: VISUAL
-          RowIndex: 111
+          RowIndex: 84
           RowSpan: 13
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_inv-pvt-trail
           ElementType: VISUAL
-          RowIndex: 124
+          RowIndex: 97
           RowSpan: 16
         - ColumnIndex: 0
-          ColumnSpan: 22
+          ColumnSpan: 18
           ElementId: devops-agent_inv-bar-tools
           ElementType: VISUAL
           RowIndex: 67
           RowSpan: 12
-        - ColumnIndex: 22
-          ColumnSpan: 14
+        - ColumnIndex: 18
+          ColumnSpan: 18
           ElementId: devops-agent_inv-bar-skills
           ElementType: VISUAL
-          RowIndex: 67
-          RowSpan: 12
+          RowIndex: 56
+          RowSpan: 11
   Name: Investigations
   ParameterControls:
   - List:
@@ -3448,14 +3424,14 @@ Sheets:
                 FormatConfiguration:
                   NumberDisplayFormatConfiguration:
                     DecimalPlacesConfiguration:
-                      DecimalPlaces: 0
+                      DecimalPlaces: 1
                     NumberScale: NONE
         KPIOptions:
           Comparison:
             ComparisonFormat:
               PercentageDisplayFormatConfiguration:
                 DecimalPlacesConfiguration:
-                  DecimalPlaces: 0
+                  DecimalPlaces: 1
             ComparisonMethod: PERCENT_DIFFERENCE
           PrimaryValueDisplayType: ACTUAL
           SecondaryValue:
@@ -5572,7 +5548,7 @@ Sheets:
         Visibility: VISIBLE
       Title:
         FormatText:
-          PlainText: Latest 25 Investigations
+          PlainText: All Investigations
         Visibility: VISIBLE
       VisualId: devops-agent_inv-tbl-latest
   - PivotTableVisual:

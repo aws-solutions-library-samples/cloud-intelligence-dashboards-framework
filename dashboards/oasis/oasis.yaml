@@ -732,9 +732,11 @@ datasets:
             - Name: cause_found_flag
               Type: INTEGER
             - Name: minutes_to_first_finding
-              Type: INTEGER
+              Type: DECIMAL
+              SubType: FLOAT
             - Name: minutes_to_conclusion
-              Type: INTEGER
+              Type: DECIMAL
+              SubType: FLOAT
             - Name: top_aws_service
               Type: STRING
             - Name: aws_services_touched
@@ -1308,8 +1310,8 @@ views:
       , j.first_user_message
       , NULLIF(rf.custom_agents_used, '') custom_agents_used
       , (CASE WHEN ((t.status = 'COMPLETED') AND (COALESCE(j.causes, 0) > 0)) THEN 1 ELSE 0 END) cause_found_flag
-      , date_diff('minute', t.created_at, j.first_finding_at) minutes_to_first_finding
-      , date_diff('minute', t.created_at, COALESCE(j.summary_at, (CASE WHEN (t.status = 'COMPLETED') THEN j.last_record_at END))) minutes_to_conclusion
+      , ROUND((date_diff('second', t.created_at, j.first_finding_at) / 6E1), 1) minutes_to_first_finding
+      , ROUND((date_diff('second', t.created_at, COALESCE(j.summary_at, (CASE WHEN (t.status = 'COMPLETED') THEN j.last_record_at END))) / 6E1), 1) minutes_to_conclusion
       , COALESCE(v.top_aws_service, 'none') top_aws_service
       , COALESCE(v.aws_services_touched, 0) aws_services_touched
       , COALESCE(k.skills_used, 0) skills_used
