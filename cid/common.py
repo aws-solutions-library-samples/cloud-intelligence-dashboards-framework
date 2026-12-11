@@ -476,7 +476,7 @@ class Cid(AgentCommands):
             elif isinstance(value, dict):
                 params[key] = value.get('value')
                 while params[key] is None:
-                    if value.get('silentDefault') is not None and get_parameters().get(key) is None:
+                    if value.get('silentDefault') is not None and not get_parameters().get((prefix + key).replace('_', '-')):
                         params[key] = value.get('silentDefault')
                     else:
                         params[key] = get_parameter(
