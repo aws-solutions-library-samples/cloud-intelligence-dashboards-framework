@@ -1067,7 +1067,7 @@ views:
       , COALESCE(j.chat_title, t.title, '(no title)') chat_name
       , substr(regexp_replace(COALESCE(j.first_user_message, ''), '\s+', ' '), 1, 300) chat_first_message
       , hour(t.created_at) hour_of_day
-      , regexp_extract(j.release_decision, 'Aggregation: (\w+)', 1) release_verdict
+      , trim(regexp_extract(j.release_decision, 'Aggregation: ([^(]+)', 1)) release_verdict
       , CAST(regexp_extract(j.release_decision, '\((\d+) risks?\)', 1) AS integer) release_risks
       , concat(concat(CAST(day_of_week(t.created_at) AS varchar), ' '), date_format(t.created_at, '%a')) weekday
       , NULLIF(rf.custom_agents_used, '') custom_agents_used

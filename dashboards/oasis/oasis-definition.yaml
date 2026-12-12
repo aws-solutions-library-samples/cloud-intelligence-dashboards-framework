@@ -411,21 +411,24 @@ CalculatedFields:
     / sum({call_count}), 0)
   Name: Error rate
 - DataSetIdentifier: devops_agent_task_summary_view
-  Expression: '{inv_cause_found_rate}'
+  Expression: sum({cause_found_flag})
   Name: Cause identified
 - DataSetIdentifier: devops_agent_task_summary_view
-  Expression: '{inv_not_passed_rate}'
+  Expression: sum({failed_flag})
   Name: Canceled or failed
 - DataSetIdentifier: devops_agent_task_summary_view
-  Expression: '{inv_from_recommendation_rate}'
+  Expression: sum({inv_from_recommendation_flag})
   Name: Started from a recommendation
 - DataSetIdentifier: devops_agent_task_summary_view
-  Expression: ifelse(isNull({release_verdict}), 'No verdict recorded', {release_verdict}
-    = 'BLOCK', 'Block', {release_verdict} = 'Deploy', 'Deploy', {release_verdict})
+  Expression: ifelse(isNull({release_verdict}), 'No verdict recorded', toUpper({release_verdict})
+    = 'BLOCK', 'Block', {release_verdict})
   Name: release_verdict_label
 - DataSetIdentifier: devops_agent_task_summary_view
   Expression: '{release_risks}'
   Name: Risks per review
+- DataSetIdentifier: devops_agent_task_summary_view
+  Expression: sum({Started})
+  Name: Investigations started
 ColumnConfigurations:
 - Column:
     ColumnName: evaluation_hours
@@ -1298,180 +1301,180 @@ Sheets:
           ElementId: sum-tb-top
           ElementType: TEXT_BOX
           RowIndex: 0
-          RowSpan: 3
+          RowSpan: 2
         - ColumnIndex: 0
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-2m
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 2
           RowSpan: 4
         - ColumnIndex: 6
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-1m
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 2
           RowSpan: 4
         - ColumnIndex: 12
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-0m
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 2
           RowSpan: 4
         - ColumnIndex: 18
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-trend
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 2
           RowSpan: 4
         - ColumnIndex: 24
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-accounts
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 2
           RowSpan: 4
         - ColumnIndex: 30
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-spaces
           ElementType: VISUAL
-          RowIndex: 3
+          RowIndex: 2
           RowSpan: 4
         - ColumnIndex: 0
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-inv
           ElementType: VISUAL
-          RowIndex: 7
+          RowIndex: 6
           RowSpan: 4
         - ColumnIndex: 6
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-inv-find
           ElementType: VISUAL
-          RowIndex: 7
+          RowIndex: 6
           RowSpan: 4
         - ColumnIndex: 12
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-hours
           ElementType: VISUAL
-          RowIndex: 7
+          RowIndex: 6
           RowSpan: 4
         - ColumnIndex: 18
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-hours-trend
           ElementType: VISUAL
-          RowIndex: 7
+          RowIndex: 6
           RowSpan: 4
         - ColumnIndex: 24
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-billed
           ElementType: VISUAL
-          RowIndex: 7
+          RowIndex: 6
           RowSpan: 4
         - ColumnIndex: 30
           ColumnSpan: 6
           ElementId: devops-agent_sum-kpi-notpassed
           ElementType: VISUAL
-          RowIndex: 7
+          RowIndex: 6
           RowSpan: 4
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: sum-tb-group
           ElementType: TEXT_BOX
-          RowIndex: 11
+          RowIndex: 10
           RowSpan: 2
         - ColumnIndex: 0
           ColumnSpan: 6
           ElementId: sum-groupby-ctl
           ElementType: PARAMETER_CONTROL
-          RowIndex: 13
+          RowIndex: 12
           RowSpan: 12
         - ColumnIndex: 6
           ColumnSpan: 15
           ElementId: devops-agent_sum-bar-tasks-month
           ElementType: VISUAL
-          RowIndex: 13
+          RowIndex: 12
           RowSpan: 12
         - ColumnIndex: 21
           ColumnSpan: 15
           ElementId: devops-agent_sum-bar-hours-month
           ElementType: VISUAL
-          RowIndex: 13
+          RowIndex: 12
           RowSpan: 12
         - ColumnIndex: 0
           ColumnSpan: 12
           ElementId: devops-agent_sum-donut-group
           ElementType: VISUAL
-          RowIndex: 25
+          RowIndex: 24
           RowSpan: 10
         - ColumnIndex: 12
           ColumnSpan: 12
           ElementId: devops-agent_sum-cloud-spaces
           ElementType: VISUAL
-          RowIndex: 25
+          RowIndex: 24
           RowSpan: 10
         - ColumnIndex: 24
           ColumnSpan: 12
           ElementId: devops-agent_f146f56a-ba84-4c8a-b8dd-711e38089b24
           ElementType: VISUAL
-          RowIndex: 25
+          RowIndex: 24
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: sum-tb-top10
           ElementType: TEXT_BOX
-          RowIndex: 35
+          RowIndex: 34
           RowSpan: 2
         - ColumnIndex: 0
           ColumnSpan: 18
           ElementId: devops-agent_sum-bar-top-accounts
           ElementType: VISUAL
-          RowIndex: 37
+          RowIndex: 36
           RowSpan: 10
         - ColumnIndex: 18
           ColumnSpan: 18
           ElementId: devops-agent_sum-bar-top-spaces
           ElementType: VISUAL
-          RowIndex: 37
+          RowIndex: 36
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_sum-pivot-mom
           ElementType: VISUAL
-          RowIndex: 47
+          RowIndex: 46
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: sum-tb-tools
           ElementType: TEXT_BOX
-          RowIndex: 57
+          RowIndex: 56
           RowSpan: 2
         - ColumnIndex: 0
           ColumnSpan: 18
           ElementId: devops-agent_sum-bar-tool-errors
           ElementType: VISUAL
-          RowIndex: 59
+          RowIndex: 58
           RowSpan: 11
         - ColumnIndex: 18
           ColumnSpan: 18
           ElementId: devops-agent_sum-line-tool-errors
           ElementType: VISUAL
-          RowIndex: 59
+          RowIndex: 58
           RowSpan: 11
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: sum-tb-release
           ElementType: TEXT_BOX
-          RowIndex: 70
+          RowIndex: 69
           RowSpan: 2
         - ColumnIndex: 0
-          ColumnSpan: 16
+          ColumnSpan: 12
           ElementId: devops-agent_sum-bar-release-week
           ElementType: VISUAL
-          RowIndex: 72
+          RowIndex: 71
           RowSpan: 11
-        - ColumnIndex: 16
-          ColumnSpan: 20
+        - ColumnIndex: 12
+          ColumnSpan: 24
           ElementId: devops-agent_sum-bar-release-target
           ElementType: VISUAL
-          RowIndex: 72
+          RowIndex: 71
           RowSpan: 11
   Name: Executive Summary
   ParameterControls:
@@ -1506,14 +1509,8 @@ Sheets:
       <text-box>
         <inline font-size="16px">
         &#129302;
-        <b>How much is AWS Ops Agent used across the organization?</b>
-         An
-        <b>agent run</b>
-         is one piece of work started by your users or integrations: an investigation, an evaluation, a code change risk analysis, a custom agent run or a chat. Background system learning and grader runs are not billed and are not counted on this sheet; their hours appear in Usage Hours. This sheet shows the agent runs, the accounts and Agent Spaces using the agent, and the hours it worked.
-        <b>Active Agent Hours</b>
-         are the hours the agent spent working, measured from the activity recorded in each run. Code change risk analysis (formerly release readiness review) is free until February 2, 2027, so Active Agent Hours can be higher than Billed Hours.
-        <b>Billed Hours</b>
-         are the hours AWS reports for the current month. Investigations, evaluations and on-demand runs are the priced categories; system learning and grader hours are not on the pricing page, so they are left out. Billed Hours and Usage Hours are account-level totals summed across regions; the Agent Space and Run Type filters do not apply to them.
+        <b>How much is AWS Ops Agent used across the organization?</b>&#160;An
+        <b>agent run</b>&#160;is an investigation, evaluation, code change risk analysis, custom agent run or chat started by your users or integrations; background system learning and grader runs are left out. <b>Active Agent Hours</b>&#160;are measured from each run's activity. <b>Billed Hours</b>&#160;are the priced hours AWS reports per account; code change risk analysis is free until February 2, 2027.
         </inline>
       </text-box>
     SheetTextBoxId: sum-tb-top
@@ -3484,6 +3481,8 @@ Sheets:
             TooltipTitleType: PRIMARY_VALUE
           SelectedTooltipType: DETAILED
           TooltipVisibility: VISIBLE
+        ValueAxis:
+          AxisOffset: 380px
         ValueLabelOptions:
           AxisLabelOptions:
           - ApplyTo:
@@ -6763,46 +6762,76 @@ Sheets:
             </visual-title>
         Visibility: VISIBLE
       VisualId: devops-agent_inv-line-ttc
-  - LineChartVisual:
+  - BarChartVisual:
       Actions: []
       ChartConfiguration:
+        BarsArrangement: CLUSTERED
+        CategoryLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column: &id008
+                ColumnName: created_at
+                DataSetIdentifier: devops_agent_task_summary_view
+              FieldId: devops-agent_inv-line-rates-d
+            CustomLabel: Month
         DataLabels:
           Overlap: DISABLE_OVERLAP
           Visibility: VISIBLE
         FieldWells:
-          LineChartAggregatedFieldWells:
+          BarChartAggregatedFieldWells:
             Category:
             - DateDimensionField:
-                Column: &id008
-                  ColumnName: created_at
-                  DataSetIdentifier: devops_agent_task_summary_view
+                Column: *id008
                 DateGranularity: MONTH
                 FieldId: devops-agent_inv-line-rates-d
             Colors: []
             Values:
             - NumericalMeasureField:
                 Column:
-                  ColumnName: Cause identified
+                  ColumnName: Investigations started
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: devops-agent_inv-line-rates-v0
-                FormatConfiguration: *id001
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
+            - NumericalMeasureField:
+                Column:
+                  ColumnName: Cause identified
+                  DataSetIdentifier: devops_agent_task_summary_view
+                FieldId: devops-agent_inv-line-rates-v1
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
             - NumericalMeasureField:
                 Column:
                   ColumnName: Canceled or failed
                   DataSetIdentifier: devops_agent_task_summary_view
-                FieldId: devops-agent_inv-line-rates-v1
-                FormatConfiguration: *id001
+                FieldId: devops-agent_inv-line-rates-v2
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
             - NumericalMeasureField:
                 Column:
                   ColumnName: Started from a recommendation
                   DataSetIdentifier: devops_agent_task_summary_view
-                FieldId: devops-agent_inv-line-rates-v2
-                FormatConfiguration: *id001
+                FieldId: devops-agent_inv-line-rates-v3
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
         Legend:
           Position: BOTTOM
           Title:
             Visibility: HIDDEN
           Visibility: VISIBLE
+        Orientation: VERTICAL
         SortConfiguration:
           CategorySort:
           - FieldSort:
@@ -6818,38 +6847,35 @@ Sheets:
                 Visibility: VISIBLE
             - FieldTooltipItem:
                 FieldId: devops-agent_inv-line-rates-v0
-                Label: Cause identified
+                Label: Investigations started
                 Visibility: VISIBLE
             - FieldTooltipItem:
                 FieldId: devops-agent_inv-line-rates-v1
-                Label: Canceled or failed
+                Label: Cause identified
                 Visibility: VISIBLE
             - FieldTooltipItem:
                 FieldId: devops-agent_inv-line-rates-v2
+                Label: Canceled or failed
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: devops-agent_inv-line-rates-v3
                 Label: Started from a recommendation
                 Visibility: VISIBLE
             TooltipTitleType: PRIMARY_VALUE
           SelectedTooltipType: DETAILED
           TooltipVisibility: VISIBLE
-        Type: LINE
-        XAxisLabelOptions:
-          AxisLabelOptions:
-          - ApplyTo:
-              Column: *id008
-              FieldId: devops-agent_inv-line-rates-d
-            CustomLabel: Month
       Subtitle:
         FormatText:
           RichText: |-
             <visual-subtitle>
-              <inline font-size="11px">cause identified (of passed), canceled or failed (of finished), started from a recommendation</inline>
+              <inline font-size="11px">investigations started, with the cause identified, canceled or failed, and started from a recommendation</inline>
             </visual-subtitle>
         Visibility: VISIBLE
       Title:
         FormatText:
           RichText: |-
             <visual-title>
-              <inline font-size="14px">Investigation Rates per Month</inline>
+              <inline font-size="14px">Investigation Outcomes per Month</inline>
             </visual-title>
         Visibility: VISIBLE
       VisualId: devops-agent_inv-line-rates
@@ -6891,73 +6917,73 @@ Sheets:
           ColumnSpan: 6
           ElementId: chat-groupby-ctl
           ElementType: PARAMETER_CONTROL
-          RowIndex: 19
+          RowIndex: 11
           RowSpan: 13
         - ColumnIndex: 6
           ColumnSpan: 18
           ElementId: devops-agent_ch-bar-week
           ElementType: VISUAL
-          RowIndex: 19
+          RowIndex: 11
           RowSpan: 13
         - ColumnIndex: 24
           ColumnSpan: 12
           ElementId: devops-agent_ch-donut-group
           ElementType: VISUAL
-          RowIndex: 19
+          RowIndex: 11
           RowSpan: 13
         - ColumnIndex: 0
           ColumnSpan: 9
           ElementId: devops-agent_ch-donut-intent
           ElementType: VISUAL
-          RowIndex: 32
+          RowIndex: 24
           RowSpan: 10
         - ColumnIndex: 9
           ColumnSpan: 9
           ElementId: devops-agent_ch-donut-channel
           ElementType: VISUAL
-          RowIndex: 32
+          RowIndex: 24
           RowSpan: 10
         - ColumnIndex: 18
           ColumnSpan: 9
           ElementId: devops-agent_ch-donut-depth
           ElementType: VISUAL
-          RowIndex: 32
+          RowIndex: 24
           RowSpan: 10
         - ColumnIndex: 27
           ColumnSpan: 9
           ElementId: devops-agent_ch-donut-tools
           ElementType: VISUAL
-          RowIndex: 32
+          RowIndex: 24
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 18
           ElementId: devops-agent_ch-heat-when
           ElementType: VISUAL
-          RowIndex: 52
+          RowIndex: 44
           RowSpan: 10
         - ColumnIndex: 18
           ColumnSpan: 18
           ElementId: devops-agent_ch-bar-tools
           ElementType: VISUAL
-          RowIndex: 52
+          RowIndex: 44
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 12
           ElementId: devops-agent_ch-bar-aws
           ElementType: VISUAL
-          RowIndex: 62
+          RowIndex: 54
           RowSpan: 10
         - ColumnIndex: 12
           ColumnSpan: 12
           ElementId: devops-agent_ch-bar-skills
           ElementType: VISUAL
-          RowIndex: 62
+          RowIndex: 54
           RowSpan: 10
         - ColumnIndex: 24
           ColumnSpan: 12
           ElementId: devops-agent_ch-bar-agents
           ElementType: VISUAL
-          RowIndex: 62
+          RowIndex: 54
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 4
@@ -7005,13 +7031,13 @@ Sheets:
           ColumnSpan: 36
           ElementId: devops-agent_ch-pivot-acct
           ElementType: VISUAL
-          RowIndex: 72
+          RowIndex: 64
           RowSpan: 14
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_ch-tbl-asked
           ElementType: VISUAL
-          RowIndex: 86
+          RowIndex: 78
           RowSpan: 11
         - ColumnIndex: 0
           ColumnSpan: 36
@@ -7025,17 +7051,17 @@ Sheets:
           ElementType: VISUAL
           RowIndex: 2
           RowSpan: 4
-        - ColumnIndex: 0
-          ColumnSpan: 36
+        - ColumnIndex: 24
+          ColumnSpan: 12
           ElementId: devops-agent_ch-bar-actions
           ElementType: VISUAL
-          RowIndex: 11
-          RowSpan: 8
+          RowIndex: 34
+          RowSpan: 10
         - ColumnIndex: 0
-          ColumnSpan: 36
+          ColumnSpan: 24
           ElementId: devops-agent_ch-bar-tools-week
           ElementType: VISUAL
-          RowIndex: 42
+          RowIndex: 34
           RowSpan: 10
   Name: Chats
   ParameterControls:
@@ -8634,7 +8660,7 @@ Sheets:
       ChartConfiguration:
         FieldOptions:
           CollapseStateOptions:
-          - State: COLLAPSED
+          - State: EXPANDED
             Target:
               FieldId: ch-pivot-acct-r-account_name
           - State: COLLAPSED
