@@ -664,6 +664,10 @@ datasets:
               Type: INTEGER
             - Name: weekday
               Type: STRING
+            - Name: release_verdict
+              Type: STRING
+            - Name: release_risks
+              Type: INTEGER
         2ac9dd6c-4f35-4466-aead-d4184d3be8fb:
           RelationalTable:
             DataSourceArn: ${athena_datasource_arn}
@@ -746,6 +750,8 @@ datasets:
               - chat_first_message
               - hour_of_day
               - weekday
+              - release_verdict
+              - release_risks
               - account_name
           Source:
             JoinInstruction:
@@ -938,6 +944,7 @@ views:
          , COUNT_IF(((record_type = 'message') AND (message_role = 'user') AND (text_preview IS NOT NULL))) user_messages
          , COUNT_IF((record_type = 'final_response')) agent_responses
          , MAX((CASE WHEN (record_type = 'chat_title') THEN title END)) chat_title
+         , max_by((CASE WHEN (record_type = 'aggregation_decision') THEN text_preview END), (CASE WHEN (record_type = 'aggregation_decision') THEN created_at END)) release_decision
          , max_by((CASE WHEN ((record_type = 'finding') AND (finding_type = 'Root cause')) THEN title END), (CASE WHEN ((record_type = 'finding') AND (finding_type = 'Root cause')) THEN created_at END)) root_cause_title
          , max_by((CASE WHEN ((record_type = 'finding') AND (finding_type = 'Cause')) THEN title END), (CASE WHEN ((record_type = 'finding') AND (finding_type = 'Cause')) THEN created_at END)) other_cause_title
          , MIN_BY((CASE WHEN ((record_type = 'message') AND (message_role = 'user')) THEN text_preview END), (CASE WHEN ((record_type = 'message') AND (message_role = 'user') AND (text_preview IS NOT NULL)) THEN created_at END)) first_user_message
@@ -1060,6 +1067,8 @@ views:
       , COALESCE(j.chat_title, t.title, '(no title)') chat_name
       , substr(regexp_replace(COALESCE(j.first_user_message, ''), '\s+', ' '), 1, 300) chat_first_message
       , hour(t.created_at) hour_of_day
+      , regexp_extract(j.release_decision, 'Aggregation: (\w+)', 1) release_verdict
+      , CAST(regexp_extract(j.release_decision, '\((\d+) risks?\)', 1) AS integer) release_risks
       , concat(concat(CAST(day_of_week(t.created_at) AS varchar), ' '), date_format(t.created_at, '%a')) weekday
       , NULLIF(rf.custom_agents_used, '') custom_agents_used
       , (CASE WHEN ((t.status = 'COMPLETED') AND (COALESCE(j.causes, 0) > 0)) THEN 1 ELSE 0 END) cause_found_flag
