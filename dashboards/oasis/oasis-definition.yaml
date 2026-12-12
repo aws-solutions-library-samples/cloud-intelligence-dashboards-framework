@@ -3155,6 +3155,8 @@ Sheets:
             TooltipTitleType: PRIMARY_VALUE
           SelectedTooltipType: DETAILED
           TooltipVisibility: VISIBLE
+        ValueAxis:
+          AxisOffset: 240px
         ValueLabelOptions:
           AxisLabelOptions:
           - ApplyTo:
@@ -3686,13 +3688,13 @@ Sheets:
           RowIndex: 122
           RowSpan: 2
         - ColumnIndex: 0
-          ColumnSpan: 14
+          ColumnSpan: 10
           ElementId: devops-agent_inv-funnel
           ElementType: VISUAL
           RowIndex: 124
           RowSpan: 12
-        - ColumnIndex: 14
-          ColumnSpan: 22
+        - ColumnIndex: 10
+          ColumnSpan: 26
           ElementId: devops-agent_inv-bar-hot
           ElementType: VISUAL
           RowIndex: 124
@@ -4878,6 +4880,8 @@ Sheets:
             TooltipTitleType: PRIMARY_VALUE
           SelectedTooltipType: DETAILED
           TooltipVisibility: VISIBLE
+        ValueAxis:
+          AxisOffset: 210px
         ValueLabelOptions:
           AxisLabelOptions:
           - ApplyTo:
@@ -5006,6 +5010,8 @@ Sheets:
             TooltipTitleType: PRIMARY_VALUE
           SelectedTooltipType: DETAILED
           TooltipVisibility: VISIBLE
+        ValueAxis:
+          AxisOffset: 320px
         ValueLabelOptions:
           AxisLabelOptions:
           - ApplyTo:
@@ -5129,6 +5135,7 @@ Sheets:
           SelectedTooltipType: DETAILED
           TooltipVisibility: VISIBLE
         ValueAxis:
+          AxisOffset: 230px
           TickLabelOptions:
             LabelOptions:
               Visibility: HIDDEN
@@ -5412,6 +5419,8 @@ Sheets:
             TooltipTitleType: PRIMARY_VALUE
           SelectedTooltipType: DETAILED
           TooltipVisibility: VISIBLE
+        ValueAxis:
+          AxisOffset: 220px
         ValueLabelOptions:
           AxisLabelOptions:
           - ApplyTo:
@@ -5616,28 +5625,38 @@ Sheets:
             </visual-title>
         Visibility: VISIBLE
       VisualId: devops-agent_inv-line-effort
-  - BarChartVisual:
+  - PivotTableVisual:
       Actions: []
       ChartConfiguration:
-        BarsArrangement: CLUSTERED
-        CategoryAxis:
-          TickLabelOptions:
-            LabelOptions:
-              Visibility: HIDDEN
-        CategoryLabelOptions:
-          Visibility: HIDDEN
-        DataLabels:
-          Overlap: DISABLE_OVERLAP
-          Visibility: VISIBLE
+        FieldOptions:
+          DataPathOptions:
+          - DataPathList:
+            - DataPathType:
+                PivotTableDataPathType: MULTIPLE_ROW_METRICS_COLUMN
+            Width: 300px
+          SelectedFieldOptions:
+          - CustomLabel: Started
+            FieldId: inv-funnel-s0
+            Visibility: VISIBLE
+          - CustomLabel: Gathered evidence (tool calls)
+            FieldId: inv-funnel-s1
+            Visibility: VISIBLE
+          - CustomLabel: Recorded observations
+            FieldId: inv-funnel-s2
+            Visibility: VISIBLE
+          - CustomLabel: Produced findings
+            FieldId: inv-funnel-s3
+            Visibility: VISIBLE
+          - CustomLabel: Identified root cause
+            FieldId: inv-funnel-s4
+            Visibility: VISIBLE
+          - CustomLabel: Proposed a mitigation
+            FieldId: inv-funnel-s5
+            Visibility: VISIBLE
         FieldWells:
-          BarChartAggregatedFieldWells:
-            Category:
-            - CategoricalDimensionField:
-                Column:
-                  ColumnName: funnel_group
-                  DataSetIdentifier: devops_agent_task_summary_view
-                FieldId: inv-funnel-d
-            Colors: []
+          PivotTableAggregatedFieldWells:
+            Columns: []
+            Rows: []
             Values:
             - NumericalMeasureField:
                 AggregationFunction:
@@ -5695,46 +5714,27 @@ Sheets:
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: inv-funnel-s5
                 FormatConfiguration: *id005
-        Legend:
-          Position: BOTTOM
-          Title:
-            Visibility: HIDDEN
-          Visibility: VISIBLE
-        Orientation: HORIZONTAL
-        Tooltip:
-          FieldBasedTooltip:
-            AggregationVisibility: HIDDEN
-            TooltipFields:
-            - FieldTooltipItem:
-                FieldId: inv-funnel-s0
-                Label: Started
-                Visibility: VISIBLE
-            - FieldTooltipItem:
-                FieldId: inv-funnel-s1
-                Label: Gathered evidence (tool calls)
-                Visibility: VISIBLE
-            - FieldTooltipItem:
-                FieldId: inv-funnel-s2
-                Label: Recorded observations
-                Visibility: VISIBLE
-            - FieldTooltipItem:
-                FieldId: inv-funnel-s3
-                Label: Produced findings
-                Visibility: VISIBLE
-            - FieldTooltipItem:
-                FieldId: inv-funnel-s4
-                Label: Identified root cause
-                Visibility: VISIBLE
-            - FieldTooltipItem:
-                FieldId: inv-funnel-s5
-                Label: Proposed a mitigation
-                Visibility: VISIBLE
-            TooltipTitleType: PRIMARY_VALUE
-          SelectedTooltipType: DETAILED
-          TooltipVisibility: VISIBLE
-      ColumnHierarchies: []
+        TableOptions:
+          CellStyle:
+            FontConfiguration:
+              FontSize:
+                Relative: LARGE
+            Height: 36
+          DefaultCellWidth: 120px
+          MetricPlacement: ROW
+          RowHeaderStyle:
+            FontConfiguration:
+              FontSize:
+                Relative: LARGE
+            TextWrap: WRAP
+        TotalOptions: {}
       Subtitle:
-        Visibility: HIDDEN
+        FormatText:
+          RichText: |-
+            <visual-subtitle>
+              <inline font-size="11px">investigations that reached each stage</inline>
+            </visual-subtitle>
+        Visibility: VISIBLE
       Title:
         FormatText:
           RichText: |-
@@ -5846,6 +5846,8 @@ Sheets:
             TooltipTitleType: PRIMARY_VALUE
           SelectedTooltipType: DETAILED
           TooltipVisibility: VISIBLE
+        ValueAxis:
+          AxisOffset: 200px
         ValueLabelOptions:
           AxisLabelOptions:
           - ApplyTo:
@@ -6495,6 +6497,8 @@ Sheets:
             TooltipTitleType: PRIMARY_VALUE
           SelectedTooltipType: DETAILED
           TooltipVisibility: VISIBLE
+        ValueAxis:
+          AxisOffset: 210px
         ValueLabelOptions:
           AxisLabelOptions:
           - ApplyTo:
@@ -6620,6 +6624,8 @@ Sheets:
             TooltipTitleType: PRIMARY_VALUE
           SelectedTooltipType: DETAILED
           TooltipVisibility: VISIBLE
+        ValueAxis:
+          AxisOffset: 200px
         ValueLabelOptions:
           AxisLabelOptions:
           - ApplyTo:
@@ -8182,6 +8188,8 @@ Sheets:
             TooltipTitleType: PRIMARY_VALUE
           SelectedTooltipType: DETAILED
           TooltipVisibility: VISIBLE
+        ValueAxis:
+          AxisOffset: 190px
         ValueLabelOptions:
           AxisLabelOptions:
           - ApplyTo:
@@ -8429,6 +8437,8 @@ Sheets:
             TooltipTitleType: PRIMARY_VALUE
           SelectedTooltipType: DETAILED
           TooltipVisibility: VISIBLE
+        ValueAxis:
+          AxisOffset: 220px
         ValueLabelOptions:
           AxisLabelOptions:
           - ApplyTo:
@@ -9123,6 +9133,8 @@ Sheets:
             TooltipTitleType: PRIMARY_VALUE
           SelectedTooltipType: DETAILED
           TooltipVisibility: VISIBLE
+        ValueAxis:
+          AxisOffset: 200px
         ValueLabelOptions:
           AxisLabelOptions:
           - ApplyTo:
