@@ -429,6 +429,10 @@ CalculatedFields:
 - DataSetIdentifier: devops_agent_task_summary_view
   Expression: sum({Started})
   Name: Investigations started
+- DataSetIdentifier: devops_agent_task_summary_view
+  Expression: ifelse(${SummaryMeasure} = 'Active Agent Hours', round(sum({active_hours}),
+    1), distinct_count({task_id}))
+  Name: sum_measure
 ColumnConfigurations:
 - Column:
     ColumnName: evaluation_hours
@@ -866,6 +870,7 @@ FilterGroups:
         - devops-agent_ch-bar-actions
         - devops-agent_ch-bar-skills
         - devops-agent_ch-bar-tools-week
+        - devops-agent_ch-bar-err-tool
   Status: ENABLED
 - CrossDataset: SINGLE_DATASET
   FilterGroupId: fg-chat-actions-only
@@ -1231,6 +1236,27 @@ FilterGroups:
         - devops-agent_sum-bar-release-week
         - devops-agent_sum-bar-release-target
   Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: fg-chat-tool-errors-only
+  Filters:
+  - CategoryFilter:
+      Column:
+        ColumnName: error_group
+        DataSetIdentifier: devops_agent_tool_usage_view
+      Configuration:
+        CustomFilterConfiguration:
+          CategoryValue: ''
+          MatchOperator: DOES_NOT_EQUAL
+          NullOption: NON_NULLS_ONLY
+      FilterId: filter-chat-tool-errors-only
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: devops-agent_cf664b36-77a6-452e-9c19-d0976a25f7b1
+        VisualIds:
+        - devops-agent_ch-bar-err-tool
+  Status: ENABLED
 ParameterDeclarations:
 - StringParameterDeclaration:
     DefaultValues:
@@ -1261,6 +1287,14 @@ ParameterDeclarations:
       StaticValues:
       - Run Type
     Name: SummaryGroupBy
+    ParameterValueType: SINGLE_VALUED
+    ValueWhenUnset:
+      ValueWhenUnsetOption: RECOMMENDED_VALUE
+- StringParameterDeclaration:
+    DefaultValues:
+      StaticValues:
+      - Agent Runs
+    Name: SummaryMeasure
     ParameterValueType: SINGLE_VALUED
     ValueWhenUnset:
       ValueWhenUnsetOption: RECOMMENDED_VALUE
@@ -1385,33 +1419,27 @@ Sheets:
           ElementId: sum-groupby-ctl
           ElementType: PARAMETER_CONTROL
           RowIndex: 12
-          RowSpan: 12
+          RowSpan: 7
         - ColumnIndex: 6
-          ColumnSpan: 15
+          ColumnSpan: 18
           ElementId: devops-agent_sum-bar-tasks-month
           ElementType: VISUAL
           RowIndex: 12
           RowSpan: 12
-        - ColumnIndex: 21
-          ColumnSpan: 15
-          ElementId: devops-agent_sum-bar-hours-month
+        - ColumnIndex: 24
+          ColumnSpan: 12
+          ElementId: devops-agent_sum-donut-group
           ElementType: VISUAL
           RowIndex: 12
           RowSpan: 12
         - ColumnIndex: 0
-          ColumnSpan: 12
-          ElementId: devops-agent_sum-donut-group
-          ElementType: VISUAL
-          RowIndex: 24
-          RowSpan: 10
-        - ColumnIndex: 12
-          ColumnSpan: 12
+          ColumnSpan: 18
           ElementId: devops-agent_sum-cloud-spaces
           ElementType: VISUAL
           RowIndex: 24
           RowSpan: 10
-        - ColumnIndex: 24
-          ColumnSpan: 12
+        - ColumnIndex: 18
+          ColumnSpan: 18
           ElementId: devops-agent_f146f56a-ba84-4c8a-b8dd-711e38089b24
           ElementType: VISUAL
           RowIndex: 24
@@ -1476,6 +1504,12 @@ Sheets:
           ElementType: VISUAL
           RowIndex: 71
           RowSpan: 11
+        - ColumnIndex: 0
+          ColumnSpan: 6
+          ElementId: sum-measure-ctl
+          ElementType: PARAMETER_CONTROL
+          RowIndex: 19
+          RowSpan: 5
   Name: Executive Summary
   ParameterControls:
   - List:
@@ -1503,6 +1537,27 @@ Sheets:
       SourceParameterName: SummaryGroupBy
       Title: Group by
       Type: SINGLE_SELECT
+  - List:
+      DisplayOptions:
+        InfoIconLabelOptions:
+          Visibility: HIDDEN
+        SearchOptions:
+          Visibility: HIDDEN
+        SelectAllOptions:
+          Visibility: HIDDEN
+        TitleOptions:
+          FontConfiguration:
+            FontSize:
+              Relative: MEDIUM
+          Visibility: VISIBLE
+      ParameterControlId: sum-measure-ctl
+      SelectableValues:
+        Values:
+        - Agent Runs
+        - Active Agent Hours
+      SourceParameterName: SummaryMeasure
+      Title: Show
+      Type: SINGLE_SELECT
   SheetId: devops-agent_fca207ce-26e3-49e3-8a65-375e35589c87
   TextBoxes:
   - Content: |-
@@ -1519,7 +1574,7 @@ Sheets:
         <inline font-size="20px">
         &#128202;
         <b>Where is the agent working?</b>
-         See how agent activity is distributed across your organization. Choose a grouping on the left, and the monthly charts and the share chart follow your selection.
+         See how agent activity is distributed across your organization. Choose a grouping and whether to show agent runs or active agent hours on the left; the monthly chart and the share chart follow your selection.
         </inline>
       </text-box>
     SheetTextBoxId: sum-tb-group
@@ -2133,21 +2188,11 @@ Sheets:
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: sum-bar-tasks-month-c
             Values:
-            - CategoricalMeasureField:
-                AggregationFunction: DISTINCT_COUNT
+            - NumericalMeasureField:
                 Column:
-                  ColumnName: task_id
+                  ColumnName: sum_measure
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: sum-bar-tasks-month-v
-                FormatConfiguration:
-                  NumericFormatConfiguration:
-                    NumberDisplayFormatConfiguration:
-                      DecimalPlacesConfiguration:
-                        DecimalPlaces: 0
-                      NumberScale: NONE
-                      SeparatorConfiguration:
-                        ThousandsSeparator:
-                          Visibility: VISIBLE
         Legend:
           Position: BOTTOM
           Title:
@@ -2189,10 +2234,11 @@ Sheets:
           AxisLabelOptions:
           - ApplyTo:
               Column:
-                ColumnName: task_id
+                ColumnName: sum_measure
                 DataSetIdentifier: devops_agent_task_summary_view
               FieldId: sum-bar-tasks-month-v
-            CustomLabel: Agent Runs
+            CustomLabel: Value
+          Visibility: HIDDEN
       ColumnHierarchies:
       - DateTimeHierarchy:
           DrillDownFilters: []
@@ -2203,142 +2249,14 @@ Sheets:
         FormatText:
           RichText: |-
             <visual-title>
-              <inline font-size="14px">Agent Runs per Month by </inline>
+              <inline font-size="14px"><parameter>${SummaryMeasure}</parameter></inline>
+              <inline font-size="14px"> per Month by </inline>
               <inline font-size="14px">
                 <parameter>${SummaryGroupBy}</parameter>
               </inline>
             </visual-title>
         Visibility: VISIBLE
       VisualId: devops-agent_sum-bar-tasks-month
-  - BarChartVisual:
-      Actions:
-      - ActionOperations:
-        - FilterOperation:
-            SelectedFieldsConfiguration:
-              SelectedFields:
-              - sum-bar-hours-month-c
-            TargetVisualsConfiguration:
-              SameSheetTargetVisualConfiguration:
-                TargetVisualOptions: ALL_VISUALS
-        CustomActionId: sum-bar-hours-month-act
-        Name: Filter same sheet
-        Status: ENABLED
-        Trigger: DATA_POINT_CLICK
-      ChartConfiguration:
-        BarsArrangement: STACKED
-        CategoryLabelOptions:
-          AxisLabelOptions:
-          - ApplyTo:
-              Column:
-                ColumnName: created_at
-                DataSetIdentifier: devops_agent_task_summary_view
-              FieldId: sum-bar-hours-month-d
-            CustomLabel: Month
-          Visibility: HIDDEN
-        ColorLabelOptions:
-          AxisLabelOptions:
-          - ApplyTo:
-              Column:
-                ColumnName: sum_group
-                DataSetIdentifier: devops_agent_task_summary_view
-              FieldId: sum-bar-hours-month-c
-            CustomLabel: Group
-        DataLabels:
-          Overlap: DISABLE_OVERLAP
-          TotalsVisibility: VISIBLE
-          Visibility: VISIBLE
-        FieldWells:
-          BarChartAggregatedFieldWells:
-            Category:
-            - DateDimensionField:
-                Column:
-                  ColumnName: created_at
-                  DataSetIdentifier: devops_agent_task_summary_view
-                DateGranularity: MONTH
-                FieldId: sum-bar-hours-month-d
-                HierarchyId: 7a28e780-cff3-4565-8aed-682e9c6de261
-            Colors:
-            - CategoricalDimensionField:
-                Column:
-                  ColumnName: sum_group
-                  DataSetIdentifier: devops_agent_task_summary_view
-                FieldId: sum-bar-hours-month-c
-            Values:
-            - NumericalMeasureField:
-                AggregationFunction:
-                  SimpleNumericalAggregation: SUM
-                Column:
-                  ColumnName: active_hours
-                  DataSetIdentifier: devops_agent_task_summary_view
-                FieldId: sum-bar-hours-month-v
-                FormatConfiguration:
-                  FormatConfiguration:
-                    NumberDisplayFormatConfiguration:
-                      DecimalPlacesConfiguration:
-                        DecimalPlaces: 1
-                      NumberScale: NONE
-        Legend:
-          Position: BOTTOM
-          Title:
-            Visibility: HIDDEN
-          Visibility: VISIBLE
-        Orientation: VERTICAL
-        SortConfiguration:
-          CategoryItemsLimit:
-            OtherCategories: INCLUDE
-          CategorySort:
-          - FieldSort:
-              Direction: ASC
-              FieldId: sum-bar-hours-month-d
-          ColorItemsLimit:
-            ItemsLimit: 12
-            OtherCategories: INCLUDE
-          SmallMultiplesLimitConfiguration:
-            OtherCategories: INCLUDE
-        Tooltip:
-          FieldBasedTooltip:
-            AggregationVisibility: HIDDEN
-            TooltipFields:
-            - FieldTooltipItem:
-                FieldId: sum-bar-hours-month-d
-                Label: Month
-                Visibility: VISIBLE
-            - FieldTooltipItem:
-                FieldId: sum-bar-hours-month-v
-                Label: Active agent hours
-                Visibility: VISIBLE
-            - FieldTooltipItem:
-                FieldId: sum-bar-hours-month-c
-                Label: Group
-                Visibility: VISIBLE
-            TooltipTitleType: PRIMARY_VALUE
-          SelectedTooltipType: DETAILED
-          TooltipVisibility: VISIBLE
-        ValueLabelOptions:
-          AxisLabelOptions:
-          - ApplyTo:
-              Column:
-                ColumnName: active_hours
-                DataSetIdentifier: devops_agent_task_summary_view
-              FieldId: sum-bar-hours-month-v
-            CustomLabel: Active agent hours
-      ColumnHierarchies:
-      - DateTimeHierarchy:
-          DrillDownFilters: []
-          HierarchyId: 7a28e780-cff3-4565-8aed-682e9c6de261
-      Subtitle:
-        Visibility: HIDDEN
-      Title:
-        FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Active Agent Hours per Month by </inline>
-              <inline font-size="14px">
-                <parameter>${SummaryGroupBy}</parameter>
-              </inline>
-            </visual-title>
-        Visibility: VISIBLE
-      VisualId: devops-agent_sum-bar-hours-month
   - PieChartVisual:
       Actions:
       - ActionOperations:
@@ -2361,6 +2279,7 @@ Sheets:
                 DataSetIdentifier: devops_agent_task_summary_view
               FieldId: sum-donut-group-d
             CustomLabel: Group
+          Visibility: HIDDEN
         DataLabels:
           CategoryLabelVisibility: VISIBLE
           LabelContent: PERCENT
@@ -2379,21 +2298,11 @@ Sheets:
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: sum-donut-group-d
             Values:
-            - CategoricalMeasureField:
-                AggregationFunction: DISTINCT_COUNT
+            - NumericalMeasureField:
                 Column:
-                  ColumnName: task_id
+                  ColumnName: sum_measure
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: sum-donut-group-v
-                FormatConfiguration:
-                  NumericFormatConfiguration:
-                    NumberDisplayFormatConfiguration:
-                      DecimalPlacesConfiguration:
-                        DecimalPlaces: 0
-                      NumberScale: NONE
-                      SeparatorConfiguration:
-                        ThousandsSeparator:
-                          Visibility: VISIBLE
         Legend:
           Height: 110px
           Position: BOTTOM
@@ -2429,10 +2338,11 @@ Sheets:
           AxisLabelOptions:
           - ApplyTo:
               Column:
-                ColumnName: task_id
+                ColumnName: sum_measure
                 DataSetIdentifier: devops_agent_task_summary_view
               FieldId: sum-donut-group-v
-            CustomLabel: Agent Runs
+            CustomLabel: Value
+          Visibility: HIDDEN
       ColumnHierarchies: []
       Subtitle:
         Visibility: HIDDEN
@@ -2440,7 +2350,9 @@ Sheets:
         FormatText:
           RichText: |-
             <visual-title>
-              <inline font-size="14px">Share of Agent Runs by </inline>
+              <inline font-size="14px">Share of </inline>
+              <inline font-size="14px"><parameter>${SummaryMeasure}</parameter></inline>
+              <inline font-size="14px"> by </inline>
               <inline font-size="14px">
                 <parameter>${SummaryGroupBy}</parameter>
               </inline>
@@ -5197,7 +5109,7 @@ Sheets:
           - DataPathList:
             - DataPathType:
                 PivotTableDataPathType: HIERARCHY_ROWS_LAYOUT_COLUMN
-            Width: 640px
+            Width: 460px
           SelectedFieldOptions:
           - CustomLabel: Fix needed
             FieldId: inv-tbl-gaps-r-gap_category
@@ -5286,6 +5198,7 @@ Sheets:
           ColumnHeaderStyle:
             BackgroundColor: '#1F6F8B'
             TextWrap: WRAP
+          DefaultCellWidth: 130px
           RowAlternateColorOptions:
             Status: DISABLED
             UsePrimaryBackgroundColor: ENABLED
@@ -6979,31 +6892,31 @@ Sheets:
           ColumnSpan: 18
           ElementId: devops-agent_ch-heat-when
           ElementType: VISUAL
-          RowIndex: 44
+          RowIndex: 55
           RowSpan: 10
         - ColumnIndex: 18
           ColumnSpan: 18
           ElementId: devops-agent_ch-bar-tools
           ElementType: VISUAL
-          RowIndex: 44
+          RowIndex: 55
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 12
           ElementId: devops-agent_ch-bar-aws
           ElementType: VISUAL
-          RowIndex: 54
+          RowIndex: 65
           RowSpan: 10
         - ColumnIndex: 12
           ColumnSpan: 12
           ElementId: devops-agent_ch-bar-skills
           ElementType: VISUAL
-          RowIndex: 54
+          RowIndex: 65
           RowSpan: 10
         - ColumnIndex: 24
           ColumnSpan: 12
           ElementId: devops-agent_ch-bar-agents
           ElementType: VISUAL
-          RowIndex: 54
+          RowIndex: 65
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 4
@@ -7051,13 +6964,13 @@ Sheets:
           ColumnSpan: 36
           ElementId: devops-agent_ch-pivot-acct
           ElementType: VISUAL
-          RowIndex: 64
+          RowIndex: 75
           RowSpan: 14
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: devops-agent_ch-tbl-asked
           ElementType: VISUAL
-          RowIndex: 78
+          RowIndex: 89
           RowSpan: 11
         - ColumnIndex: 0
           ColumnSpan: 36
@@ -7075,14 +6988,20 @@ Sheets:
           ColumnSpan: 12
           ElementId: devops-agent_ch-bar-actions
           ElementType: VISUAL
-          RowIndex: 34
-          RowSpan: 10
+          RowIndex: 44
+          RowSpan: 11
         - ColumnIndex: 0
-          ColumnSpan: 24
+          ColumnSpan: 36
           ElementId: devops-agent_ch-bar-tools-week
           ElementType: VISUAL
           RowIndex: 34
           RowSpan: 10
+        - ColumnIndex: 0
+          ColumnSpan: 24
+          ElementId: devops-agent_ch-bar-err-tool
+          ElementType: VISUAL
+          RowIndex: 44
+          RowSpan: 11
   Name: Chats
   ParameterControls:
   - List:
@@ -9278,6 +9197,131 @@ Sheets:
             </visual-title>
         Visibility: VISIBLE
       VisualId: devops-agent_ch-bar-tools-week
+  - BarChartVisual:
+      Actions:
+      - ActionOperations:
+        - FilterOperation:
+            SelectedFieldsConfiguration:
+              SelectedFields:
+              - ch-bar-err-tool-d
+            TargetVisualsConfiguration:
+              SameSheetTargetVisualConfiguration:
+                TargetVisualOptions: ALL_VISUALS
+        CustomActionId: ch-bar-err-tool-act
+        Name: Filter same sheet
+        Status: ENABLED
+        Trigger: DATA_POINT_CLICK
+      ChartConfiguration:
+        BarsArrangement: STACKED
+        CategoryLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: tool_name
+                DataSetIdentifier: devops_agent_tool_usage_view
+              FieldId: ch-bar-err-tool-d
+            CustomLabel: Tool
+        ColorLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: error_group
+                DataSetIdentifier: devops_agent_tool_usage_view
+              FieldId: ch-bar-err-tool-c
+            CustomLabel: Cause
+        DataLabels:
+          Overlap: DISABLE_OVERLAP
+          TotalsVisibility: VISIBLE
+          Visibility: VISIBLE
+        FieldWells:
+          BarChartAggregatedFieldWells:
+            Category:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: tool_name
+                  DataSetIdentifier: devops_agent_tool_usage_view
+                FieldId: ch-bar-err-tool-d
+            Colors:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: error_group
+                  DataSetIdentifier: devops_agent_tool_usage_view
+                FieldId: ch-bar-err-tool-c
+            Values:
+            - CategoricalMeasureField:
+                AggregationFunction: COUNT
+                Column:
+                  ColumnName: tool_use_id
+                  DataSetIdentifier: devops_agent_tool_usage_view
+                FieldId: ch-bar-err-tool-v
+                FormatConfiguration:
+                  NumericFormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
+                      NumberScale: NONE
+                      SeparatorConfiguration:
+                        ThousandsSeparator:
+                          Visibility: VISIBLE
+        Legend:
+          Position: BOTTOM
+          Title:
+            CustomLabel: Cause
+            Visibility: VISIBLE
+          Visibility: VISIBLE
+        Orientation: HORIZONTAL
+        SortConfiguration:
+          CategoryItemsLimit:
+            ItemsLimit: 20
+            OtherCategories: EXCLUDE
+          CategorySort:
+          - FieldSort:
+              Direction: DESC
+              FieldId: ch-bar-err-tool-v
+          ColorItemsLimit:
+            OtherCategories: EXCLUDE
+          SmallMultiplesLimitConfiguration:
+            OtherCategories: EXCLUDE
+        Tooltip:
+          FieldBasedTooltip:
+            AggregationVisibility: HIDDEN
+            TooltipFields:
+            - FieldTooltipItem:
+                FieldId: ch-bar-err-tool-d
+                Label: Tool
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: ch-bar-err-tool-v
+                Label: Tool calls
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: ch-bar-err-tool-c
+                Label: Cause
+                Visibility: VISIBLE
+            TooltipTitleType: PRIMARY_VALUE
+          SelectedTooltipType: DETAILED
+          TooltipVisibility: VISIBLE
+        ValueAxis:
+          AxisOffset: 220px
+        ValueLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: tool_use_id
+                DataSetIdentifier: devops_agent_tool_usage_view
+              FieldId: ch-bar-err-tool-v
+            CustomLabel: Tool calls
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: |-
+            <visual-title>
+              <inline font-size="14px">Tool Errors by Tool and Cause</inline>
+            </visual-title>
+        Visibility: VISIBLE
+      VisualId: devops-agent_ch-bar-err-tool
 - ContentType: INTERACTIVE
   Layouts:
   - Configuration:
