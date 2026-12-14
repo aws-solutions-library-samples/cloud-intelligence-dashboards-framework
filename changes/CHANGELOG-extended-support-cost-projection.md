@@ -4,7 +4,7 @@
 
 **Important:** This version adds a new view (`documentdb_extended_support_view`) and a new dataset. A forced and recursive update is required to create them.
 
-The new Amazon DocumentDB sheet needs the Inventory module of CID Data Collection with Amazon DocumentDB instances (table `inventory_docdb_instances_data`). Update your Data Collection stack to the release that adds Amazon DocumentDB to the Inventory module before you update this dashboard; otherwise the update stops with a prerequisites error.
+The new Amazon DocumentDB sheet needs the Inventory module of CID Data Collection with Amazon DocumentDB instances (table `inventory_docdb_instances_data`). Update your Data Collection stack to the latest version before you update this dashboard; otherwise the update stops with a prerequisites error.
 
 If you have modified the Extended Support Cost Projection dashboard visuals, these changes will be overridden when the dashboard is updated. Consider backing-up the existing dashboard by creating an analysis from it if you want to keep a reference to customised visuals so you can re-apply them after the update takes place.
 
