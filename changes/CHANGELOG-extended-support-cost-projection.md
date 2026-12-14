@@ -16,7 +16,7 @@ pip3 install --upgrade cid-cmd
 cid-cmd update --dashboard-id extended-support-cost-projection --force --recursive
 ```
 
-* **DocumentDB Extended Support (Cost Projection)**: New sheet for Amazon DocumentDB 3.6 instance-based clusters. It shows the instances in Extended Support, the estimated monthly cost for years 1-2 (80% of the On-Demand instance rate) and year 3 (160%), usage by account or engine version, and a per-instance cost breakdown with the cluster ID. Year 1 starts on 2026-07-01, when Extended Support billing started (enrollment started on 2026-03-31); year 3 starts on 2028-03-31 and Extended Support ends on 2029-03-30.
+* **DocumentDB Extended Support (Cost Projection)**: New sheet for Amazon DocumentDB 3.6 instance-based clusters. It shows the instances in Extended Support, the estimated monthly cost for years 1-2 (80% of the standard (not I/O-Optimized) On-Demand instance rate) and year 3 (160%), usage by account or engine version, and a per-instance cost breakdown with the cluster ID. Year 1 starts on 2026-07-01, when Extended Support billing started (enrollment started on 2026-03-31); year 3 starts on 2028-03-31 and Extended Support ends on 2029-03-30.
 * **About**: Lists the covered services and the Data Collection prerequisite for Amazon DocumentDB.
 
 ## Extended Support Cost Projection - v5.3.2

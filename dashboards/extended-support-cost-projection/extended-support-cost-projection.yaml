@@ -1645,8 +1645,9 @@ views:
          , round(CAST(c.pricing_public_on_demand_rate AS double), 4) on_demand_rate_per_unit
          , ${cur_tags_json} tags_json
          , sum(c.line_item_usage_amount) usage_amount
-         , sum(((c.line_item_usage_amount * CAST(c.pricing_public_on_demand_rate AS double)) * 8E-1)) ext_sup_year_1_2_price
-         , sum(((c.line_item_usage_amount * CAST(c.pricing_public_on_demand_rate AS double)) * 1.6E0)) ext_sup_year_3_price
+         -- Extended Support is priced on the standard instance rate; I/O-Optimized instance rates are 1.1x standard
+         , sum(((c.line_item_usage_amount * (CAST(c.pricing_public_on_demand_rate AS double) / (CASE WHEN (c.line_item_usage_type LIKE '%IOOptimized%') THEN 1.1E0 ELSE 1E0 END))) * 8E-1)) ext_sup_year_1_2_price
+         , sum(((c.line_item_usage_amount * (CAST(c.pricing_public_on_demand_rate AS double) / (CASE WHEN (c.line_item_usage_type LIKE '%IOOptimized%') THEN 1.1E0 ELSE 1E0 END))) * 1.6E0)) ext_sup_year_3_price
          FROM
            ("${cur2_database}"."${cur2_table_name}" c
          INNER JOIN sanitised_docdb_instances ddbi ON ((c.bill_payer_account_id = ddbi.payer_id) AND (c.line_item_usage_account_id = ddbi.accountid) AND (c.product['region'] = ddbi.region) AND (split_part(c.line_item_resource_id, ':', 7) = ddbi.dbinstanceidentifier)))
