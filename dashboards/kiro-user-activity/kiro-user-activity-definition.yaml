@@ -96,7 +96,8 @@ CalculatedFields:
   Name: pool_seat_cost
 - DataSetIdentifier: kiro_cur_view
   Expression: ifelse({charge_type} = 'FlatRatePlanCoveredUsage' AND {usage_quantity} > 0, concat({account_id}, '|', {region},
-    '|', {resource_id}), NULL)
+    '|', {resource_id}, '|', toString(extract('YYYY', {usage_date})), '-',
+    toString(extract('MM', {usage_date}))), NULL)
   Name: pool_seat_key
 - DataSetIdentifier: kiro_cur_view
   Expression: ifelse({is_pool_line} = 1 AND {charge_type} = 'FlatRateSubscription', {usage_quantity}, 0)
@@ -107,6 +108,26 @@ CalculatedFields:
 - DataSetIdentifier: kiro_cur_view
   Expression: '{pool_credits_unused} * 0.04'
   Name: pool_unused_value
+- DataSetIdentifier: kiro_user_activity
+  Expression: distinct_count(ifelse({monthly_pooled_no_limit} = 1, {userid}, NULL))
+  Name: pool_users_no_limit
+- DataSetIdentifier: kiro_user_activity
+  Expression: distinct_count(concat({userid}, '|', {year}, '-', {month}))
+  Name: active_seat_months
+- DataSetIdentifier: kiro_user_activity
+  Expression: distinct_count(ifelse({profiles_per_user} >= 2, {userid}, NULL))
+  Name: users_multi_profile
+- DataSetIdentifier: kiro_cur_view
+  Expression: ifelse(sum({pool_seat_months}) > 0, sum({pool_seat_cost}) / sum({pool_seat_months})
+    * {pool_idle_seats}, 0)
+  Name: pool_idle_seat_spend
+- DataSetIdentifier: kiro_cur_view
+  Expression: ifelse(sumOver({pool_credit_grant}, [{account_id}, {region}], PRE_AGG) > 0, sumOver({pool_credits_consumed},
+    [{account_id}, {region}], PRE_AGG) / sumOver({pool_credit_grant}, [{account_id}, {region}], PRE_AGG), 0)
+  Name: pool_utilization_by_pool
+- DataSetIdentifier: kiro_cur_view
+  Expression: distinct_count(ifelse({pool_utilization_by_pool} >= 0.80, concat({account_id}, '|', {region}), NULL))
+  Name: pools_at_80_pct
 - DataSetIdentifier: kiro_cur_view
   Expression: ifelse(sum({pool_credit_grant}) > 0, sum({pool_credits_consumed}) / sum({pool_credit_grant}), 0)
   Name: pool_utilization_pct
@@ -176,8 +197,9 @@ CalculatedFields:
 - DataSetIdentifier: kiro_user_activity
   Expression: "ifelse(\n  {monthly_is_pooled} = 1,\n    ifelse(\n      {monthly_pooled_no_limit} = 1, 'Pooled - Set Limit',\n\
     \      {monthly_plan_utilization_pct} >= 0.80, 'Pooled - Raise Limit',\n      {monthly_plan_utilization_pct} < 0.25 AND\
-    \ {month_is_closed} = 1, 'Pooled - Lower Limit',\n      'Pooled - Right-Sized'\n    ),\n  {monthly_plan_credits} = 0,\
-    \ 'Unknown Tier',\n  {monthly_overage_credits} > 0,\n    ifelse({monthly_tier_key} = 'power', 'Review Overage Settings',\
+    \ {month_is_closed} = 1, 'Pooled - Lower Limit',\n      'Pooled - Right-Sized'\n    ),\n  {monthly_plan_credits} = 0, 'Unknown\
+    \ Tier',\n  {monthly_overage_credits} > 0,\n    ifelse({monthly_tier_key} = 'power', 'Review Overage Settings', 'Upgrade\
+    \ Candidate'),\n  {monthly_plan_utilization_pct} >= 0.80,\n    ifelse({monthly_tier_key} = 'power', 'Review Overage Settings',\
     \ 'Upgrade Candidate'),\n  {monthly_plan_utilization_pct} < 0.25 AND {month_is_closed} = 1 AND {monthly_tier_key} <> 'pro'\
     \ AND {monthly_tier_key} <> 'free',\n    'Downgrade Candidate',\n  'Right-Sized'\n)"
   Name: tier_recommendation_monthly
@@ -755,6 +777,7 @@ FilterGroups:
         SheetId: 6be25593-1f88-4d18-891d-5b8aa3828fa6
         VisualIds:
         - kpi-ue-total-seats
+        - table-idle-seats
   Status: ENABLED
 - CrossDataset: SINGLE_DATASET
   FilterGroupId: fg-pool-active-seats-ue
@@ -855,25 +878,25 @@ Sheets:
           RowIndex: 0
           RowSpan: 4
         - ColumnIndex: 0
-          ColumnSpan: 9
+          ColumnSpan: 8
           ElementId: kpi-kiro-spend
           ElementType: VISUAL
           RowIndex: 4
           RowSpan: 3
-        - ColumnIndex: 9
-          ColumnSpan: 9
+        - ColumnIndex: 8
+          ColumnSpan: 7
           ElementId: kpi-idle-spend
           ElementType: VISUAL
           RowIndex: 4
           RowSpan: 3
-        - ColumnIndex: 18
-          ColumnSpan: 9
+        - ColumnIndex: 22
+          ColumnSpan: 7
           ElementId: kpi-exec-under
           ElementType: VISUAL
           RowIndex: 4
           RowSpan: 3
-        - ColumnIndex: 27
-          ColumnSpan: 9
+        - ColumnIndex: 29
+          ColumnSpan: 7
           ElementId: kpi-pool-util-exec
           ElementType: VISUAL
           RowIndex: 4
@@ -938,13 +961,21 @@ Sheets:
           ElementType: VISUAL
           RowIndex: 29
           RowSpan: 9
+        - ColumnIndex: 15
+          ColumnSpan: 7
+          ElementId: kpi-idle-seat-spend
+          ElementType: VISUAL
+          RowIndex: 4
+          RowSpan: 3
   Name: Executive Summary
   SheetId: 8b044d5a-3941-4e30-be58-fa08a3770aba
   TextBoxes:
   - Content: "<text-box>\n  &#128197; Kiro bills per calendar month; allowances reset on the 1st. Billing period opens on\
       \ last month - the current month reads as month-to-date.\n  <br/>\n  &#128176; <b>Kiro Spend</b> is subscription charges\
-      \ under both models plus credit charges. <b>Idle Subscription Spend</b> is what unused individual subscriptions cost;\
-      \ a pool seat carries no user, so it cannot be judged idle this way.\n  <br/>\n  &#128101; <b>Subscriptions</b> are\
+      \ under both models plus credit charges. <b>Idle Subscription Spend</b> is what unused individual subscriptions cost,\
+      \ and <b>Idle Seat Spend</b> what unused pooled seats cost, priced at what CUR billed per\
+      \ seat-month. They are counted apart because they are reclaimed apart: cancel a subscription,\
+      \ reduce a seat count.\n  <br/>\n  &#128101; <b>Subscriptions</b> are\
       \ the individual plans, priced per user; <b>Seats</b> are credit pooling, priced per seat and counted as seat-months.\
       \ Total against idle is the reclaim gap in each, and a part-month shows <b>Idle Seats</b> as 0 rather than negative.\n\
       \  <br/>\n  &#128202; <b>Pool Utilization %</b> covers pools only; <b>Users Below 25% of Plan</b> is the individual\
@@ -1020,6 +1051,45 @@ Sheets:
           RichText: "<visual-title>\n  <inline font-size=\"14px\">Idle Subscription Spend</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: kpi-idle-spend
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              Column:
+                ColumnName: pool_idle_seat_spend
+                DataSetIdentifier: kiro_cur_view
+              FieldId: kpi-idle-seat-spend-val
+              FormatConfiguration:
+                FormatConfiguration:
+                  CurrencyDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 0
+                    SeparatorConfiguration:
+                      DecimalSeparator: DOT
+                      ThousandsSeparator:
+                        Symbol: COMMA
+                        Visibility: VISIBLE
+                    Symbol: USD
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      ConditionalFormatting:
+        ConditionalFormattingOptions:
+        - ActualValue:
+            TextColor:
+              Solid:
+                Color: '#DE3B00'
+                Expression: '{pool_idle_seat_spend} > 0'
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Idle Seat Spend</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: kpi-idle-seat-spend
   - KPIVisual:
       Actions: []
       ChartConfiguration:
@@ -1794,7 +1864,19 @@ Sheets:
     SheetTextBoxId: 47013b01-0973-4e30-be88-dd75a4fdd124
   Visuals:
   - BarChartVisual:
-      Actions: []
+      Actions:
+      - ActionOperations:
+        - FilterOperation:
+            SelectedFieldsConfiguration:
+              SelectedFields:
+              - field-date-ov1
+            TargetVisualsConfiguration:
+              SameSheetTargetVisualConfiguration:
+                TargetVisualOptions: ALL_VISUALS
+        CustomActionId: 5f70ce64-6b9c-4777-a682-0e01ab893c53
+        Name: Action 1
+        Status: ENABLED
+        Trigger: DATA_POINT_CLICK
       ChartConfiguration:
         BarsArrangement: STACKED
         CategoryLabelOptions:
@@ -1835,6 +1917,9 @@ Sheets:
                   ColumnName: Overage credits
                   DataSetIdentifier: kiro_user_activity
                 FieldId: field-overage-ov1
+        Legend:
+          Position: BOTTOM
+          Visibility: VISIBLE
         Orientation: VERTICAL
         SortConfiguration:
           CategoryItemsLimit:
@@ -2192,6 +2277,15 @@ Sheets:
                 Solid:
                   Color: '#DE3B00'
                   Expression: min({monthly_plan_utilization_pct}) >= 0.80
+        - Cell:
+            FieldId: field-plan-ov1
+            Scopes:
+            - Role: FIELD
+            TextFormat:
+              TextColor:
+                Solid:
+                  Color: '#DE3B00'
+                  Expression: max({monthly_pooled_no_limit}) = 1
       Subtitle:
         FormatText:
           RichText: "<visual-subtitle>\n  &#128269; One row per subscription-month, both subscription models. <b>Allowance\
@@ -2260,31 +2354,31 @@ Sheets:
           RowIndex: 0
           RowSpan: 3
         - ColumnIndex: 0
-          ColumnSpan: 8
+          ColumnSpan: 6
           ElementId: kpi-pool-credits-granted
           ElementType: VISUAL
           RowIndex: 3
           RowSpan: 3
-        - ColumnIndex: 8
-          ColumnSpan: 7
+        - ColumnIndex: 6
+          ColumnSpan: 5
           ElementId: kpi-pool-credits-unused
           ElementType: VISUAL
           RowIndex: 3
           RowSpan: 3
-        - ColumnIndex: 15
-          ColumnSpan: 7
+        - ColumnIndex: 11
+          ColumnSpan: 5
           ElementId: kpi-pool-unused-value
           ElementType: VISUAL
           RowIndex: 3
           RowSpan: 3
-        - ColumnIndex: 22
-          ColumnSpan: 7
+        - ColumnIndex: 16
+          ColumnSpan: 5
           ElementId: kpi-pool-seat-spend
           ElementType: VISUAL
           RowIndex: 3
           RowSpan: 3
-        - ColumnIndex: 29
-          ColumnSpan: 7
+        - ColumnIndex: 21
+          ColumnSpan: 5
           ElementId: kpi-pool-purchased
           ElementType: VISUAL
           RowIndex: 3
@@ -2319,6 +2413,18 @@ Sheets:
           ElementType: VISUAL
           RowIndex: 23
           RowSpan: 5
+        - ColumnIndex: 26
+          ColumnSpan: 5
+          ElementId: kpi-pool-no-limit
+          ElementType: VISUAL
+          RowIndex: 3
+          RowSpan: 3
+        - ColumnIndex: 31
+          ColumnSpan: 5
+          ElementId: kpi-pools-at-risk
+          ElementType: VISUAL
+          RowIndex: 3
+          RowSpan: 3
   Name: Credit Pool
   SheetId: c3f1a7d2-5e84-4b16-9a03-7d2e8f41b6c9
   TextBoxes:
@@ -2899,6 +3005,72 @@ Sheets:
           RichText: "<visual-title>\n  <inline font-size=\"14px\">Add-on Credits</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: kpi-pool-purchased
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              Column:
+                ColumnName: pool_users_no_limit
+                DataSetIdentifier: kiro_user_activity
+              FieldId: kpi-pool-no-limit-val
+              FormatConfiguration:
+                FormatConfiguration:
+                  NumberDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 0
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      ConditionalFormatting:
+        ConditionalFormattingOptions:
+        - ActualValue:
+            TextColor:
+              Solid:
+                Color: '#DE3B00'
+                Expression: '{pool_users_no_limit} > 0'
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Pooled Users with No Limit</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: kpi-pool-no-limit
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              Column:
+                ColumnName: pools_at_80_pct
+                DataSetIdentifier: kiro_cur_view
+              FieldId: kpi-pools-at-risk-val
+              FormatConfiguration:
+                FormatConfiguration:
+                  NumberDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 0
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      ConditionalFormatting:
+        ConditionalFormattingOptions:
+        - ActualValue:
+            TextColor:
+              Solid:
+                Color: '#DE3B00'
+                Expression: '{pools_at_80_pct} > 0'
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Pools at 80%+ of Credits</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: kpi-pools-at-risk
   - PivotTableVisual:
       Actions: []
       ChartConfiguration:
@@ -3252,25 +3424,25 @@ Sheets:
           RowIndex: 0
           RowSpan: 3
         - ColumnIndex: 0
-          ColumnSpan: 9
+          ColumnSpan: 8
           ElementId: kpi-ue-total-subs
           ElementType: VISUAL
           RowIndex: 3
           RowSpan: 3
-        - ColumnIndex: 9
-          ColumnSpan: 9
+        - ColumnIndex: 8
+          ColumnSpan: 7
           ElementId: kpi-active-users
           ElementType: VISUAL
           RowIndex: 3
           RowSpan: 3
-        - ColumnIndex: 18
-          ColumnSpan: 9
+        - ColumnIndex: 15
+          ColumnSpan: 7
           ElementId: kpi-ue-total-seats
           ElementType: VISUAL
           RowIndex: 3
           RowSpan: 3
-        - ColumnIndex: 27
-          ColumnSpan: 9
+        - ColumnIndex: 22
+          ColumnSpan: 7
           ElementId: kpi-ue-active-seats
           ElementType: VISUAL
           RowIndex: 3
@@ -3302,6 +3474,18 @@ Sheets:
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: table-duplicate-users
+          ElementType: VISUAL
+          RowIndex: 48
+          RowSpan: 6
+        - ColumnIndex: 29
+          ColumnSpan: 7
+          ElementId: kpi-ue-multi-profile
+          ElementType: VISUAL
+          RowIndex: 3
+          RowSpan: 3
+        - ColumnIndex: 0
+          ColumnSpan: 36
+          ElementId: table-idle-seats
           ElementType: VISUAL
           RowIndex: 42
           RowSpan: 6
@@ -3366,6 +3550,8 @@ Sheets:
                   ColumnName: model_messages_num
                   DataSetIdentifier: kiro_user_activity
                 FieldId: field-msgs-b1
+        Legend:
+          Visibility: HIDDEN
         Orientation: VERTICAL
         SortConfiguration:
           CategoryItemsLimit:
@@ -3683,6 +3869,26 @@ Sheets:
           CellStyle: {}
           ColumnHeaderStyle: {}
           RowFieldNamesStyle: {}
+      ConditionalFormatting:
+        ConditionalFormattingOptions:
+        - Cell:
+            FieldId: field-util-t1
+            Scopes:
+            - Role: FIELD
+            TextFormat:
+              TextColor:
+                Solid:
+                  Color: '#DE3B00'
+                  Expression: min({monthly_plan_utilization_pct}) >= 0.80
+        - Cell:
+            FieldId: field-plan-t1
+            Scopes:
+            - Role: FIELD
+            TextFormat:
+              TextColor:
+                Solid:
+                  Color: '#DE3B00'
+                  Expression: max({monthly_pooled_no_limit}) = 1
       Subtitle:
         FormatText:
           RichText: <visual-subtitle>&#128198; Pick a single month in the Billing period control to read utilization correctly.</visual-subtitle>
@@ -3908,6 +4114,118 @@ Sheets:
             \ period with no credit usage in it</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: table-inactive-users
+  - PivotTableVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldOptions:
+          DataPathOptions:
+          - DataPathList:
+            - FieldId: field-ids-acct
+              FieldValue: account_id
+            Width: 120px
+          - DataPathList:
+            - FieldId: field-ids-region
+              FieldValue: region
+            Width: 100px
+          - DataPathList:
+            - FieldId: field-ids-seats
+              FieldValue: pool_seat_months
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-ids-idle
+              FieldValue: pool_idle_seats
+            Width: 130px
+          - DataPathList:
+            - FieldId: field-ids-spend
+              FieldValue: pool_idle_seat_spend
+            Width: 160px
+          SelectedFieldOptions:
+          - CustomLabel: Account ID
+            FieldId: field-ids-acct
+          - CustomLabel: Region
+            FieldId: field-ids-region
+          - CustomLabel: Seat Months
+            FieldId: field-ids-seats
+          - CustomLabel: Idle Seats
+            FieldId: field-ids-idle
+          - CustomLabel: Idle Seat Spend
+            FieldId: field-ids-spend
+        FieldWells:
+          PivotTableAggregatedFieldWells:
+            Columns: []
+            Rows:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: account_id
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-ids-acct
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: region
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-ids-region
+            Values:
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: pool_seat_months
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-ids-seats
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
+            - NumericalMeasureField:
+                Column:
+                  ColumnName: pool_idle_seats
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-ids-idle
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
+            - NumericalMeasureField:
+                Column:
+                  ColumnName: pool_idle_seat_spend
+                  DataSetIdentifier: kiro_cur_view
+                FieldId: field-ids-spend
+                FormatConfiguration:
+                  FormatConfiguration:
+                    CurrencyDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      Symbol: USD
+        TableOptions:
+          RowFieldNamesStyle:
+            Visibility: VISIBLE
+      ConditionalFormatting:
+        ConditionalFormattingOptions:
+        - Cell:
+            FieldId: field-ids-idle
+            Scopes:
+            - Role: FIELD
+            TextFormat:
+              TextColor:
+                Solid:
+                  Color: '#DE3B00'
+                  Expression: max({pool_idle_seats}) > 0
+      Subtitle:
+        FormatText:
+          RichText: "<visual-subtitle>\n  &#128269; Seat-months bought against seats that drew any\
+            \ credits, per pool. A pool is one account and one Region. Idle seats are the difference,\
+            \ priced at what CUR billed per seat-month.\n  &#9888; Per POOL, not per user: the seat\
+            \ charge carries no user and an idle seat has no activity row in the period, so there is\
+            \ nobody to name. Reclaim by reducing the seat count.\n</visual-subtitle>"
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Idle Kiro Seats (pooling only) - bought\
+            \ and drawing nothing</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: table-idle-seats
   - KPIVisual:
       Actions: []
       ChartConfiguration:
@@ -3996,12 +4314,16 @@ Sheets:
           TargetValues: []
           TrendGroups: []
           Values:
-          - CategoricalMeasureField:
-              AggregationFunction: DISTINCT_COUNT
+          - NumericalMeasureField:
               Column:
-                ColumnName: userid
+                ColumnName: active_seat_months
                 DataSetIdentifier: kiro_user_activity
               FieldId: kpi-ue-active-seats-val
+              FormatConfiguration:
+                FormatConfiguration:
+                  NumberDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 0
         SortConfiguration: {}
       ColumnHierarchies: []
       Subtitle:
@@ -4011,6 +4333,39 @@ Sheets:
           RichText: "<visual-title>\n  <inline font-size=\"14px\">Active Seats</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: kpi-ue-active-seats
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              Column:
+                ColumnName: users_multi_profile
+                DataSetIdentifier: kiro_user_activity
+              FieldId: kpi-ue-multi-profile-val
+              FormatConfiguration:
+                FormatConfiguration:
+                  NumberDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 0
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      ConditionalFormatting:
+        ConditionalFormattingOptions:
+        - ActualValue:
+            TextColor:
+              Solid:
+                Color: '#DE3B00'
+                Expression: '{users_multi_profile} > 0'
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Users in Multiple Accounts</inline>\n</visual-title>"
+        Visibility: VISIBLE
+      VisualId: kpi-ue-multi-profile
   - TableVisual:
       Actions: []
       ChartConfiguration:
@@ -4260,6 +4615,7 @@ Sheets:
                   DataSetIdentifier: kiro_user_activity
                 FieldId: field-msgs-m1
         Legend:
+          Position: BOTTOM
           Visibility: VISIBLE
         Orientation: VERTICAL
         SortConfiguration:
