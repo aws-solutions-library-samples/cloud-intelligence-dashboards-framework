@@ -1084,33 +1084,6 @@ FilterGroups:
         - devops-agent_ch-kpi-trend
   Status: ENABLED
 - CrossDataset: SINGLE_DATASET
-  FilterGroupId: fg-inv-complete-months
-  Filters:
-  - TimeRangeFilter:
-      Column:
-        ColumnName: created_at
-        DataSetIdentifier: devops_agent_task_summary_view
-      FilterId: filter-inv-complete-months
-      IncludeMaximum: false
-      NullOption: NON_NULLS_ONLY
-      RangeMaximumValue:
-        RollingDate:
-          Expression: truncDate('MM', now())
-      TimeGranularity: DAY
-  ScopeConfiguration:
-    SelectedSheets:
-      SheetVisualScopingConfigurations:
-      - Scope: SELECTED_VISUALS
-        SheetId: devops-agent_b9bbc751-6577-450a-9db8-32f9414297f7
-        VisualIds:
-        - devops-agent_inv-kpi-total
-        - devops-agent_inv-kpi-ttc
-        - devops-agent_inv-kpi-hours
-        - devops-agent_inv-kpi-cause
-        - devops-agent_inv-kpi-auto
-        - devops-agent_inv-kpi-notpassed
-  Status: ENABLED
-- CrossDataset: SINGLE_DATASET
   FilterGroupId: fg-inv-skills-nonempty
   Filters:
   - CategoryFilter:
@@ -3835,14 +3808,7 @@ Sheets:
       ChartConfiguration:
         FieldWells:
           TargetValues: []
-          TrendGroups:
-          - DateDimensionField:
-              Column:
-                ColumnName: created_at
-                DataSetIdentifier: devops_agent_task_summary_view
-              DateGranularity: MONTH
-              FieldId: inv-kpi-total-t
-              HierarchyId: 2441538e-a621-40a6-b128-32b60fd35ae2
+          TrendGroups: []
           Values:
           - CategoricalMeasureField:
               AggregationFunction: DISTINCT_COUNT
@@ -3860,45 +3826,19 @@ Sheets:
                       ThousandsSeparator:
                         Visibility: VISIBLE
         KPIOptions:
-          Comparison:
-            ComparisonFormat:
-              PercentageDisplayFormatConfiguration:
-                DecimalPlacesConfiguration:
-                  DecimalPlaces: 0
-            ComparisonMethod: PERCENT_DIFFERENCE
           PrimaryValueDisplayType: ACTUAL
           PrimaryValueFontConfiguration:
             FontSize:
               Relative: EXTRA_LARGE
-          SecondaryValue:
-            Visibility: VISIBLE
-          SecondaryValueFontConfiguration:
-            FontSize:
-              Relative: SMALL
-          TrendArrows:
-            Visibility: VISIBLE
-        SortConfiguration:
-          TrendGroupSort:
-          - FieldSort:
-              Direction: DESC
-              FieldId: inv-kpi-total-t
       ColumnHierarchies:
       - DateTimeHierarchy:
           DrillDownFilters: []
           HierarchyId: 2441538e-a621-40a6-b128-32b60fd35ae2
-      ConditionalFormatting:
-        ConditionalFormattingOptions:
-        - ComparisonValue:
-            Icon:
-              IconSet:
-                Expression: difference(DISTINCT_COUNT({task_id}),[DISTINCT_COUNT({task_id})
-                  DESC],1,[])
-                IconSetType: THREE_COLOR_ARROW
       Subtitle:
         FormatText:
           RichText: |-
             <visual-subtitle>
-              <inline font-size="11px">last complete month; arrow = change vs the month before</inline>
+              <inline font-size="11px">selected period</inline>
             </visual-subtitle>
         Visibility: VISIBLE
       Title:
@@ -3914,14 +3854,7 @@ Sheets:
       ChartConfiguration:
         FieldWells:
           TargetValues: []
-          TrendGroups:
-          - DateDimensionField:
-              Column:
-                ColumnName: created_at
-                DataSetIdentifier: devops_agent_task_summary_view
-              DateGranularity: MONTH
-              FieldId: inv-kpi-cause-t
-              HierarchyId: 1ca01622-25c8-4a33-ba90-995ebad9ac0b
+          TrendGroups: []
           Values:
           - NumericalMeasureField:
               Column:
@@ -3936,47 +3869,19 @@ Sheets:
                     NumberScale: NONE
                     Suffix: '%'
         KPIOptions:
-          Comparison:
-            ComparisonFormat:
-              NumberDisplayFormatConfiguration:
-                DecimalPlacesConfiguration:
-                  DecimalPlaces: 0
-                NumberScale: NONE
-                Suffix: ' pts'
-            ComparisonMethod: DIFFERENCE
           PrimaryValueDisplayType: ACTUAL
           PrimaryValueFontConfiguration:
             FontSize:
               Relative: EXTRA_LARGE
-          SecondaryValue:
-            Visibility: VISIBLE
-          SecondaryValueFontConfiguration:
-            FontSize:
-              Relative: SMALL
-          TrendArrows:
-            Visibility: VISIBLE
-        SortConfiguration:
-          TrendGroupSort:
-          - FieldSort:
-              Direction: DESC
-              FieldId: inv-kpi-cause-t
       ColumnHierarchies:
       - DateTimeHierarchy:
           DrillDownFilters: []
           HierarchyId: 1ca01622-25c8-4a33-ba90-995ebad9ac0b
-      ConditionalFormatting:
-        ConditionalFormattingOptions:
-        - ComparisonValue:
-            Icon:
-              IconSet:
-                Expression: difference({inv_cause_found_pct},[{inv_cause_found_pct}
-                  DESC],1,[])
-                IconSetType: THREE_COLOR_ARROW
       Subtitle:
         FormatText:
           RichText: |-
             <visual-subtitle>
-              <inline font-size="11px">last complete month; arrow = change in points vs the month before</inline>
+              <inline font-size="11px">selected period</inline>
             </visual-subtitle>
         Visibility: VISIBLE
       Title:
@@ -3992,14 +3897,7 @@ Sheets:
       ChartConfiguration:
         FieldWells:
           TargetValues: []
-          TrendGroups:
-          - DateDimensionField:
-              Column:
-                ColumnName: created_at
-                DataSetIdentifier: devops_agent_task_summary_view
-              DateGranularity: MONTH
-              FieldId: inv-kpi-ttc-t
-              HierarchyId: 7b45d18d-5ef1-4190-8f68-11043cc494f7
+          TrendGroups: []
           Values:
           - NumericalMeasureField:
               AggregationFunction:
@@ -4015,45 +3913,19 @@ Sheets:
                       DecimalPlaces: 1
                     NumberScale: NONE
         KPIOptions:
-          Comparison:
-            ComparisonFormat:
-              PercentageDisplayFormatConfiguration:
-                DecimalPlacesConfiguration:
-                  DecimalPlaces: 1
-            ComparisonMethod: PERCENT_DIFFERENCE
           PrimaryValueDisplayType: ACTUAL
           PrimaryValueFontConfiguration:
             FontSize:
               Relative: EXTRA_LARGE
-          SecondaryValue:
-            Visibility: VISIBLE
-          SecondaryValueFontConfiguration:
-            FontSize:
-              Relative: SMALL
-          TrendArrows:
-            Visibility: VISIBLE
-        SortConfiguration:
-          TrendGroupSort:
-          - FieldSort:
-              Direction: DESC
-              FieldId: inv-kpi-ttc-t
       ColumnHierarchies:
       - DateTimeHierarchy:
           DrillDownFilters: []
           HierarchyId: 7b45d18d-5ef1-4190-8f68-11043cc494f7
-      ConditionalFormatting:
-        ConditionalFormattingOptions:
-        - ComparisonValue:
-            Icon:
-              IconSet:
-                Expression: difference(MEDIAN({minutes_to_conclusion}),[MEDIAN({minutes_to_conclusion})
-                  DESC],1,[])
-                IconSetType: THREE_COLOR_ARROW
       Subtitle:
         FormatText:
           RichText: |-
             <visual-subtitle>
-              <inline font-size="11px">last complete month; arrow = change vs the month before</inline>
+              <inline font-size="11px">selected period</inline>
             </visual-subtitle>
         Visibility: VISIBLE
       Title:
@@ -4069,14 +3941,7 @@ Sheets:
       ChartConfiguration:
         FieldWells:
           TargetValues: []
-          TrendGroups:
-          - DateDimensionField:
-              Column:
-                ColumnName: created_at
-                DataSetIdentifier: devops_agent_task_summary_view
-              DateGranularity: MONTH
-              FieldId: inv-kpi-hours-t
-              HierarchyId: 16e1a90a-165c-4d5e-a93c-40f830cc7060
+          TrendGroups: []
           Values:
           - NumericalMeasureField:
               AggregationFunction:
@@ -4092,45 +3957,19 @@ Sheets:
                       DecimalPlaces: 1
                     NumberScale: NONE
         KPIOptions:
-          Comparison:
-            ComparisonFormat:
-              PercentageDisplayFormatConfiguration:
-                DecimalPlacesConfiguration:
-                  DecimalPlaces: 0
-            ComparisonMethod: PERCENT_DIFFERENCE
           PrimaryValueDisplayType: ACTUAL
           PrimaryValueFontConfiguration:
             FontSize:
               Relative: EXTRA_LARGE
-          SecondaryValue:
-            Visibility: VISIBLE
-          SecondaryValueFontConfiguration:
-            FontSize:
-              Relative: SMALL
-          TrendArrows:
-            Visibility: VISIBLE
-        SortConfiguration:
-          TrendGroupSort:
-          - FieldSort:
-              Direction: DESC
-              FieldId: inv-kpi-hours-t
       ColumnHierarchies:
       - DateTimeHierarchy:
           DrillDownFilters: []
           HierarchyId: 16e1a90a-165c-4d5e-a93c-40f830cc7060
-      ConditionalFormatting:
-        ConditionalFormattingOptions:
-        - ComparisonValue:
-            Icon:
-              IconSet:
-                Expression: difference(SUM({inv_active_hours}),[SUM({inv_active_hours})
-                  DESC],1,[])
-                IconSetType: THREE_COLOR_ARROW
       Subtitle:
         FormatText:
           RichText: |-
             <visual-subtitle>
-              <inline font-size="11px">last complete month; arrow = change vs the month before</inline>
+              <inline font-size="11px">selected period</inline>
             </visual-subtitle>
         Visibility: VISIBLE
       Title:
@@ -4146,14 +3985,7 @@ Sheets:
       ChartConfiguration:
         FieldWells:
           TargetValues: []
-          TrendGroups:
-          - DateDimensionField:
-              Column:
-                ColumnName: created_at
-                DataSetIdentifier: devops_agent_task_summary_view
-              DateGranularity: MONTH
-              FieldId: inv-kpi-auto-t
-              HierarchyId: b35b32a6-ba1a-49f2-a35b-fbe09d08f95c
+          TrendGroups: []
           Values:
           - NumericalMeasureField:
               Column:
@@ -4168,47 +4000,19 @@ Sheets:
                     NumberScale: NONE
                     Suffix: '%'
         KPIOptions:
-          Comparison:
-            ComparisonFormat:
-              NumberDisplayFormatConfiguration:
-                DecimalPlacesConfiguration:
-                  DecimalPlaces: 0
-                NumberScale: NONE
-                Suffix: ' pts'
-            ComparisonMethod: DIFFERENCE
           PrimaryValueDisplayType: ACTUAL
           PrimaryValueFontConfiguration:
             FontSize:
               Relative: EXTRA_LARGE
-          SecondaryValue:
-            Visibility: VISIBLE
-          SecondaryValueFontConfiguration:
-            FontSize:
-              Relative: SMALL
-          TrendArrows:
-            Visibility: VISIBLE
-        SortConfiguration:
-          TrendGroupSort:
-          - FieldSort:
-              Direction: DESC
-              FieldId: inv-kpi-auto-t
       ColumnHierarchies:
       - DateTimeHierarchy:
           DrillDownFilters: []
           HierarchyId: b35b32a6-ba1a-49f2-a35b-fbe09d08f95c
-      ConditionalFormatting:
-        ConditionalFormattingOptions:
-        - ComparisonValue:
-            Icon:
-              IconSet:
-                Expression: difference({inv_from_recommendation_pct},[{inv_from_recommendation_pct}
-                  DESC],1,[])
-                IconSetType: THREE_COLOR_ARROW
       Subtitle:
         FormatText:
           RichText: |-
             <visual-subtitle>
-              <inline font-size="11px">last complete month; arrow = change in points vs the month before</inline>
+              <inline font-size="11px">selected period</inline>
             </visual-subtitle>
         Visibility: VISIBLE
       Title:
@@ -4224,14 +4028,7 @@ Sheets:
       ChartConfiguration:
         FieldWells:
           TargetValues: []
-          TrendGroups:
-          - DateDimensionField:
-              Column:
-                ColumnName: created_at
-                DataSetIdentifier: devops_agent_task_summary_view
-              DateGranularity: MONTH
-              FieldId: inv-kpi-notpassed-t
-              HierarchyId: 76ccf423-ec9c-48f7-8fe0-7325ea723352
+          TrendGroups: []
           Values:
           - NumericalMeasureField:
               Column:
@@ -4246,47 +4043,19 @@ Sheets:
                     NumberScale: NONE
                     Suffix: '%'
         KPIOptions:
-          Comparison:
-            ComparisonFormat:
-              NumberDisplayFormatConfiguration:
-                DecimalPlacesConfiguration:
-                  DecimalPlaces: 0
-                NumberScale: NONE
-                Suffix: ' pts'
-            ComparisonMethod: DIFFERENCE
           PrimaryValueDisplayType: ACTUAL
           PrimaryValueFontConfiguration:
             FontSize:
               Relative: EXTRA_LARGE
-          SecondaryValue:
-            Visibility: VISIBLE
-          SecondaryValueFontConfiguration:
-            FontSize:
-              Relative: SMALL
-          TrendArrows:
-            Visibility: VISIBLE
-        SortConfiguration:
-          TrendGroupSort:
-          - FieldSort:
-              Direction: DESC
-              FieldId: inv-kpi-notpassed-t
       ColumnHierarchies:
       - DateTimeHierarchy:
           DrillDownFilters: []
           HierarchyId: 76ccf423-ec9c-48f7-8fe0-7325ea723352
-      ConditionalFormatting:
-        ConditionalFormattingOptions:
-        - ComparisonValue:
-            Icon:
-              IconSet:
-                Expression: difference({inv_not_passed_pct},[{inv_not_passed_pct}
-                  DESC],1,[])
-                IconSetType: THREE_COLOR_ARROW
       Subtitle:
         FormatText:
           RichText: |-
             <visual-subtitle>
-              <inline font-size="11px">last complete month; arrow = change in points vs the month before</inline>
+              <inline font-size="11px">selected period</inline>
             </visual-subtitle>
         Visibility: VISIBLE
       Title:
