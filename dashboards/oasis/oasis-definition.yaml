@@ -8,28 +8,28 @@ AnalysisDefaults:
             ResizeOption: FIXED
     SheetContentType: INTERACTIVE
 CalculatedFields:
-- DataSetIdentifier: devops_agent_account_usage_view
+- DataSetIdentifier: ops_agent_account_usage_view
   Expression: '{investigation_hours} + {evaluation_hours} + {on_demand_hours}'
   Name: Billed hours
-- DataSetIdentifier: devops_agent_account_usage_view
+- DataSetIdentifier: ops_agent_account_usage_view
   Expression: '{evaluation_hours}'
   Name: Evaluations
-- DataSetIdentifier: devops_agent_account_usage_view
+- DataSetIdentifier: ops_agent_account_usage_view
   Expression: '{grader_hours}'
   Name: Grader
-- DataSetIdentifier: devops_agent_account_usage_view
+- DataSetIdentifier: ops_agent_account_usage_view
   Expression: '{investigation_hours}'
   Name: Investigations
-- DataSetIdentifier: devops_agent_account_usage_view
+- DataSetIdentifier: ops_agent_account_usage_view
   Expression: '{on_demand_hours}'
   Name: On-demand
-- DataSetIdentifier: devops_agent_account_usage_view
+- DataSetIdentifier: ops_agent_account_usage_view
   Expression: '{system_learning_hours}'
   Name: System learning (not billed)
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse({questions_to_user} > 0, 1, 0)
   Name: asked_back_flag
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: |-
     ifelse(
     ${ChatGroupBy} = 'Intent', intent,
@@ -46,20 +46,20 @@ CalculatedFields:
     NULL
     )
   Name: chat_group
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse(distinct_count({task_id}) > 0, distinct_countIf({task_id}, {custom_skills_used}
     > 0) / distinct_count({task_id}), 0)
   Name: chat_skill_rate
-- DataSetIdentifier: devops_agent_findings_view
+- DataSetIdentifier: ops_agent_findings_view
   Expression: ifelse(resolution = 'Ruled in', 1, 0)
   Name: ruled_in_flag
-- DataSetIdentifier: devops_agent_findings_view
+- DataSetIdentifier: ops_agent_findings_view
   Expression: ifelse(resolution = 'Ruled out', 1, 0)
   Name: ruled_out_flag
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: '{task_id}'
   Name: Agent Runs
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: |-
     ifelse(
     ${InvDim1} = 'Payer', {payer_id},
@@ -76,7 +76,7 @@ CalculatedFields:
     NULL
     )
   Name: Dimension 1
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: |-
     ifelse(
     ${InvDim2} = 'Payer', {payer_id},
@@ -93,65 +93,65 @@ CalculatedFields:
     NULL
     )
   Name: Dimension 2
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: '{task_id}'
   Name: Investigations
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: '{duration_minutes} / 60'
   Name: active_hours
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: sum({completed_flag}) / count({task_id})
   Name: completion_rate
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: sum(findings) / count({task_id})
   Name: findings_per_task
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: '{duration_minutes} / 60'
   Name: inv_active_hours
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: 100 * {inv_cause_found_rate}
   Name: inv_cause_found_pct
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse(sum({completed_flag}) > 0, sum({cause_found_flag}) / sum({completed_flag}),
     0)
   Name: inv_cause_found_rate
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse(sum({investigation_flag}) > 0, sum({inv_with_findings_flag})
     / sum({investigation_flag}), 0)
   Name: inv_findings_rate
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse(origin = 'Recommendation', 1, 0)
   Name: inv_from_recommendation_flag
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: 100 * {inv_from_recommendation_rate}
   Name: inv_from_recommendation_pct
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse(count({task_id}) > 0, sum({inv_from_recommendation_flag}) / count({task_id}),
     0)
   Name: inv_from_recommendation_rate
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: 100 * {inv_not_passed_rate}
   Name: inv_not_passed_pct
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse(sum({finished_flag}) > 0, sum({failed_flag}) / sum({finished_flag}),
     0)
   Name: inv_not_passed_rate
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse({task_type} = 'INVESTIGATION' AND findings > 0, 1, 0)
   Name: inv_with_findings_flag
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse(in(status, ['CANCELED', 'CANCELLED', 'FAILED', 'TIMED_OUT']),
     1, 0)
   Name: failed_flag
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse(in(status, ['COMPLETED', 'CANCELED', 'CANCELLED', 'FAILED', 'TIMED_OUT']),
     1, 0)
   Name: finished_flag
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse(sum({finished_flag}) > 0, sum({failed_flag}) / sum({finished_flag}),
     0)
   Name: not_passed_rate
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: |-
     ifelse(
     {task_type} = 'CUSTOM', 'Custom agent',
@@ -164,7 +164,7 @@ CalculatedFields:
     {task_type} = 'RELEASE_TESTING', 'Release testing',
     {task_type})
   Name: run_type
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: |-
     ifelse(
     isNull(status) AND {task_type} = 'CHAT', 'Chat (no status)',
@@ -182,7 +182,7 @@ CalculatedFields:
     status = 'WAITING', 'Waiting',
     status)
   Name: status_label
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: |-
     ifelse(
     ${SummaryGroupBy} = 'Run Type', {run_type},
@@ -195,23 +195,23 @@ CalculatedFields:
     NULL
     )
   Name: sum_group
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse(sum({tool_calls}) > 0, sum({tool_errors}) / sum({tool_calls}),
     0)
   Name: task_tool_error_rate
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: distinct_countIf({task_id}, truncDate('MM', {created_at}) = truncDate('MM',
     addDateTime(-1, 'MM', now())))
   Name: tasks_prev_month
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: distinct_countIf({task_id}, truncDate('MM', {created_at}) = truncDate('MM',
     now()))
   Name: tasks_this_month
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: distinct_countIf({task_id}, truncDate('MM', {created_at}) = truncDate('MM',
     addDateTime(-2, 'MM', now())))
   Name: tasks_two_months_ago
-- DataSetIdentifier: devops_agent_tool_usage_view
+- DataSetIdentifier: ops_agent_tool_usage_view
   Expression: |-
     ifelse(
     status = 'success' AND {tool_name} = 'create_release_task', 'Release review started',
@@ -221,11 +221,11 @@ CalculatedFields:
     status = 'success' AND {tool_name} = 'invoke_custom_agent', 'Custom agent run',
     NULL)
   Name: chat_action
-- DataSetIdentifier: devops_agent_tool_usage_view
+- DataSetIdentifier: ops_agent_tool_usage_view
   Expression: ifelse(isNull(status), 'No result recorded', status = 'success', 'Succeeded',
     status = 'error', 'Error', status)
   Name: tool_call_status
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: |-
     ifelse(
       {task_type} <> 'INVESTIGATION', NULL,
@@ -235,7 +235,7 @@ CalculatedFields:
       status = 'FAILED', 'Failed',
       status)
   Name: result
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: |-
     ifelse(
       {task_type} <> 'INVESTIGATION', NULL,
@@ -252,11 +252,11 @@ CalculatedFields:
       status = 'COMPLETED', 'Completed - no cause identified',
       status)
   Name: pattern
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse({burst_size} >= 3, concat('Burst (', toString({burst_size}),
     ' in one hour)'), 'Isolated')
   Name: burst_flag
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: |-
     ifelse(
       {task_type} <> 'INVESTIGATION', {task_type},
@@ -264,11 +264,11 @@ CalculatedFields:
       isNotNull({reference_system}) OR isNotNull({reference_id}), 'Integration / alarm',
       'Console')
   Name: origin
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse({user_messages} = 0 AND {agent_responses} = 0, 'Agent-initiated
     (sub-task chat)', 'Started by a user')
   Name: channel
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: |-
     ifelse(
       {user_messages} = 0 AND {agent_responses} = 0, 'Agent-initiated (sub-task chat)',
@@ -281,7 +281,7 @@ CalculatedFields:
       contains({chat_first_message}, 'alarm', CASE_INSENSITIVE) OR contains({chat_first_message}, 'error', CASE_INSENSITIVE) OR contains({chat_first_message}, 'lambda', CASE_INSENSITIVE) OR contains({chat_first_message}, ' log', CASE_INSENSITIVE) OR contains({chat_first_message}, 'cloudtrail', CASE_INSENSITIVE) OR contains({chat_first_message}, 'metric', CASE_INSENSITIVE) OR contains({chat_first_message}, 'event', CASE_INSENSITIVE), 'Operational question',
       'Other question')
   Name: intent
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: |-
     ifelse(
       {user_messages} = 0 AND {agent_responses} > 0 AND coalesce({chat_first_message}, '') = '', 'Unknown (no message text)',
@@ -291,22 +291,22 @@ CalculatedFields:
       {user_messages} <= 10, '4-10 messages',
       '10+ messages')
   Name: depth
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse({tool_errors} > 0, 'With tool errors', 'No tool errors')
   Name: error_state
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse({questions_to_user} > 0, 'Agent asked back', 'No clarification
     needed')
   Name: clarification
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse(strlen(coalesce({skills_used_list}, '')) > 0, 'Used a skill',
     'No skill')
   Name: skill_state
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse(isNotNull({custom_agents_used}), 'Used a custom agent', 'Built-in
     agent only')
   Name: agent_state
-- DataSetIdentifier: devops_agent_findings_view
+- DataSetIdentifier: ops_agent_findings_view
   Expression: |-
     ifelse(
       {record_type} <> 'investigation_gap', NULL,
@@ -320,7 +320,7 @@ CalculatedFields:
       contains(coalesce({text}, {finding_title}), 'skill', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'pricing.md', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'step 2', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'step 4', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'line 6', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'line 2', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'cosmetic', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'guidance', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'documented', CASE_INSENSITIVE) OR contains(coalesce({text}, {finding_title}), 'the doc', CASE_INSENSITIVE), 'Skill or runbook needs an update',
       'Other gap')
   Name: gap_category
-- DataSetIdentifier: devops_agent_findings_view
+- DataSetIdentifier: ops_agent_findings_view
   Expression: |-
     ifelse(
       {record_type} <> 'mitigation_summary', NULL,
@@ -335,7 +335,7 @@ CalculatedFields:
       contains({finding_title}, 'config', CASE_INSENSITIVE) OR contains({finding_title}, 'filter', CASE_INSENSITIVE) OR contains({finding_title}, 'setting', CASE_INSENSITIVE) OR contains({finding_title}, 'revert', CASE_INSENSITIVE) OR contains({finding_title}, 'switch', CASE_INSENSITIVE) OR contains({finding_title}, 'restore', CASE_INSENSITIVE) OR contains({finding_title}, 'point ', CASE_INSENSITIVE) OR contains({finding_title}, 'change the', CASE_INSENSITIVE) OR contains({finding_title}, 'correct', CASE_INSENSITIVE), 'Configuration',
       'Other')
   Name: action_category
-- DataSetIdentifier: devops_agent_tool_usage_view
+- DataSetIdentifier: ops_agent_tool_usage_view
   Expression: |-
     ifelse(
       {error_class} = 'Blocked by guardrail', 'Guardrail: operator approval required',
@@ -349,62 +349,62 @@ CalculatedFields:
       {is_error} = 1, 'Other',
       NULL)
   Name: error_group
-- DataSetIdentifier: devops_agent_tool_usage_view
+- DataSetIdentifier: ops_agent_tool_usage_view
   Expression: ifelse(isNull({skill_name}), NULL, {custom_skill_flag} = 1, 'Custom
     skill', 'System skill')
   Name: skill_source
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: '{minutes_to_first_finding}'
   Name: Minutes to first finding
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: '{minutes_to_conclusion}'
   Name: Minutes to conclusion
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: '{tool_calls}'
   Name: Tool calls
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: '{duration_minutes}'
   Name: Active minutes
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: '{findings}'
   Name: Findings
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse({task_type} = 'INVESTIGATION', 1, 0)
   Name: Started
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse({task_type} = 'INVESTIGATION', ifelse({tool_calls} > 0, 1, 0),
     0)
   Name: Gathered evidence (tool calls)
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse({task_type} = 'INVESTIGATION', ifelse({observations} > 0, 1,
     0), 0)
   Name: Recorded observations
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse({task_type} = 'INVESTIGATION', ifelse({findings} > 0, 1, 0),
     0)
   Name: Produced findings
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse({task_type} = 'INVESTIGATION', {cause_found_flag}, 0)
   Name: Identified root cause
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse({task_type} = 'INVESTIGATION', ifelse({mitigations} > 0, 1, 0),
     0)
   Name: Proposed a mitigation
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: '''Investigations'''
   Name: funnel_group
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse(isNull({release_verdict}), 'No verdict recorded', toUpper({release_verdict})
     = 'BLOCK', 'Block', {release_verdict})
   Name: release_verdict_label
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: '{release_risks}'
   Name: Risks per review
-- DataSetIdentifier: devops_agent_task_summary_view
+- DataSetIdentifier: ops_agent_task_summary_view
   Expression: ifelse(${SummaryMeasure} = 'Active Agent Hours', round(sum({active_hours}),
     1), distinct_count({task_id}))
   Name: sum_measure
-- DataSetIdentifier: devops_agent_tool_usage_view
+- DataSetIdentifier: ops_agent_tool_usage_view
   Expression: |-
     ifelse(
     {task_type} = 'CUSTOM', 'Custom agent',
@@ -420,7 +420,7 @@ CalculatedFields:
 ColumnConfigurations:
 - Column:
     ColumnName: evaluation_hours
-    DataSetIdentifier: devops_agent_account_usage_view
+    DataSetIdentifier: ops_agent_account_usage_view
   FormatConfiguration:
     NumberFormatConfiguration:
       FormatConfiguration:
@@ -429,7 +429,7 @@ ColumnConfigurations:
             DecimalPlaces: 1
 - Column:
     ColumnName: grader_hours
-    DataSetIdentifier: devops_agent_account_usage_view
+    DataSetIdentifier: ops_agent_account_usage_view
   FormatConfiguration:
     NumberFormatConfiguration:
       FormatConfiguration:
@@ -438,7 +438,7 @@ ColumnConfigurations:
             DecimalPlaces: 1
 - Column:
     ColumnName: investigation_hours
-    DataSetIdentifier: devops_agent_account_usage_view
+    DataSetIdentifier: ops_agent_account_usage_view
   FormatConfiguration:
     NumberFormatConfiguration:
       FormatConfiguration:
@@ -447,7 +447,7 @@ ColumnConfigurations:
             DecimalPlaces: 1
 - Column:
     ColumnName: on_demand_hours
-    DataSetIdentifier: devops_agent_account_usage_view
+    DataSetIdentifier: ops_agent_account_usage_view
   FormatConfiguration:
     NumberFormatConfiguration:
       FormatConfiguration:
@@ -456,7 +456,7 @@ ColumnConfigurations:
             DecimalPlaces: 1
 - Column:
     ColumnName: system_learning_hours
-    DataSetIdentifier: devops_agent_account_usage_view
+    DataSetIdentifier: ops_agent_account_usage_view
   FormatConfiguration:
     NumberFormatConfiguration:
       FormatConfiguration:
@@ -465,7 +465,7 @@ ColumnConfigurations:
             DecimalPlaces: 1
 - Column:
     ColumnName: metered_hours
-    DataSetIdentifier: devops_agent_account_usage_view
+    DataSetIdentifier: ops_agent_account_usage_view
   FormatConfiguration:
     NumberFormatConfiguration:
       FormatConfiguration:
@@ -474,7 +474,7 @@ ColumnConfigurations:
             DecimalPlaces: 1
 - Column:
     ColumnName: active_hours
-    DataSetIdentifier: devops_agent_task_summary_view
+    DataSetIdentifier: ops_agent_task_summary_view
   FormatConfiguration:
     NumberFormatConfiguration:
       FormatConfiguration:
@@ -483,7 +483,7 @@ ColumnConfigurations:
             DecimalPlaces: 1
 - Column:
     ColumnName: completion_rate
-    DataSetIdentifier: devops_agent_task_summary_view
+    DataSetIdentifier: ops_agent_task_summary_view
   FormatConfiguration:
     NumberFormatConfiguration:
       FormatConfiguration:
@@ -493,7 +493,7 @@ ColumnConfigurations:
           Suffix: '%'
 - Column:
     ColumnName: duration_minutes
-    DataSetIdentifier: devops_agent_task_summary_view
+    DataSetIdentifier: ops_agent_task_summary_view
   FormatConfiguration:
     NumberFormatConfiguration:
       FormatConfiguration:
@@ -502,7 +502,7 @@ ColumnConfigurations:
             DecimalPlaces: 1
 - Column:
     ColumnName: findings_per_task
-    DataSetIdentifier: devops_agent_task_summary_view
+    DataSetIdentifier: ops_agent_task_summary_view
   FormatConfiguration:
     NumberFormatConfiguration:
       FormatConfiguration:
@@ -511,7 +511,7 @@ ColumnConfigurations:
             DecimalPlaces: 1
 - Column:
     ColumnName: task_tool_error_rate
-    DataSetIdentifier: devops_agent_task_summary_view
+    DataSetIdentifier: ops_agent_task_summary_view
   FormatConfiguration:
     NumberFormatConfiguration:
       FormatConfiguration:
@@ -520,16 +520,16 @@ ColumnConfigurations:
             DecimalPlaces: 1
           Suffix: '%'
 DataSetIdentifierDeclarations:
-- DataSetArn: arn:aws:quicksight:::dataset/devops_agent_tool_usage_view
-  Identifier: devops_agent_tool_usage_view
-- DataSetArn: arn:aws:quicksight:::dataset/devops_agent_account_usage_view
-  Identifier: devops_agent_account_usage_view
-- DataSetArn: arn:aws:quicksight:::dataset/devops_agent_findings_view
-  Identifier: devops_agent_findings_view
-- DataSetArn: arn:aws:quicksight:::dataset/devops_agent_resources_view
-  Identifier: devops_agent_resources_view
-- DataSetArn: arn:aws:quicksight:::dataset/devops_agent_task_summary_view
-  Identifier: devops_agent_task_summary_view
+- DataSetArn: arn:aws:quicksight:::dataset/ops_agent_tool_usage_view
+  Identifier: ops_agent_tool_usage_view
+- DataSetArn: arn:aws:quicksight:::dataset/ops_agent_account_usage_view
+  Identifier: ops_agent_account_usage_view
+- DataSetArn: arn:aws:quicksight:::dataset/ops_agent_findings_view
+  Identifier: ops_agent_findings_view
+- DataSetArn: arn:aws:quicksight:::dataset/ops_agent_resources_view
+  Identifier: ops_agent_resources_view
+- DataSetArn: arn:aws:quicksight:::dataset/ops_agent_task_summary_view
+  Identifier: ops_agent_task_summary_view
 FilterGroups:
 - CrossDataset: ALL_DATASETS
   FilterGroupId: fg-date-global
@@ -539,7 +539,7 @@ FilterGroups:
         AnchorOption: NOW
       Column:
         ColumnName: created_at
-        DataSetIdentifier: devops_agent_task_summary_view
+        DataSetIdentifier: ops_agent_task_summary_view
       DefaultFilterControlConfiguration:
         ControlOptions:
           DefaultRelativeDateTimeOptions:
@@ -565,7 +565,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: account_id
-        DataSetIdentifier: devops_agent_task_summary_view
+        DataSetIdentifier: ops_agent_task_summary_view
       Configuration:
         FilterListConfiguration:
           MatchOperator: CONTAINS
@@ -594,7 +594,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: agent_space_name
-        DataSetIdentifier: devops_agent_task_summary_view
+        DataSetIdentifier: ops_agent_task_summary_view
       Configuration:
         FilterListConfiguration:
           MatchOperator: CONTAINS
@@ -623,7 +623,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: run_type
-        DataSetIdentifier: devops_agent_task_summary_view
+        DataSetIdentifier: ops_agent_task_summary_view
       Configuration:
         FilterListConfiguration:
           MatchOperator: CONTAINS
@@ -665,7 +665,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: task_type
-        DataSetIdentifier: devops_agent_task_summary_view
+        DataSetIdentifier: ops_agent_task_summary_view
       Configuration:
         CustomFilterConfiguration:
           CategoryValue: INVESTIGATION
@@ -684,7 +684,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: payer_id
-        DataSetIdentifier: devops_agent_task_summary_view
+        DataSetIdentifier: ops_agent_task_summary_view
       Configuration:
         FilterListConfiguration:
           MatchOperator: CONTAINS
@@ -713,7 +713,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: account_name
-        DataSetIdentifier: devops_agent_task_summary_view
+        DataSetIdentifier: ops_agent_task_summary_view
       Configuration:
         FilterListConfiguration:
           MatchOperator: CONTAINS
@@ -742,7 +742,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: region
-        DataSetIdentifier: devops_agent_task_summary_view
+        DataSetIdentifier: ops_agent_task_summary_view
       Configuration:
         FilterListConfiguration:
           MatchOperator: CONTAINS
@@ -771,7 +771,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: skill_name
-        DataSetIdentifier: devops_agent_tool_usage_view
+        DataSetIdentifier: ops_agent_tool_usage_view
       Configuration:
         CustomFilterConfiguration:
           CategoryValue: ''
@@ -792,7 +792,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: custom_agents_used
-        DataSetIdentifier: devops_agent_task_summary_view
+        DataSetIdentifier: ops_agent_task_summary_view
       Configuration:
         CustomFilterConfiguration:
           CategoryValue: ''
@@ -815,7 +815,7 @@ FilterGroups:
         AnchorOption: NOW
       Column:
         ColumnName: usage_period_start
-        DataSetIdentifier: devops_agent_account_usage_view
+        DataSetIdentifier: ops_agent_account_usage_view
       FilterId: filter-sum-billed-this-month
       MinimumGranularity: DAY
       NullOption: NON_NULLS_ONLY
@@ -835,7 +835,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: task_type
-        DataSetIdentifier: devops_agent_tool_usage_view
+        DataSetIdentifier: ops_agent_tool_usage_view
       Configuration:
         CustomFilterConfiguration:
           CategoryValue: CHAT
@@ -862,7 +862,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: chat_action
-        DataSetIdentifier: devops_agent_tool_usage_view
+        DataSetIdentifier: ops_agent_tool_usage_view
       Configuration:
         CustomFilterConfiguration:
           CategoryValue: ''
@@ -883,7 +883,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: task_label
-        DataSetIdentifier: devops_agent_task_summary_view
+        DataSetIdentifier: ops_agent_task_summary_view
       Configuration:
         FilterListConfiguration:
           MatchOperator: CONTAINS
@@ -902,7 +902,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: record_type
-        DataSetIdentifier: devops_agent_findings_view
+        DataSetIdentifier: ops_agent_findings_view
       Configuration:
         CustomFilterConfiguration:
           CategoryValue: finding
@@ -923,7 +923,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: record_type
-        DataSetIdentifier: devops_agent_findings_view
+        DataSetIdentifier: ops_agent_findings_view
       Configuration:
         CustomFilterConfiguration:
           CategoryValue: investigation_gap
@@ -945,7 +945,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: record_type
-        DataSetIdentifier: devops_agent_findings_view
+        DataSetIdentifier: ops_agent_findings_view
       Configuration:
         CustomFilterConfiguration:
           CategoryValue: mitigation_summary
@@ -966,7 +966,7 @@ FilterGroups:
   - NumericEqualityFilter:
       Column:
         ColumnName: billable_flag
-        DataSetIdentifier: devops_agent_task_summary_view
+        DataSetIdentifier: ops_agent_task_summary_view
       FilterId: filter-sum-billable-runs
       MatchOperator: EQUALS
       NullOption: NON_NULLS_ONLY
@@ -983,7 +983,7 @@ FilterGroups:
   - NumericEqualityFilter:
       Column:
         ColumnName: cause_found_flag
-        DataSetIdentifier: devops_agent_task_summary_view
+        DataSetIdentifier: ops_agent_task_summary_view
       FilterId: filter-inv-pattern-not-passed
       MatchOperator: EQUALS
       NullOption: NON_NULLS_ONLY
@@ -1002,7 +1002,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: error_group
-        DataSetIdentifier: devops_agent_tool_usage_view
+        DataSetIdentifier: ops_agent_tool_usage_view
       Configuration:
         CustomFilterConfiguration:
           CategoryValue: ''
@@ -1023,7 +1023,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: aws_service
-        DataSetIdentifier: devops_agent_tool_usage_view
+        DataSetIdentifier: ops_agent_tool_usage_view
       Configuration:
         CustomFilterConfiguration:
           CategoryValue: ''
@@ -1044,7 +1044,7 @@ FilterGroups:
   - TimeRangeFilter:
       Column:
         ColumnName: created_at
-        DataSetIdentifier: devops_agent_task_summary_view
+        DataSetIdentifier: ops_agent_task_summary_view
       FilterId: filter-sum-complete-months
       IncludeMaximum: false
       NullOption: NON_NULLS_ONLY
@@ -1067,7 +1067,7 @@ FilterGroups:
   - TimeRangeFilter:
       Column:
         ColumnName: created_at
-        DataSetIdentifier: devops_agent_task_summary_view
+        DataSetIdentifier: ops_agent_task_summary_view
       FilterId: filter-chat-complete-months
       IncludeMaximum: false
       NullOption: NON_NULLS_ONLY
@@ -1089,7 +1089,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: skill_name
-        DataSetIdentifier: devops_agent_tool_usage_view
+        DataSetIdentifier: ops_agent_tool_usage_view
       Configuration:
         CustomFilterConfiguration:
           CategoryValue: ''
@@ -1110,7 +1110,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: task_type
-        DataSetIdentifier: devops_agent_task_summary_view
+        DataSetIdentifier: ops_agent_task_summary_view
       Configuration:
         CustomFilterConfiguration:
           CategoryValue: CHAT
@@ -1129,7 +1129,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: task_type
-        DataSetIdentifier: devops_agent_task_summary_view
+        DataSetIdentifier: ops_agent_task_summary_view
       Configuration:
         CustomFilterConfiguration:
           CategoryValue: RELEASE_READINESS_REVIEW
@@ -1151,7 +1151,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: error_group
-        DataSetIdentifier: devops_agent_tool_usage_view
+        DataSetIdentifier: ops_agent_tool_usage_view
       Configuration:
         CustomFilterConfiguration:
           CategoryValue: ''
@@ -1172,7 +1172,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: task_type
-        DataSetIdentifier: devops_agent_tool_usage_view
+        DataSetIdentifier: ops_agent_tool_usage_view
       Configuration:
         FilterListConfiguration:
           CategoryValues:
@@ -1196,7 +1196,7 @@ FilterGroups:
   - CategoryFilter:
       Column:
         ColumnName: skill_name
-        DataSetIdentifier: devops_agent_tool_usage_view
+        DataSetIdentifier: ops_agent_tool_usage_view
       Configuration:
         CustomFilterConfiguration:
           CategoryValue: ''
@@ -1566,7 +1566,7 @@ Sheets:
           - NumericalMeasureField:
               Column:
                 ColumnName: tasks_two_months_ago
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-kpi-2m-v
               FormatConfiguration:
                 FormatConfiguration:
@@ -1604,7 +1604,7 @@ Sheets:
           - NumericalMeasureField:
               Column:
                 ColumnName: tasks_prev_month
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-kpi-1m-v
               FormatConfiguration:
                 FormatConfiguration:
@@ -1642,7 +1642,7 @@ Sheets:
           - NumericalMeasureField:
               Column:
                 ColumnName: tasks_this_month
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-kpi-0m-v
               FormatConfiguration:
                 FormatConfiguration:
@@ -1679,7 +1679,7 @@ Sheets:
           - DateDimensionField:
               Column:
                 ColumnName: created_at
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               DateGranularity: MONTH
               FieldId: sum-kpi-trend-t
               HierarchyId: 68dfdeea-ccb9-4d53-89f1-9054144c4186
@@ -1688,7 +1688,7 @@ Sheets:
               AggregationFunction: DISTINCT_COUNT
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-kpi-trend-v
               FormatConfiguration:
                 NumericFormatConfiguration:
@@ -1754,7 +1754,7 @@ Sheets:
               AggregationFunction: DISTINCT_COUNT
               Column:
                 ColumnName: account_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-kpi-accounts-v
               FormatConfiguration:
                 NumericFormatConfiguration:
@@ -1793,7 +1793,7 @@ Sheets:
               AggregationFunction: DISTINCT_COUNT
               Column:
                 ColumnName: agent_space_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-kpi-spaces-v
               FormatConfiguration:
                 NumericFormatConfiguration:
@@ -1838,7 +1838,7 @@ Sheets:
                 SimpleNumericalAggregation: SUM
               Column:
                 ColumnName: investigation_flag
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-kpi-inv-v
               FormatConfiguration:
                 FormatConfiguration:
@@ -1876,7 +1876,7 @@ Sheets:
           - NumericalMeasureField:
               Column:
                 ColumnName: inv_findings_rate
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-kpi-inv-find-v
               FormatConfiguration:
                 FormatConfiguration:
@@ -1912,7 +1912,7 @@ Sheets:
                 SimpleNumericalAggregation: SUM
               Column:
                 ColumnName: active_hours
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-kpi-hours-v
               FormatConfiguration:
                 FormatConfiguration:
@@ -1951,7 +1951,7 @@ Sheets:
           - DateDimensionField:
               Column:
                 ColumnName: created_at
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               DateGranularity: MONTH
               FieldId: sum-kpi-hours-trend-t
               HierarchyId: e5fb18ba-9b63-442a-ab9b-9653684e6907
@@ -1961,7 +1961,7 @@ Sheets:
                 SimpleNumericalAggregation: SUM
               Column:
                 ColumnName: active_hours
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-kpi-hours-trend-v
               FormatConfiguration:
                 FormatConfiguration:
@@ -2024,7 +2024,7 @@ Sheets:
                 SimpleNumericalAggregation: SUM
               Column:
                 ColumnName: Billed hours
-                DataSetIdentifier: devops_agent_account_usage_view
+                DataSetIdentifier: ops_agent_account_usage_view
               FieldId: sum-kpi-billed-v
               FormatConfiguration:
                 FormatConfiguration:
@@ -2064,7 +2064,7 @@ Sheets:
           - NumericalMeasureField:
               Column:
                 ColumnName: not_passed_rate
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-kpi-notpassed-v
               FormatConfiguration:
                 FormatConfiguration:
@@ -2109,7 +2109,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: created_at
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-bar-tasks-month-d
             CustomLabel: Month
           Visibility: HIDDEN
@@ -2118,7 +2118,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: sum_group
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-bar-tasks-month-c
             CustomLabel: Group
         DataLabels:
@@ -2131,7 +2131,7 @@ Sheets:
             - DateDimensionField:
                 Column:
                   ColumnName: created_at
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 DateGranularity: MONTH
                 FieldId: sum-bar-tasks-month-d
                 HierarchyId: 1f2cb514-7ef3-4f22-a769-0c84ff76fd61
@@ -2139,13 +2139,13 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: sum_group
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: sum-bar-tasks-month-c
             Values:
             - NumericalMeasureField:
                 Column:
                   ColumnName: sum_measure
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: sum-bar-tasks-month-v
         Legend:
           Position: BOTTOM
@@ -2189,7 +2189,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: sum_measure
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-bar-tasks-month-v
             CustomLabel: Value
           Visibility: HIDDEN
@@ -2230,7 +2230,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: sum_group
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-donut-group-d
             CustomLabel: Group
           Visibility: HIDDEN
@@ -2249,13 +2249,13 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: sum_group
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: sum-donut-group-d
             Values:
             - NumericalMeasureField:
                 Column:
                   ColumnName: sum_measure
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: sum-donut-group-v
         Legend:
           Height: 110px
@@ -2293,7 +2293,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: sum_measure
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-donut-group-v
             CustomLabel: Value
           Visibility: HIDDEN
@@ -2332,7 +2332,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: agent_space_name
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-cloud-spaces-d
             CustomLabel: Agent Space
         FieldWells:
@@ -2341,14 +2341,14 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: agent_space_name
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: sum-cloud-spaces-d
             Size:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: Agent Runs
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: sum-cloud-spaces-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -2395,7 +2395,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: usage_period_start
-                DataSetIdentifier: devops_agent_account_usage_view
+                DataSetIdentifier: ops_agent_account_usage_view
               FieldId: bar-usage-month-d
             CustomLabel: Month
           Visibility: HIDDEN
@@ -2408,7 +2408,7 @@ Sheets:
             - DateDimensionField:
                 Column:
                   ColumnName: usage_period_start
-                  DataSetIdentifier: devops_agent_account_usage_view
+                  DataSetIdentifier: ops_agent_account_usage_view
                 DateGranularity: MONTH
                 FieldId: bar-usage-month-d
                 HierarchyId: d2c2fda0-f483-43dd-8053-1e861612c41b
@@ -2419,7 +2419,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: Investigations
-                  DataSetIdentifier: devops_agent_account_usage_view
+                  DataSetIdentifier: ops_agent_account_usage_view
                 FieldId: bar-usage-month-inv
                 FormatConfiguration:
                   FormatConfiguration:
@@ -2435,7 +2435,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: Evaluations
-                  DataSetIdentifier: devops_agent_account_usage_view
+                  DataSetIdentifier: ops_agent_account_usage_view
                 FieldId: bar-usage-month-eval
                 FormatConfiguration:
                   FormatConfiguration:
@@ -2451,7 +2451,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: System learning (not billed)
-                  DataSetIdentifier: devops_agent_account_usage_view
+                  DataSetIdentifier: ops_agent_account_usage_view
                 FieldId: bar-usage-month-sl
                 FormatConfiguration:
                   FormatConfiguration:
@@ -2467,7 +2467,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: On-demand
-                  DataSetIdentifier: devops_agent_account_usage_view
+                  DataSetIdentifier: ops_agent_account_usage_view
                 FieldId: bar-usage-month-od
                 FormatConfiguration:
                   FormatConfiguration:
@@ -2483,7 +2483,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: Grader
-                  DataSetIdentifier: devops_agent_account_usage_view
+                  DataSetIdentifier: ops_agent_account_usage_view
                 FieldId: bar-usage-month-gr
                 FormatConfiguration:
                   FormatConfiguration:
@@ -2541,31 +2541,31 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: Investigations
-                DataSetIdentifier: devops_agent_account_usage_view
+                DataSetIdentifier: ops_agent_account_usage_view
               FieldId: bar-usage-month-inv
             CustomLabel: Investigations
           - ApplyTo:
               Column:
                 ColumnName: Evaluations
-                DataSetIdentifier: devops_agent_account_usage_view
+                DataSetIdentifier: ops_agent_account_usage_view
               FieldId: bar-usage-month-eval
             CustomLabel: Evaluations
           - ApplyTo:
               Column:
                 ColumnName: System learning (not billed)
-                DataSetIdentifier: devops_agent_account_usage_view
+                DataSetIdentifier: ops_agent_account_usage_view
               FieldId: bar-usage-month-sl
             CustomLabel: System learning
           - ApplyTo:
               Column:
                 ColumnName: On-demand
-                DataSetIdentifier: devops_agent_account_usage_view
+                DataSetIdentifier: ops_agent_account_usage_view
               FieldId: bar-usage-month-od
             CustomLabel: On-demand
           - ApplyTo:
               Column:
                 ColumnName: Grader
-                DataSetIdentifier: devops_agent_account_usage_view
+                DataSetIdentifier: ops_agent_account_usage_view
               FieldId: bar-usage-month-gr
             CustomLabel: Grader (not on pricing page)
       ColumnHierarchies:
@@ -2608,7 +2608,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: account_name
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-bar-top-accounts-d
             CustomLabel: Account
         ColorLabelOptions:
@@ -2616,7 +2616,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: run_type
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-bar-top-accounts-c
             CustomLabel: Run Type
         DataLabels:
@@ -2629,20 +2629,20 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: account_name
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: sum-bar-top-accounts-d
             Colors:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: run_type
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: sum-bar-top-accounts-c
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: sum-bar-top-accounts-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -2696,7 +2696,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-bar-top-accounts-v
             CustomLabel: Agent Runs
       ColumnHierarchies: []
@@ -2731,7 +2731,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: agent_space_name
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-bar-top-spaces-d
             CustomLabel: Agent Space
         ColorLabelOptions:
@@ -2739,7 +2739,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: status_label
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-bar-top-spaces-c
             CustomLabel: Status
         DataLabels:
@@ -2752,20 +2752,20 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: agent_space_name
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: sum-bar-top-spaces-d
             Colors:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: status_label
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: sum-bar-top-spaces-c
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: sum-bar-top-spaces-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -2819,7 +2819,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: sum-bar-top-spaces-v
             CustomLabel: Agent Runs
       ColumnHierarchies: []
@@ -2873,21 +2873,21 @@ Sheets:
             - DateDimensionField:
                 Column:
                   ColumnName: created_at
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 DateGranularity: MONTH
                 FieldId: sum-pivot-mom-c
             Rows:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: account_name
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: sum-pivot-mom-r
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: sum-pivot-mom-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -2903,7 +2903,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: active_hours
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: sum-pivot-mom-h
                 FormatConfiguration:
                   FormatConfiguration:
@@ -2966,7 +2966,7 @@ Sheets:
           - ApplyTo:
               Column: &id001
                 ColumnName: created_at
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: devops-agent_sum-bar-release-week-d
             CustomLabel: Week
         DataLabels:
@@ -2984,14 +2984,14 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: release_verdict_label
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: devops-agent_sum-bar-release-week-c
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: devops-agent_sum-bar-release-week-v
                 FormatConfiguration:
                   NumericFormatConfiguration: &id002
@@ -3038,7 +3038,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: devops-agent_sum-bar-release-week-v
             CustomLabel: Reviews
       Subtitle:
@@ -3077,7 +3077,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: title
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: devops-agent_sum-bar-release-target-d
             CustomLabel: Change reviewed
         DataLabels:
@@ -3090,20 +3090,20 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: title
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: devops-agent_sum-bar-release-target-d
             Colors:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: release_verdict_label
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: devops-agent_sum-bar-release-target-c
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: devops-agent_sum-bar-release-target-v
                 FormatConfiguration:
                   NumericFormatConfiguration: *id002
@@ -3144,7 +3144,7 @@ Sheets:
                     SimpleNumericalAggregation: AVERAGE
                 Column:
                   ColumnName: Risks per review
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 Label: Average risks per review
                 Visibility: VISIBLE
             TooltipTitleType: PRIMARY_VALUE
@@ -3157,7 +3157,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: devops-agent_sum-bar-release-target-v
             CustomLabel: Reviews
       Subtitle:
@@ -3196,7 +3196,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: tool_name
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: sum-bar-top-tools-d
             CustomLabel: Tool
         ColorLabelOptions:
@@ -3204,7 +3204,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: tool_call_status
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: sum-bar-top-tools-c
             CustomLabel: Status
         DataLabels:
@@ -3217,20 +3217,20 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: tool_name
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: sum-bar-top-tools-d
             Colors:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: tool_run_type
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: sum-bar-top-tools-c
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: sum-bar-top-tools-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -3283,7 +3283,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: sum-bar-top-tools-v
             CustomLabel: Runs
       ColumnHierarchies: []
@@ -3323,7 +3323,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: skill_name
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: sum-bar-top-skills-d
             CustomLabel: Skill
         ColorLabelOptions:
@@ -3331,7 +3331,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: skill_source
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: sum-bar-top-skills-c
             CustomLabel: Skill source
         DataLabels:
@@ -3344,20 +3344,20 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: skill_name
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: sum-bar-top-skills-d
             Colors:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: skill_source
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: sum-bar-top-skills-c
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: sum-bar-top-skills-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -3410,7 +3410,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: sum-bar-top-skills-v
             CustomLabel: Runs
       ColumnHierarchies: []
@@ -3814,7 +3814,7 @@ Sheets:
               AggregationFunction: DISTINCT_COUNT
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-kpi-total-v
               FormatConfiguration:
                 NumericFormatConfiguration:
@@ -3859,7 +3859,7 @@ Sheets:
           - NumericalMeasureField:
               Column:
                 ColumnName: inv_cause_found_pct
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-kpi-cause-v
               FormatConfiguration:
                 FormatConfiguration:
@@ -3904,7 +3904,7 @@ Sheets:
                 SimpleNumericalAggregation: MEDIAN
               Column:
                 ColumnName: minutes_to_conclusion
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-kpi-ttc-v
               FormatConfiguration:
                 FormatConfiguration:
@@ -3948,7 +3948,7 @@ Sheets:
                 SimpleNumericalAggregation: SUM
               Column:
                 ColumnName: inv_active_hours
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-kpi-hours-v
               FormatConfiguration:
                 FormatConfiguration:
@@ -3990,7 +3990,7 @@ Sheets:
           - NumericalMeasureField:
               Column:
                 ColumnName: inv_from_recommendation_pct
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-kpi-auto-v
               FormatConfiguration:
                 FormatConfiguration:
@@ -4033,7 +4033,7 @@ Sheets:
           - NumericalMeasureField:
               Column:
                 ColumnName: inv_not_passed_pct
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-kpi-notpassed-v
               FormatConfiguration:
                 FormatConfiguration:
@@ -4089,20 +4089,20 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: Dimension 2
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-sk-dst
             Source:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: Dimension 1
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-sk-src
             Weight:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: Investigations
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-sk-w
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -4167,7 +4167,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: created_at
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-bar-week-d
             CustomLabel: Week
         ColorLabelOptions:
@@ -4175,7 +4175,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: result
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-bar-week-c
             CustomLabel: Result
         DataLabels:
@@ -4188,7 +4188,7 @@ Sheets:
             - DateDimensionField:
                 Column:
                   ColumnName: created_at
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 DateGranularity: WEEK
                 FieldId: inv-bar-week-d
                 HierarchyId: a076a46d-ab49-4731-950a-29c899128811
@@ -4196,14 +4196,14 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: result
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-bar-week-c
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-bar-week-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -4257,7 +4257,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-bar-week-v
             CustomLabel: Investigations
       ColumnHierarchies:
@@ -4293,7 +4293,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: origin
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-donut-start-d
             CustomLabel: Origin
         DataLabels:
@@ -4311,14 +4311,14 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: origin
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-donut-start-d
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-donut-start-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -4363,7 +4363,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-donut-start-v
             CustomLabel: Investigations
       ColumnHierarchies: []
@@ -4398,7 +4398,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: top_aws_service
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-bar-service-d
             CustomLabel: AWS service
         ColorLabelOptions:
@@ -4406,7 +4406,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: result
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-bar-service-c
             CustomLabel: Result
         DataLabels:
@@ -4419,20 +4419,20 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: top_aws_service
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-bar-service-d
             Colors:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: result
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-bar-service-c
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-bar-service-v0
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -4486,7 +4486,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-bar-service-v0
             CustomLabel: Investigations
       ColumnHierarchies: []
@@ -4520,7 +4520,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: result
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-bar-time-d
             CustomLabel: Result
         DataLabels:
@@ -4532,7 +4532,7 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: result
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-bar-time-d
             Colors: []
             Values:
@@ -4541,7 +4541,7 @@ Sheets:
                   SimpleNumericalAggregation: MEDIAN
                 Column:
                   ColumnName: Minutes to first finding
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-bar-time-v0
                 FormatConfiguration:
                   FormatConfiguration:
@@ -4554,7 +4554,7 @@ Sheets:
                   SimpleNumericalAggregation: MEDIAN
                 Column:
                   ColumnName: Minutes to conclusion
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-bar-time-v1
                 FormatConfiguration:
                   FormatConfiguration:
@@ -4606,13 +4606,13 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: Minutes to first finding
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-bar-time-v0
             CustomLabel: Minutes to first finding
           - ApplyTo:
               Column:
                 ColumnName: Minutes to conclusion
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-bar-time-v1
             CustomLabel: Minutes to conclusion
       ColumnHierarchies: []
@@ -4647,7 +4647,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: gap_category
-                DataSetIdentifier: devops_agent_findings_view
+                DataSetIdentifier: ops_agent_findings_view
               FieldId: inv-bar-gaps-d
             CustomLabel: Fix needed
         ColorLabelOptions:
@@ -4655,7 +4655,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: agent_space_name
-                DataSetIdentifier: devops_agent_findings_view
+                DataSetIdentifier: ops_agent_findings_view
               FieldId: inv-bar-gaps-c
             CustomLabel: Agent Space
         DataLabels:
@@ -4668,20 +4668,20 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: gap_category
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-bar-gaps-d
             Colors:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: agent_space_name
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-bar-gaps-c
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-bar-gaps-v0
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -4737,7 +4737,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_findings_view
+                DataSetIdentifier: ops_agent_findings_view
               FieldId: inv-bar-gaps-v0
             CustomLabel: Investigations affected
       ColumnHierarchies: []
@@ -4772,7 +4772,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: pattern
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-bar-pattern-d
             CustomLabel: Pattern
         ColorLabelOptions:
@@ -4780,7 +4780,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: burst_flag
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-bar-pattern-c
             CustomLabel: Timing
         DataLabels:
@@ -4793,20 +4793,20 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: pattern
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-bar-pattern-d
             Colors:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: burst_flag
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-bar-pattern-c
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-bar-pattern-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -4865,7 +4865,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-bar-pattern-v
             CustomLabel: Investigations
       ColumnHierarchies: []
@@ -4935,29 +4935,29 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: gap_category
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-tbl-gaps-r-gap_category
             - CategoricalDimensionField:
                 Column:
                   ColumnName: account_name
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-tbl-gaps-r-account_name
             - CategoricalDimensionField:
                 Column:
                   ColumnName: task_title
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-tbl-gaps-r-task_title
             - CategoricalDimensionField:
                 Column:
                   ColumnName: gap_text
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-tbl-gaps-r-gap_text
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-tbl-gaps-v-task_id
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -4972,7 +4972,7 @@ Sheets:
                 AggregationFunction: COUNT
                 Column:
                   ColumnName: record_id
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-tbl-gaps-v-record_id
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -5059,7 +5059,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: tool_name
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: inv-bar-err-tool-d
             CustomLabel: Tool
         ColorLabelOptions:
@@ -5067,7 +5067,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: error_group
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: inv-bar-err-tool-c
             CustomLabel: Cause
         DataLabels:
@@ -5080,20 +5080,20 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: tool_name
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: inv-bar-err-tool-d
             Colors:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: error_group
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: inv-bar-err-tool-c
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: COUNT
                 Column:
                   ColumnName: tool_use_id
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: inv-bar-err-tool-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -5149,7 +5149,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: tool_use_id
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: inv-bar-err-tool-v
             CustomLabel: Tool calls
       ColumnHierarchies: []
@@ -5186,7 +5186,7 @@ Sheets:
             - DateDimensionField:
                 Column:
                   ColumnName: created_at
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 DateGranularity: WEEK
                 FieldId: inv-line-effort-d
                 HierarchyId: 85a425cd-8834-4b2e-8de0-a067efc0eea0
@@ -5197,7 +5197,7 @@ Sheets:
                   SimpleNumericalAggregation: AVERAGE
                 Column:
                   ColumnName: Tool calls
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-line-effort-tools
                 FormatConfiguration:
                   FormatConfiguration:
@@ -5210,7 +5210,7 @@ Sheets:
                   SimpleNumericalAggregation: AVERAGE
                 Column:
                   ColumnName: Active minutes
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-line-effort-min
                 FormatConfiguration:
                   FormatConfiguration:
@@ -5223,7 +5223,7 @@ Sheets:
                   SimpleNumericalAggregation: AVERAGE
                 Column:
                   ColumnName: Findings
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-line-effort-find
                 FormatConfiguration:
                   FormatConfiguration:
@@ -5244,19 +5244,19 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: Tool calls
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-line-effort-tools
             CustomLabel: Tool calls
           - ApplyTo:
               Column:
                 ColumnName: Active minutes
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-line-effort-min
             CustomLabel: Active minutes
           - ApplyTo:
               Column:
                 ColumnName: Findings
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-line-effort-find
             CustomLabel: Findings
         Series:
@@ -5326,7 +5326,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: created_at
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-line-effort-d
             CustomLabel: Week
       ColumnHierarchies:
@@ -5386,7 +5386,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: Started
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-funnel-s0
                 FormatConfiguration: &id003
                   FormatConfiguration:
@@ -5402,7 +5402,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: Gathered evidence (tool calls)
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-funnel-s1
                 FormatConfiguration: *id003
             - NumericalMeasureField:
@@ -5410,7 +5410,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: Recorded observations
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-funnel-s2
                 FormatConfiguration: *id003
             - NumericalMeasureField:
@@ -5418,7 +5418,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: Produced findings
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-funnel-s3
                 FormatConfiguration: *id003
             - NumericalMeasureField:
@@ -5426,7 +5426,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: Identified root cause
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-funnel-s4
                 FormatConfiguration: *id003
             - NumericalMeasureField:
@@ -5434,7 +5434,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: Proposed a mitigation
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-funnel-s5
                 FormatConfiguration: *id003
         TableOptions:
@@ -5487,7 +5487,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: resource_name
-                DataSetIdentifier: devops_agent_resources_view
+                DataSetIdentifier: ops_agent_resources_view
               FieldId: inv-bar-hot-d
             CustomLabel: Resource
         ColorLabelOptions:
@@ -5495,7 +5495,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: resource_service
-                DataSetIdentifier: devops_agent_resources_view
+                DataSetIdentifier: ops_agent_resources_view
               FieldId: inv-bar-hot-c
             CustomLabel: AWS service
         DataLabels:
@@ -5508,20 +5508,20 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: resource_name
-                  DataSetIdentifier: devops_agent_resources_view
+                  DataSetIdentifier: ops_agent_resources_view
                 FieldId: inv-bar-hot-d
             Colors:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: resource_service
-                  DataSetIdentifier: devops_agent_resources_view
+                  DataSetIdentifier: ops_agent_resources_view
                 FieldId: inv-bar-hot-c
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_resources_view
+                  DataSetIdentifier: ops_agent_resources_view
                 FieldId: inv-bar-hot-v0
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -5577,7 +5577,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_resources_view
+                DataSetIdentifier: ops_agent_resources_view
               FieldId: inv-bar-hot-v0
             CustomLabel: Investigations
       ColumnHierarchies: []
@@ -5664,22 +5664,22 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: account_name
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-tbl-mit-r-account_name
             - CategoricalDimensionField:
                 Column:
                   ColumnName: agent_space_name
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-tbl-mit-r-agent_space_name
             - CategoricalDimensionField:
                 Column:
                   ColumnName: task_title
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-tbl-mit-r-task_title
             - CategoricalDimensionField:
                 Column:
                   ColumnName: root_cause
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-tbl-mit-r-root_cause
                 FormatConfiguration:
                   NullValueFormatConfiguration:
@@ -5687,19 +5687,19 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: action_category
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-tbl-mit-r-action_category
             - CategoricalDimensionField:
                 Column:
                   ColumnName: action
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-tbl-mit-r-action
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: COUNT
                 Column:
                   ColumnName: record_id
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-tbl-mit-v-record_id
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -5715,7 +5715,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: plan_steps
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-tbl-mit-v-plan_steps
                 FormatConfiguration:
                   FormatConfiguration:
@@ -5834,13 +5834,13 @@ Sheets:
             - DateDimensionField:
                 Column:
                   ColumnName: created_at
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 DateGranularity: MINUTE
                 FieldId: inv-tbl-latest-created_at
             - CategoricalDimensionField:
                 Column:
                   ColumnName: title
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-tbl-latest-title
                 FormatConfiguration:
                   NullValueFormatConfiguration:
@@ -5848,7 +5848,7 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-tbl-latest-task_id
                 FormatConfiguration:
                   NullValueFormatConfiguration:
@@ -5856,7 +5856,7 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: account_name
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-tbl-latest-account_name
                 FormatConfiguration:
                   NullValueFormatConfiguration:
@@ -5864,7 +5864,7 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: agent_space_name
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-tbl-latest-agent_space_name
                 FormatConfiguration:
                   NullValueFormatConfiguration:
@@ -5872,7 +5872,7 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: origin
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-tbl-latest-origin
                 FormatConfiguration:
                   NullValueFormatConfiguration:
@@ -5880,7 +5880,7 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: result
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-tbl-latest-result
                 FormatConfiguration:
                   NullValueFormatConfiguration:
@@ -5888,7 +5888,7 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: cause_title
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-tbl-latest-cause_title
                 FormatConfiguration:
                   NullValueFormatConfiguration:
@@ -5899,7 +5899,7 @@ Sheets:
                   SimpleNumericalAggregation: MAX
                 Column:
                   ColumnName: minutes_to_conclusion
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-tbl-latest-minutes_to_conclusion
                 FormatConfiguration:
                   FormatConfiguration:
@@ -5914,7 +5914,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: findings
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-tbl-latest-findings
                 FormatConfiguration:
                   FormatConfiguration:
@@ -5929,7 +5929,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: mitigations
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-tbl-latest-mitigations
                 FormatConfiguration:
                   FormatConfiguration:
@@ -6028,28 +6028,28 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: task_label
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-trail-r-task_label
             - DateDimensionField:
                 Column:
                   ColumnName: created_at
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 DateGranularity: MINUTE
                 FieldId: inv-trail-r-created_at
             - CategoricalDimensionField:
                 Column:
                   ColumnName: finding_type
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-trail-r-finding_type
             - CategoricalDimensionField:
                 Column:
                   ColumnName: finding_title
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-trail-r-finding_title
             - CategoricalDimensionField:
                 Column:
                   ColumnName: resolution
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-trail-r-resolution
                 FormatConfiguration:
                   NullValueFormatConfiguration:
@@ -6057,7 +6057,7 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: resolution_reason
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
                 FieldId: inv-trail-r-resolution_reason
                 FormatConfiguration:
                   NullValueFormatConfiguration:
@@ -6073,7 +6073,7 @@ Sheets:
                 Direction: DESC
                 SortBy:
                   ColumnName: created_at
-                  DataSetIdentifier: devops_agent_findings_view
+                  DataSetIdentifier: ops_agent_findings_view
           - FieldId: inv-trail-r-created_at
             SortBy:
               Field:
@@ -6137,7 +6137,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: tool_name
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: inv-bar-tools-d
             CustomLabel: Tool
         ColorLabelOptions:
@@ -6145,7 +6145,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: tool_call_status
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: inv-bar-tools-c
             CustomLabel: Status
         DataLabels:
@@ -6158,13 +6158,13 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: tool_name
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: inv-bar-tools-d
             Colors:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: tool_call_status
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: inv-bar-tools-c
             Values:
             - NumericalMeasureField:
@@ -6172,7 +6172,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: call_count
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: inv-bar-tools-v
                 FormatConfiguration:
                   FormatConfiguration:
@@ -6229,7 +6229,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: call_count
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: inv-bar-tools-v
             CustomLabel: Tool calls
       ColumnHierarchies: []
@@ -6266,7 +6266,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: skill_name
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: inv-bar-skills-d
             CustomLabel: Skill
         ColorLabelOptions:
@@ -6274,7 +6274,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: skill_source
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: inv-bar-skills-c
             CustomLabel: Skill source
         DataLabels:
@@ -6287,20 +6287,20 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: skill_name
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: inv-bar-skills-d
             Colors:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: skill_source
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: inv-bar-skills-c
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: inv-bar-skills-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -6357,7 +6357,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: inv-bar-skills-v
             CustomLabel: Chats
       ColumnHierarchies: []
@@ -6394,7 +6394,7 @@ Sheets:
             - DateDimensionField:
                 Column:
                   ColumnName: created_at
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 DateGranularity: WEEK
                 FieldId: inv-line-ttc-d
                 HierarchyId: 85a425cd-8834-4b2e-8de0-a067efc0eea0
@@ -6405,7 +6405,7 @@ Sheets:
                   SimpleNumericalAggregation: MEDIAN
                 Column:
                   ColumnName: Minutes to first finding
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-line-ttc-first
                 FormatConfiguration: &id004
                   FormatConfiguration:
@@ -6418,7 +6418,7 @@ Sheets:
                   SimpleNumericalAggregation: MEDIAN
                 Column:
                   ColumnName: Minutes to conclusion
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: inv-line-ttc-conc
                 FormatConfiguration: *id004
         Legend:
@@ -6434,7 +6434,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: Minutes to conclusion
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-line-ttc-conc
             CustomLabel: Median minutes
         Series:
@@ -6475,7 +6475,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: created_at
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: inv-line-ttc-d
             CustomLabel: Week
       ColumnHierarchies:
@@ -6515,7 +6515,7 @@ Sheets:
           - ApplyTo:
               Column: &id006
                 ColumnName: created_at
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: devops-agent_inv-line-rates-d
             CustomLabel: Month
         DataLabels:
@@ -6533,14 +6533,14 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: result
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: devops-agent_inv-line-rates-c
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: devops-agent_inv-line-rates-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -6582,7 +6582,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: devops-agent_inv-line-rates-v
             CustomLabel: Investigations
       Subtitle:
@@ -6846,7 +6846,7 @@ Sheets:
               AggregationFunction: DISTINCT_COUNT
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-kpi-chats-v
               FormatConfiguration:
                 NumericFormatConfiguration:
@@ -6882,7 +6882,7 @@ Sheets:
               AggregationFunction: DISTINCT_COUNT
               Column:
                 ColumnName: agent_space_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-kpi-spaces-v
               FormatConfiguration:
                 NumericFormatConfiguration:
@@ -6919,7 +6919,7 @@ Sheets:
                 SimpleNumericalAggregation: SUM
               Column:
                 ColumnName: user_messages
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-kpi-msgs-v
               FormatConfiguration:
                 FormatConfiguration:
@@ -6956,7 +6956,7 @@ Sheets:
                 SimpleNumericalAggregation: SUM
               Column:
                 ColumnName: tool_calls
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-kpi-tools-v
               FormatConfiguration:
                 FormatConfiguration:
@@ -6993,7 +6993,7 @@ Sheets:
                 SimpleNumericalAggregation: SUM
               Column:
                 ColumnName: asked_back_flag
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-kpi-asked-v
               FormatConfiguration:
                 FormatConfiguration:
@@ -7030,7 +7030,7 @@ Sheets:
                 SimpleNumericalAggregation: AVERAGE
               Column:
                 ColumnName: duration_minutes
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-kpi-min-v
               FormatConfiguration:
                 FormatConfiguration:
@@ -7076,7 +7076,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: created_at
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-bar-week-d
             CustomLabel: Week
         ColorLabelOptions:
@@ -7084,7 +7084,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: chat_group
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-bar-week-c
             CustomLabel: Group
         DataLabels:
@@ -7097,7 +7097,7 @@ Sheets:
             - DateDimensionField:
                 Column:
                   ColumnName: created_at
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 DateGranularity: WEEK
                 FieldId: ch-bar-week-d
                 HierarchyId: 99a11bd6-d7a4-40d7-8493-25f433ae9b76
@@ -7105,14 +7105,14 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: chat_group
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-bar-week-c
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-bar-week-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -7166,7 +7166,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-bar-week-v
             CustomLabel: Chats
       ColumnHierarchies:
@@ -7205,7 +7205,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: chat_group
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-donut-group-d
             CustomLabel: Group
         DataLabels:
@@ -7223,14 +7223,14 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: chat_group
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-donut-group-d
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-donut-group-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -7275,7 +7275,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-donut-group-v
             CustomLabel: Chats
       ColumnHierarchies: []
@@ -7311,7 +7311,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: intent
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-donut-intent-d
             CustomLabel: Intent
         DataLabels:
@@ -7329,14 +7329,14 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: intent
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-donut-intent-d
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-donut-intent-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -7381,7 +7381,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-donut-intent-v
             CustomLabel: Chats
       ColumnHierarchies: []
@@ -7414,7 +7414,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: channel
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-donut-channel-d
             CustomLabel: Started by
         DataLabels:
@@ -7432,14 +7432,14 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: channel
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-donut-channel-d
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-donut-channel-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -7484,7 +7484,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-donut-channel-v
             CustomLabel: Chats
       ColumnHierarchies: []
@@ -7517,7 +7517,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: depth
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-donut-depth-d
             CustomLabel: User messages
         DataLabels:
@@ -7535,14 +7535,14 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: depth
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-donut-depth-d
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-donut-depth-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -7587,7 +7587,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-donut-depth-v
             CustomLabel: Chats
       ColumnHierarchies: []
@@ -7620,7 +7620,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: tool_category
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: ch-donut-tools-d
             CustomLabel: Tool category
         DataLabels:
@@ -7638,7 +7638,7 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: tool_category
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: ch-donut-tools-d
             Values:
             - NumericalMeasureField:
@@ -7646,7 +7646,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: call_count
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: ch-donut-tools-v
                 FormatConfiguration:
                   FormatConfiguration:
@@ -7691,7 +7691,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: call_count
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: ch-donut-tools-v
             CustomLabel: Tool calls
       ColumnHierarchies: []
@@ -7724,7 +7724,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: hour_of_day
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-heat-when-c
             CustomLabel: Hour (UTC)
         DataLabels:
@@ -7736,20 +7736,20 @@ Sheets:
             - NumericalDimensionField:
                 Column:
                   ColumnName: hour_of_day
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-heat-when-c
             Rows:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: weekday
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-heat-when-r
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-heat-when-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -7767,7 +7767,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: weekday
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-heat-when-r
             CustomLabel: Weekday
         SortConfiguration:
@@ -7826,7 +7826,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: tool_name
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: ch-bar-tools-d
             CustomLabel: Tool
         ColorLabelOptions:
@@ -7834,7 +7834,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: tool_call_status
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: ch-bar-tools-c
             CustomLabel: Status
         DataLabels:
@@ -7847,13 +7847,13 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: tool_name
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: ch-bar-tools-d
             Colors:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: tool_call_status
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: ch-bar-tools-c
             Values:
             - NumericalMeasureField:
@@ -7861,7 +7861,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: call_count
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: ch-bar-tools-v
                 FormatConfiguration:
                   FormatConfiguration:
@@ -7918,7 +7918,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: call_count
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: ch-bar-tools-v
             CustomLabel: Tool calls
       ColumnHierarchies: []
@@ -7953,7 +7953,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: aws_service
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: ch-bar-aws-d
             CustomLabel: AWS service
         ColorLabelOptions:
@@ -7961,7 +7961,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: tool_call_status
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: ch-bar-aws-c
             CustomLabel: Status
         DataLabels:
@@ -7974,13 +7974,13 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: aws_service
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: ch-bar-aws-d
             Colors:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: tool_call_status
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: ch-bar-aws-c
             Values:
             - NumericalMeasureField:
@@ -7988,7 +7988,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: call_count
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: ch-bar-aws-v
                 FormatConfiguration:
                   FormatConfiguration:
@@ -8043,7 +8043,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: call_count
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: ch-bar-aws-v
             CustomLabel: AWS calls
       ColumnHierarchies: []
@@ -8078,7 +8078,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: skill_name
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: ch-bar-skills-d
             CustomLabel: Skill
         ColorLabelOptions:
@@ -8086,7 +8086,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: skill_source
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: ch-bar-skills-c
             CustomLabel: Skill source
         DataLabels:
@@ -8099,20 +8099,20 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: skill_name
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: ch-bar-skills-d
             Colors:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: skill_source
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: ch-bar-skills-c
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: ch-bar-skills-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -8169,7 +8169,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: ch-bar-skills-v
             CustomLabel: Chats
       ColumnHierarchies: []
@@ -8204,7 +8204,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: custom_agents_used
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-bar-agents-d
             CustomLabel: Custom agent
         ColorLabelOptions:
@@ -8212,7 +8212,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: intent
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-bar-agents-c
             CustomLabel: Intent
         DataLabels:
@@ -8225,20 +8225,20 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: custom_agents_used
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-bar-agents-d
             Colors:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: intent
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-bar-agents-c
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-bar-agents-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -8293,7 +8293,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-bar-agents-v
             CustomLabel: Chats
       ColumnHierarchies: []
@@ -8316,7 +8316,7 @@ Sheets:
           - DateDimensionField:
               Column:
                 ColumnName: created_at
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               DateGranularity: MONTH
               FieldId: ch-kpi-trend-t
               HierarchyId: bbdf1bc0-d23a-4f0e-9106-281c3b8a2a43
@@ -8325,7 +8325,7 @@ Sheets:
               AggregationFunction: DISTINCT_COUNT
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-kpi-trend-v
               FormatConfiguration:
                 NumericFormatConfiguration:
@@ -8448,29 +8448,29 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: account_name
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-pivot-acct-r-account_name
             - CategoricalDimensionField:
                 Column:
                   ColumnName: agent_space_name
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-pivot-acct-r-agent_space_name
             - CategoricalDimensionField:
                 Column:
                   ColumnName: intent
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-pivot-acct-r-intent
             - CategoricalDimensionField:
                 Column:
                   ColumnName: chat_name
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-pivot-acct-r-chat_title
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-pivot-acct-v-chat_id
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -8486,7 +8486,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: user_messages
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-pivot-acct-v-user_messages
                 FormatConfiguration:
                   FormatConfiguration:
@@ -8499,7 +8499,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: tool_calls
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-pivot-acct-v-tool_calls
                 FormatConfiguration:
                   FormatConfiguration:
@@ -8512,7 +8512,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: tool_errors
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-pivot-acct-v-tool_errors
                 FormatConfiguration:
                   FormatConfiguration:
@@ -8525,7 +8525,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: questions_to_user
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-pivot-acct-v-questions_to_user
                 FormatConfiguration:
                   FormatConfiguration:
@@ -8538,7 +8538,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: duration_minutes
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-pivot-acct-v-active_minutes
                 FormatConfiguration:
                   FormatConfiguration:
@@ -8640,30 +8640,30 @@ Sheets:
             - DateDimensionField:
                 Column:
                   ColumnName: created_at
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 DateGranularity: DAY
                 FieldId: ch-tbl-asked-created_at
             - CategoricalDimensionField:
                 Column:
                   ColumnName: account_name
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-tbl-asked-account_name
             - CategoricalDimensionField:
                 Column:
                   ColumnName: intent
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-tbl-asked-intent
             - CategoricalDimensionField:
                 Column:
                   ColumnName: chat_first_message
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-tbl-asked-first_user_message
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: ch-tbl-asked-chat_id
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -8704,7 +8704,7 @@ Sheets:
       VisualId: devops-agent_ch-tbl-asked
   - InsightVisual:
       Actions: []
-      DataSetIdentifier: devops_agent_task_summary_view
+      DataSetIdentifier: ops_agent_task_summary_view
       InsightConfiguration:
         Computations:
         - TopBottomRanked:
@@ -8712,7 +8712,7 @@ Sheets:
               CategoricalDimensionField:
                 Column:
                   ColumnName: intent
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: devops-agent_ch-insight-intents-cat
             ComputationId: devops-agent_ch-insight-intents-top
             Name: Top
@@ -8723,7 +8723,7 @@ Sheets:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_task_summary_view
+                  DataSetIdentifier: ops_agent_task_summary_view
                 FieldId: devops-agent_ch-insight-intents-val
         CustomNarrative:
           Narrative: |-
@@ -8764,7 +8764,7 @@ Sheets:
           - NumericalMeasureField:
               Column:
                 ColumnName: chat_skill_rate
-                DataSetIdentifier: devops_agent_task_summary_view
+                DataSetIdentifier: ops_agent_task_summary_view
               FieldId: ch-kpi-skills-v
               FormatConfiguration:
                 FormatConfiguration:
@@ -8805,7 +8805,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: chat_action
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: ch-bar-actions-d
             CustomLabel: Action
         DataLabels:
@@ -8817,7 +8817,7 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: chat_action
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: ch-bar-actions-d
             Colors: []
             Values:
@@ -8825,7 +8825,7 @@ Sheets:
                 AggregationFunction: DISTINCT_COUNT
                 Column:
                   ColumnName: task_id
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: ch-bar-actions-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -8866,7 +8866,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: task_id
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: ch-bar-actions-v
             CustomLabel: Chats
       ColumnHierarchies: []
@@ -8901,7 +8901,7 @@ Sheets:
           - ApplyTo:
               Column: &id007
                 ColumnName: created_at
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: devops-agent_ch-bar-tools-week-d
             CustomLabel: Week
         DataLabels:
@@ -8919,7 +8919,7 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: tool_category
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: devops-agent_ch-bar-tools-week-c
             Values:
             - NumericalMeasureField:
@@ -8927,7 +8927,7 @@ Sheets:
                   SimpleNumericalAggregation: SUM
                 Column:
                   ColumnName: call_count
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: devops-agent_ch-bar-tools-week-v
                 FormatConfiguration:
                   FormatConfiguration: *id002
@@ -8967,7 +8967,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: call_count
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: devops-agent_ch-bar-tools-week-v
             CustomLabel: Tool calls
       Subtitle:
@@ -9006,7 +9006,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: tool_name
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: ch-bar-err-tool-d
             CustomLabel: Tool
         ColorLabelOptions:
@@ -9014,7 +9014,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: error_group
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: ch-bar-err-tool-c
             CustomLabel: Cause
         DataLabels:
@@ -9027,20 +9027,20 @@ Sheets:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: tool_name
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: ch-bar-err-tool-d
             Colors:
             - CategoricalDimensionField:
                 Column:
                   ColumnName: error_group
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: ch-bar-err-tool-c
             Values:
             - CategoricalMeasureField:
                 AggregationFunction: COUNT
                 Column:
                   ColumnName: tool_use_id
-                  DataSetIdentifier: devops_agent_tool_usage_view
+                  DataSetIdentifier: ops_agent_tool_usage_view
                 FieldId: ch-bar-err-tool-v
                 FormatConfiguration:
                   NumericFormatConfiguration:
@@ -9096,7 +9096,7 @@ Sheets:
           - ApplyTo:
               Column:
                 ColumnName: tool_use_id
-                DataSetIdentifier: devops_agent_tool_usage_view
+                DataSetIdentifier: ops_agent_tool_usage_view
               FieldId: ch-bar-err-tool-v
             CustomLabel: Tool calls
       ColumnHierarchies: []

@@ -2,11 +2,11 @@ dashboards:
   OASIS:
     dependsOn:
       datasets:
-      - devops_agent_account_usage_view
-      - devops_agent_findings_view
-      - devops_agent_resources_view
-      - devops_agent_task_summary_view
-      - devops_agent_tool_usage_view
+      - ops_agent_account_usage_view
+      - ops_agent_findings_view
+      - ops_agent_resources_view
+      - ops_agent_task_summary_view
+      - ops_agent_tool_usage_view
     name: Ops Agent Spaces, Insights & Statistics (OASIS)
     dashboardId: ops-agent-spaces-insights-statistics
     category: Advanced
@@ -19,17 +19,17 @@ dashboards:
     - account_name
     - region
 datasets:
-  devops_agent_tool_usage_view:
+  ops_agent_tool_usage_view:
     data:
-      DataSetId: devops_agent_tool_usage_view
-      Name: devops_agent_tool_usage_view
+      DataSetId: ops_agent_tool_usage_view
+      Name: ops_agent_tool_usage_view
       PhysicalTableMap:
         834ede54-dde6-45cd-a4bc-e348c5550224:
           RelationalTable:
             DataSourceArn: ${athena_datasource_arn}
             Catalog: AwsDataCatalog
             Schema: ${athena_database_name}
-            Name: devops_agent_tool_usage_view
+            Name: ops_agent_tool_usage_view
             InputColumns:
             - Name: payer_id
               Type: STRING
@@ -179,26 +179,26 @@ datasets:
           Source:
             PhysicalTableId: 95b90f93-fe2d-4564-aa05-9a08f46f71b2
         c05671a3-63b7-4084-8d92-4a53be46439f:
-          Alias: devops_agent_tool_usage_view
+          Alias: ops_agent_tool_usage_view
           Source:
             PhysicalTableId: 834ede54-dde6-45cd-a4bc-e348c5550224
     dependsOn:
       views:
-      - devops_agent_tool_usage_view
+      - ops_agent_tool_usage_view
       - account_map
     schedules:
     - default
-  devops_agent_account_usage_view:
+  ops_agent_account_usage_view:
     data:
-      DataSetId: devops_agent_account_usage_view
-      Name: devops_agent_account_usage_view
+      DataSetId: ops_agent_account_usage_view
+      Name: ops_agent_account_usage_view
       PhysicalTableMap:
         5e585d0c-f9aa-4473-a3cd-d9fd3aa6e241:
           RelationalTable:
             DataSourceArn: ${athena_datasource_arn}
             Catalog: AwsDataCatalog
             Schema: ${athena_database_name}
-            Name: devops_agent_account_usage_view
+            Name: ops_agent_account_usage_view
             InputColumns:
             - Name: payer_id
               Type: STRING
@@ -281,19 +281,19 @@ datasets:
           Source:
             PhysicalTableId: f7caf008-834a-4372-9bbe-ff9bcde10642
         d4675485-c540-475b-aff2-720704b310ea:
-          Alias: devops_agent_account_usage_view
+          Alias: ops_agent_account_usage_view
           Source:
             PhysicalTableId: 5e585d0c-f9aa-4473-a3cd-d9fd3aa6e241
     dependsOn:
       views:
-      - devops_agent_account_usage_view
+      - ops_agent_account_usage_view
       - account_map
     schedules:
     - default
-  devops_agent_findings_view:
+  ops_agent_findings_view:
     data:
-      DataSetId: devops_agent_findings_view
-      Name: devops_agent_findings_view
+      DataSetId: ops_agent_findings_view
+      Name: ops_agent_findings_view
       PhysicalTableMap:
         a7c23404-7d78-46cf-ad4f-7a0798a52ee5:
           RelationalTable:
@@ -311,7 +311,7 @@ datasets:
             DataSourceArn: ${athena_datasource_arn}
             Catalog: AwsDataCatalog
             Schema: ${athena_database_name}
-            Name: devops_agent_findings_view
+            Name: ops_agent_findings_view
             InputColumns:
             - Name: payer_id
               Type: STRING
@@ -402,7 +402,7 @@ datasets:
               Type: LEFT
               OnClause: '{account_id} = {account_id[account_map]}'
         9eb45518-80bd-44ee-871e-c6b28510d8dd:
-          Alias: devops_agent_findings_view
+          Alias: ops_agent_findings_view
           Source:
             PhysicalTableId: d5f46126-be60-4247-b6a6-8450cbd40c7f
         d804fdff-d20a-48f1-843a-62ce39f16da2:
@@ -418,14 +418,14 @@ datasets:
             PhysicalTableId: a7c23404-7d78-46cf-ad4f-7a0798a52ee5
     dependsOn:
       views:
-      - devops_agent_findings_view
+      - ops_agent_findings_view
       - account_map
     schedules:
     - default
-  devops_agent_resources_view:
+  ops_agent_resources_view:
     data:
-      DataSetId: devops_agent_resources_view
-      Name: devops_agent_resources_view
+      DataSetId: ops_agent_resources_view
+      Name: ops_agent_resources_view
       PhysicalTableMap:
         37114410-0c22-4dda-bb06-fdc5f1470c41:
           RelationalTable:
@@ -443,7 +443,7 @@ datasets:
             DataSourceArn: ${athena_datasource_arn}
             Catalog: AwsDataCatalog
             Schema: ${athena_database_name}
-            Name: devops_agent_resources_view
+            Name: ops_agent_resources_view
             InputColumns:
             - Name: payer_id
               Type: STRING
@@ -521,26 +521,26 @@ datasets:
               Type: LEFT
               OnClause: '{account_id} = {account_id[account_map]}'
         a0f3f990-9fdf-4263-b96d-a4f8f5f6db15:
-          Alias: devops_agent_resources_view
+          Alias: ops_agent_resources_view
           Source:
             PhysicalTableId: 4c32f5ef-cf5e-47be-94ca-e136fe2d0c98
     dependsOn:
       views:
-      - devops_agent_resources_view
+      - ops_agent_resources_view
       - account_map
     schedules:
     - default
-  devops_agent_task_summary_view:
+  ops_agent_task_summary_view:
     data:
-      DataSetId: devops_agent_task_summary_view
-      Name: devops_agent_task_summary_view
+      DataSetId: ops_agent_task_summary_view
+      Name: ops_agent_task_summary_view
       PhysicalTableMap:
         1a788004-54c5-4b2e-9fda-8676790960dc:
           RelationalTable:
             DataSourceArn: ${athena_datasource_arn}
             Catalog: AwsDataCatalog
             Schema: ${athena_database_name}
-            Name: devops_agent_task_summary_view
+            Name: ops_agent_task_summary_view
             InputColumns:
             - Name: payer_id
               Type: STRING
@@ -760,7 +760,7 @@ datasets:
               Type: LEFT
               OnClause: '{account_id} = {account_id[account_map]}'
         9d79303a-798c-43e2-b3ab-00b3c2ef9434:
-          Alias: devops_agent_task_summary_view
+          Alias: ops_agent_task_summary_view
           Source:
             PhysicalTableId: 1a788004-54c5-4b2e-9fda-8676790960dc
         ab500973-35fe-40dc-92bf-3cb09fcc7681:
@@ -776,17 +776,17 @@ datasets:
             PhysicalTableId: 2ac9dd6c-4f35-4466-aead-d4184d3be8fb
     dependsOn:
       views:
-      - devops_agent_task_summary_view
+      - ops_agent_task_summary_view
       - account_map
     schedules:
     - default
 views:
-  devops_agent_tool_usage_view:
+  ops_agent_tool_usage_view:
     dependsOn:
       views:
-      - devops_agent_tasks_view
+      - ops_agent_tasks_view
     data: |-
-      CREATE OR REPLACE VIEW "${athena_database_name}".devops_agent_tool_usage_view AS
+      CREATE OR REPLACE VIEW "${athena_database_name}".ops_agent_tool_usage_view AS
       WITH
         ranked AS (
          SELECT
@@ -794,7 +794,7 @@ views:
          , ROW_NUMBER() OVER (PARTITION BY record_id, COALESCE(tool_use_id, tool_name) ORDER BY collection_time DESC) rn
          FROM
            "${data_collection_database_name}".ops_agent_tool_usage_data
-         WHERE (concat(year, '-', month) >= date_format(date_add('month', 1 - ${devops_agent_months}, current_date), '%Y-%m'))
+         WHERE (concat(year, '-', month) >= date_format(date_add('month', 1 - ${ops_agent_months}, current_date), '%Y-%m'))
       )
       , ki AS (
          SELECT
@@ -802,7 +802,7 @@ views:
          , arbitrary(title) ki_name
          FROM
            "${data_collection_database_name}".ops_agent_journal_records_data
-         WHERE ((record_type IN ('skill_reference', 'custom_agent_reference')) AND (text IS NOT NULL) AND (title IS NOT NULL) AND (concat(year, '-', month) >= date_format(date_add('month', 1 - ${devops_agent_months}, current_date), '%Y-%m')))
+         WHERE ((record_type IN ('skill_reference', 'custom_agent_reference')) AND (text IS NOT NULL) AND (title IS NOT NULL) AND (concat(year, '-', month) >= date_format(date_add('month', 1 - ${ops_agent_months}, current_date), '%Y-%m')))
          GROUP BY 1
       )
       SELECT
@@ -843,10 +843,10 @@ views:
       FROM
         ((ranked r
       LEFT JOIN ki ON (ki.knowledge_item_id = r.skill_name))
-      LEFT JOIN "${athena_database_name}".devops_agent_tasks_view t ON (t.task_id = r.task_id))
+      LEFT JOIN "${athena_database_name}".ops_agent_tasks_view t ON (t.task_id = r.task_id))
       WHERE (r.rn = 1)
     parameters:
-      devops_agent_months:
+      ops_agent_months:
         silentDefault: '6'
         description: Months of collected data to read (current month included)
         global: true
@@ -857,9 +857,9 @@ views:
         default: optimization_data
         description: Enter the name of the data collection database
         global: true
-  devops_agent_account_usage_view:
+  ops_agent_account_usage_view:
     data: |-
-      CREATE OR REPLACE VIEW "${athena_database_name}".devops_agent_account_usage_view AS
+      CREATE OR REPLACE VIEW "${athena_database_name}".ops_agent_account_usage_view AS
       WITH
         ranked AS (
          SELECT
@@ -867,7 +867,7 @@ views:
          , ROW_NUMBER() OVER (PARTITION BY account_id, region, usage_period_start ORDER BY collection_time DESC) rn
          FROM
            "${data_collection_database_name}".ops_agent_account_usage_data
-         WHERE (concat(year, '-', month) >= date_format(date_add('month', 1 - ${devops_agent_months}, current_date), '%Y-%m'))
+         WHERE (concat(year, '-', month) >= date_format(date_add('month', 1 - ${ops_agent_months}, current_date), '%Y-%m'))
       )
       SELECT
         payer_id
@@ -885,7 +885,7 @@ views:
         ranked
       WHERE (rn = 1)
     parameters:
-      devops_agent_months:
+      ops_agent_months:
         silentDefault: '6'
         description: Months of collected data to read (current month included)
         global: true
@@ -896,14 +896,14 @@ views:
         default: optimization_data
         description: Enter the name of the data collection database
         global: true
-  devops_agent_task_summary_view:
+  ops_agent_task_summary_view:
     dependsOn:
       views:
-      - devops_agent_journal_records_view
-      - devops_agent_tasks_view
-      - devops_agent_tool_usage_view
+      - ops_agent_journal_records_view
+      - ops_agent_tasks_view
+      - ops_agent_tool_usage_view
     data: |-
-      CREATE OR REPLACE VIEW "${athena_database_name}".devops_agent_task_summary_view AS
+      CREATE OR REPLACE VIEW "${athena_database_name}".ops_agent_task_summary_view AS
       WITH
         gaps AS (
          SELECT
@@ -919,7 +919,7 @@ views:
          , title
          , date_diff('second', LAG(created_at) OVER (PARTITION BY task_id ORDER BY created_at ASC), created_at) gap_seconds
          FROM
-           "${athena_database_name}".devops_agent_journal_records_view
+           "${athena_database_name}".ops_agent_journal_records_view
       )
       , j AS (
          SELECT
@@ -964,7 +964,7 @@ views:
             , aws_service
             , count(*) n
             FROM
-              "${athena_database_name}".devops_agent_tool_usage_view
+              "${athena_database_name}".ops_agent_tool_usage_view
             WHERE (aws_service IS NOT NULL)
             GROUP BY 1, 2
          )
@@ -985,7 +985,7 @@ views:
             , max(custom_skill_flag) custom_skill_flag
             , count(*) n
             FROM
-              "${athena_database_name}".devops_agent_tool_usage_view
+              "${athena_database_name}".ops_agent_tool_usage_view
             WHERE (skill_name IS NOT NULL)
             GROUP BY 1, 2
          )
@@ -997,7 +997,7 @@ views:
          , count_if((tool_name = 'ask_user')) questions_to_user
          , count_if((tool_name IN ('subagent', 'run_subagent'))) subagent_runs
          FROM
-           "${athena_database_name}".devops_agent_tool_usage_view
+           "${athena_database_name}".ops_agent_tool_usage_view
          GROUP BY 1
       )
       , refs AS (
@@ -1006,7 +1006,7 @@ views:
          , array_join(array_sort(array_agg(DISTINCT (CASE WHEN (record_type = 'custom_agent_reference') THEN title END))), ', ') custom_agents_used
          , array_join(array_sort(array_agg(DISTINCT (CASE WHEN (record_type = 'skill_reference') THEN title END))), ', ') referenced_skills
          FROM
-           "${athena_database_name}".devops_agent_journal_records_view
+           "${athena_database_name}".ops_agent_journal_records_view
          WHERE (record_type IN ('custom_agent_reference', 'skill_reference'))
          GROUP BY 1
       )
@@ -1017,7 +1017,7 @@ views:
          , date_trunc('hour', created_at) burst_hour
          , count(*) burst_size
          FROM
-           "${athena_database_name}".devops_agent_tasks_view
+           "${athena_database_name}".ops_agent_tasks_view
          WHERE ((task_type = 'INVESTIGATION') AND (status <> 'COMPLETED'))
          GROUP BY 1, 2, 3
       )
@@ -1084,16 +1084,16 @@ views:
       , (CASE WHEN (t.status = 'COMPLETED') THEN 1 ELSE 0 END) completed_flag
       , (CASE WHEN (t.task_type = 'INVESTIGATION') THEN 1 ELSE 0 END) investigation_flag
       FROM
-        (((((("${athena_database_name}".devops_agent_tasks_view t
+        (((((("${athena_database_name}".ops_agent_tasks_view t
       LEFT JOIN j ON (j.task_id = t.task_id))
       LEFT JOIN svc v ON (v.task_id = t.task_id))
       LEFT JOIN sk k ON (k.task_id = t.task_id))
       LEFT JOIN asked a ON (a.task_id = t.task_id))
       LEFT JOIN refs rf ON (rf.task_id = t.task_id))
       LEFT JOIN bursts b ON ((b.account_id = t.account_id) AND (b.agent_space_id = t.agent_space_id) AND (b.burst_hour = date_trunc('hour', t.created_at)) AND (t.status <> 'COMPLETED')))
-  devops_agent_journal_records_view:
+  ops_agent_journal_records_view:
     data: |-
-      CREATE OR REPLACE VIEW "${athena_database_name}".devops_agent_journal_records_view AS
+      CREATE OR REPLACE VIEW "${athena_database_name}".ops_agent_journal_records_view AS
       WITH
         ranked AS (
          SELECT
@@ -1101,7 +1101,7 @@ views:
          , ROW_NUMBER() OVER (PARTITION BY record_id ORDER BY collection_time DESC) rn
          FROM
            "${data_collection_database_name}".ops_agent_journal_records_data
-         WHERE (concat(year, '-', month) >= date_format(date_add('month', 1 - ${devops_agent_months}, current_date), '%Y-%m'))
+         WHERE (concat(year, '-', month) >= date_format(date_add('month', 1 - ${ops_agent_months}, current_date), '%Y-%m'))
       )
       SELECT
         payer_id
@@ -1134,7 +1134,7 @@ views:
         ranked
       WHERE (rn = 1)
     parameters:
-      devops_agent_months:
+      ops_agent_months:
         silentDefault: '6'
         description: Months of collected data to read (current month included)
         global: true
@@ -1145,9 +1145,9 @@ views:
         default: optimization_data
         description: Enter the name of the data collection database
         global: true
-  devops_agent_tasks_view:
+  ops_agent_tasks_view:
     data: |-
-      CREATE OR REPLACE VIEW "${athena_database_name}".devops_agent_tasks_view AS
+      CREATE OR REPLACE VIEW "${athena_database_name}".ops_agent_tasks_view AS
       WITH
         ranked AS (
          SELECT
@@ -1155,7 +1155,7 @@ views:
          , ROW_NUMBER() OVER (PARTITION BY task_id ORDER BY collection_time DESC) rn
          FROM
            "${data_collection_database_name}".ops_agent_tasks_data
-         WHERE (concat(year, '-', month) >= date_format(date_add('month', 1 - ${devops_agent_months}, current_date), '%Y-%m'))
+         WHERE (concat(year, '-', month) >= date_format(date_add('month', 1 - ${ops_agent_months}, current_date), '%Y-%m'))
       )
       SELECT
         payer_id
@@ -1187,7 +1187,7 @@ views:
         ranked
       WHERE (rn = 1)
     parameters:
-      devops_agent_months:
+      ops_agent_months:
         silentDefault: '6'
         description: Months of collected data to read (current month included)
         global: true
@@ -1198,13 +1198,13 @@ views:
         default: optimization_data
         description: Enter the name of the data collection database
         global: true
-  devops_agent_findings_view:
+  ops_agent_findings_view:
     dependsOn:
       views:
-      - devops_agent_journal_records_view
-      - devops_agent_tasks_view
+      - ops_agent_journal_records_view
+      - ops_agent_tasks_view
     data: |-
-      CREATE OR REPLACE VIEW "${athena_database_name}".devops_agent_findings_view AS
+      CREATE OR REPLACE VIEW "${athena_database_name}".ops_agent_findings_view AS
       SELECT
         j.payer_id
       , j.account_id
@@ -1230,25 +1230,25 @@ views:
       , (CASE WHEN (j.record_type = 'mitigation_summary') THEN j.title END) action
       , rc.root_cause
       FROM
-        (("${athena_database_name}".devops_agent_journal_records_view j
-      LEFT JOIN "${athena_database_name}".devops_agent_tasks_view t ON (t.task_id = j.task_id))
+        (("${athena_database_name}".ops_agent_journal_records_view j
+      LEFT JOIN "${athena_database_name}".ops_agent_tasks_view t ON (t.task_id = j.task_id))
       LEFT JOIN (
          SELECT
            task_id
          , max_by(title, created_at) root_cause
          FROM
-           "${athena_database_name}".devops_agent_journal_records_view
+           "${athena_database_name}".ops_agent_journal_records_view
          WHERE ((record_type = 'finding') AND (finding_type = 'Root cause'))
          GROUP BY 1
       )  rc ON (rc.task_id = j.task_id))
       WHERE (j.record_type IN ('symptom', 'observation', 'finding', 'investigation_gap', 'mitigation_summary'))
-  devops_agent_resources_view:
+  ops_agent_resources_view:
     dependsOn:
       views:
-      - devops_agent_journal_records_view
-      - devops_agent_tasks_view
+      - ops_agent_journal_records_view
+      - ops_agent_tasks_view
     data: |-
-      CREATE OR REPLACE VIEW "${athena_database_name}".devops_agent_resources_view AS
+      CREATE OR REPLACE VIEW "${athena_database_name}".ops_agent_resources_view AS
       WITH
         r AS (
          SELECT
@@ -1265,9 +1265,9 @@ views:
          , j.created_at
          , res resource
          FROM
-           (("${athena_database_name}".devops_agent_journal_records_view j
+           (("${athena_database_name}".ops_agent_journal_records_view j
          CROSS JOIN UNNEST(j.related_resources) u (res))
-         LEFT JOIN "${athena_database_name}".devops_agent_tasks_view t ON (t.task_id = j.task_id))
+         LEFT JOIN "${athena_database_name}".ops_agent_tasks_view t ON (t.task_id = j.task_id))
          WHERE ((j.record_type IN ('symptom', 'finding', 'investigation_gap')) AND (res IS NOT NULL) AND (res <> ''))
       )
       , per_res AS (
