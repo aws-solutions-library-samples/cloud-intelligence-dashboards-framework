@@ -793,7 +793,7 @@ views:
            *
          , ROW_NUMBER() OVER (PARTITION BY record_id, COALESCE(tool_use_id, tool_name) ORDER BY collection_time DESC) rn
          FROM
-           "${data_collection_database_name}".devops_agent_tool_usage_data
+           "${data_collection_database_name}".ops_agent_tool_usage_data
          WHERE (concat(year, '-', month) >= date_format(date_add('month', 1 - ${devops_agent_months}, current_date), '%Y-%m'))
       )
       , ki AS (
@@ -801,7 +801,7 @@ views:
            text knowledge_item_id
          , arbitrary(title) ki_name
          FROM
-           "${data_collection_database_name}".devops_agent_journal_records_data
+           "${data_collection_database_name}".ops_agent_journal_records_data
          WHERE ((record_type IN ('skill_reference', 'custom_agent_reference')) AND (text IS NOT NULL) AND (title IS NOT NULL) AND (concat(year, '-', month) >= date_format(date_add('month', 1 - ${devops_agent_months}, current_date), '%Y-%m')))
          GROUP BY 1
       )
@@ -852,8 +852,8 @@ views:
         global: true
       data_collection_database_name:
         type: athena
-        query: SELECT DISTINCT table_schema FROM information_schema.columns WHERE table_name = 'devops_agent_tool_usage_data'
-        error: Prerequisites not found. Enable the AWS Ops Agent module in CID Data Collection (IncludeDevOpsAgentModule) and ensure its Step Function has run.
+        query: SELECT DISTINCT table_schema FROM information_schema.columns WHERE table_name = 'ops_agent_tool_usage_data'
+        error: Prerequisites not found. Enable the AWS Ops Agent module in CID Data Collection (IncludeOpsAgentModule) and ensure its Step Function has run.
         default: optimization_data
         description: Enter the name of the data collection database
         global: true
@@ -866,7 +866,7 @@ views:
            *
          , ROW_NUMBER() OVER (PARTITION BY account_id, region, usage_period_start ORDER BY collection_time DESC) rn
          FROM
-           "${data_collection_database_name}".devops_agent_account_usage_data
+           "${data_collection_database_name}".ops_agent_account_usage_data
          WHERE (concat(year, '-', month) >= date_format(date_add('month', 1 - ${devops_agent_months}, current_date), '%Y-%m'))
       )
       SELECT
@@ -891,8 +891,8 @@ views:
         global: true
       data_collection_database_name:
         type: athena
-        query: SELECT DISTINCT table_schema FROM information_schema.columns WHERE table_name = 'devops_agent_account_usage_data'
-        error: Prerequisites not found. Enable the AWS Ops Agent module in CID Data Collection (IncludeDevOpsAgentModule) and ensure its Step Function has run.
+        query: SELECT DISTINCT table_schema FROM information_schema.columns WHERE table_name = 'ops_agent_account_usage_data'
+        error: Prerequisites not found. Enable the AWS Ops Agent module in CID Data Collection (IncludeOpsAgentModule) and ensure its Step Function has run.
         default: optimization_data
         description: Enter the name of the data collection database
         global: true
@@ -1100,7 +1100,7 @@ views:
            *
          , ROW_NUMBER() OVER (PARTITION BY record_id ORDER BY collection_time DESC) rn
          FROM
-           "${data_collection_database_name}".devops_agent_journal_records_data
+           "${data_collection_database_name}".ops_agent_journal_records_data
          WHERE (concat(year, '-', month) >= date_format(date_add('month', 1 - ${devops_agent_months}, current_date), '%Y-%m'))
       )
       SELECT
@@ -1140,8 +1140,8 @@ views:
         global: true
       data_collection_database_name:
         type: athena
-        query: SELECT DISTINCT table_schema FROM information_schema.columns WHERE table_name = 'devops_agent_journal_records_data'
-        error: Prerequisites not found. Enable the AWS Ops Agent module in CID Data Collection (IncludeDevOpsAgentModule) and ensure its Step Function has run.
+        query: SELECT DISTINCT table_schema FROM information_schema.columns WHERE table_name = 'ops_agent_journal_records_data'
+        error: Prerequisites not found. Enable the AWS Ops Agent module in CID Data Collection (IncludeOpsAgentModule) and ensure its Step Function has run.
         default: optimization_data
         description: Enter the name of the data collection database
         global: true
@@ -1154,7 +1154,7 @@ views:
            *
          , ROW_NUMBER() OVER (PARTITION BY task_id ORDER BY collection_time DESC) rn
          FROM
-           "${data_collection_database_name}".devops_agent_tasks_data
+           "${data_collection_database_name}".ops_agent_tasks_data
          WHERE (concat(year, '-', month) >= date_format(date_add('month', 1 - ${devops_agent_months}, current_date), '%Y-%m'))
       )
       SELECT
@@ -1193,8 +1193,8 @@ views:
         global: true
       data_collection_database_name:
         type: athena
-        query: SELECT DISTINCT table_schema FROM information_schema.columns WHERE table_name = 'devops_agent_tasks_data'
-        error: Prerequisites not found. Enable the AWS Ops Agent module in CID Data Collection (IncludeDevOpsAgentModule) and ensure its Step Function has run.
+        query: SELECT DISTINCT table_schema FROM information_schema.columns WHERE table_name = 'ops_agent_tasks_data'
+        error: Prerequisites not found. Enable the AWS Ops Agent module in CID Data Collection (IncludeOpsAgentModule) and ensure its Step Function has run.
         default: optimization_data
         description: Enter the name of the data collection database
         global: true
