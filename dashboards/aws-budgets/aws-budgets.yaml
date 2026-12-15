@@ -1108,21 +1108,15 @@ dashboards:
                   OtherCategories: INCLUDE
                 SmallMultiplesLimitConfiguration:
                   OtherCategories: INCLUDE
+              Legend:
+                Position: BOTTOM
+                Visibility: VISIBLE
               Tooltip:
                 FieldBasedTooltip:
                   AggregationVisibility: HIDDEN
                   TooltipFields:
                   - FieldTooltipItem:
                       FieldId: 14f875c1-978c-4393-950a-82a7b935f33d.3.1718282848105
-                      Visibility: VISIBLE
-                  - ColumnTooltipItem:
-                      Aggregation:
-                        AttributeAggregationFunction:
-                          SimpleAttributeAggregation: UNIQUE_VALUE
-                      Column:
-                        ColumnName: MissingColumnId_612b70e2-0b78-4f7d-9dc5-54f3fbb16f63
-                        DataSetIdentifier: budgets_view
-                      Label: Account Name
                       Visibility: VISIBLE
                   - FieldTooltipItem:
                       FieldId: 82b57ef0-b61a-4682-a98c-322dc6b2a2ba.4.1721863215411
@@ -1532,6 +1526,9 @@ dashboards:
                     FieldId: 2355e4ef-c30b-4d0e-b458-96c242c664a0.3.1729007419597
                 ColorItemsLimit:
                   OtherCategories: INCLUDE
+              Legend:
+                Position: BOTTOM
+                Visibility: VISIBLE
               Tooltip:
                 FieldBasedTooltip:
                   AggregationVisibility: HIDDEN
@@ -1860,12 +1857,13 @@ dashboards:
                   ComputationId: 87ccf5e6-e212-4421-ac7a-f718803851e8
                   Name: ForecastUnhealthyTotalAggregate
                   Value:
-                    CategoricalMeasureField:
-                      AggregationFunction: COUNT
+                    NumericalMeasureField:
+                      AggregationFunction:
+                        SimpleNumericalAggregation: SUM
                       Column:
-                        ColumnName: Budget Name
+                        ColumnName: Forecasted Unhealthy Budget
                         DataSetIdentifier: budgets_view
-                      FieldId: ae8e6006-8453-444e-b6ba-0192598b083a.2.1720018723510
+                      FieldId: 86d312f1-44a4-4852-a3d4-9c8c2c80140b.5.1720018743331
               - PeriodOverPeriod:
                   ComputationId: c3f36020-f186-47f8-bb20-5ace2d072955
                   Name: DatePeriodOverPeriod
@@ -1893,7 +1891,7 @@ dashboards:
                   \  , with\n  <inline background-color=\"PrimaryBackground\" color=\"#f22323\"\
                   >\n    \_<expression>ForecastUnhealthyTotalAggregate.totalAggregate.formattedValue</expression>\n\
                   \  </inline>\n  <inline color=\"#f22323\">\_that will exceed the budget\_\
-                  </inline>\n  <inline color=\"#080808\">during the month.</inline>\n</narrative>"
+                  </inline>\n  during the month.\n</narrative>"
             Subtitle:
               Visibility: VISIBLE
             Title:
@@ -1944,7 +1942,7 @@ dashboards:
             center\"/>\n  <br/>\n  <block align=\"center\"/>\n  <br/>\n  <block align=\"\
             center\">\n    <inline font-size=\"24px\">\n      <b>AWS Budgets Dashboard</b>\n\
             \    </inline>\n  </block>\n  <br/>\n  <block align=\"center\"/>\n  <br/>\n\
-            \  <block align=\"center\">v0.1.2</block>\n  <br/>\n  <block align=\"center\"\
+            \  <block align=\"center\">v0.1.4</block>\n  <br/>\n  <block align=\"center\"\
             />\n  <br/>\n  <block align=\"center\"/>\n  <br/>\n  <block align=\"center\"\
             >\n    <b>Authors:\_</b>\n    <inline color=\"#1d1c1d\">Marco De Bianchi, Mohideen\
             \ HajaMohideen</inline>\n  </block>\n  <br/>\n  <block align=\"center\"/>\n\

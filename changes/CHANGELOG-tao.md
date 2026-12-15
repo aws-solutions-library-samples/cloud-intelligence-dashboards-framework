@@ -1,5 +1,8 @@
 # What's new in TAO Dashboard
 
+## TAO Dashboard v4.0.2:
+* **Security**: Removed a tooltip field that pointed to a deleted column ([#1558](https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/issues/1558))
+
 ## TAO Dashboard v4.0.1:
 **Security Hub Checks tab:** Fixed action filter on Security Hub Checks focus area visual to apply to all visuals on the sheet
 
