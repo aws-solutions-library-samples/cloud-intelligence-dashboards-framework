@@ -617,48 +617,6 @@ FilterGroups:
   ScopeConfiguration:
     AllSheets: {}
   Status: ENABLED
-- CrossDataset: SINGLE_DATASET
-  FilterGroupId: fg-task-type
-  Filters:
-  - CategoryFilter:
-      Column:
-        ColumnName: run_type
-        DataSetIdentifier: ops_agent_task_summary_view
-      Configuration:
-        FilterListConfiguration:
-          MatchOperator: CONTAINS
-          NullOption: NON_NULLS_ONLY
-          SelectAllOptions: FILTER_ALL_VALUES
-      DefaultFilterControlConfiguration:
-        ControlOptions:
-          DefaultDropdownOptions:
-            DisplayOptions:
-              SelectAllOptions:
-                Visibility: VISIBLE
-              TitleOptions:
-                FontConfiguration:
-                  FontSize:
-                    Relative: MEDIUM
-                Visibility: VISIBLE
-            SelectableValues:
-              Values:
-              - Investigation
-              - Evaluation
-              - Chat
-              - Custom agent
-              - Code change risk analysis
-              - Release testing
-            Type: MULTI_SELECT
-        Title: Run Type
-      FilterId: filter-task-type
-  ScopeConfiguration:
-    SelectedSheets:
-      SheetVisualScopingConfigurations:
-      - Scope: ALL_VISUALS
-        SheetId: devops-agent_fca207ce-26e3-49e3-8a65-375e35589c87
-      - Scope: ALL_VISUALS
-        SheetId: devops-agent_b9bbc751-6577-450a-9db8-32f9414297f7
-  Status: ENABLED
 - CrossDataset: ALL_DATASETS
   FilterGroupId: fg-investigations-only
   Filters:
@@ -1273,9 +1231,6 @@ Sheets:
   - CrossSheet:
       FilterControlId: fc-sheet-summary-filter-agent-space
       SourceFilterId: filter-agent-space
-  - CrossSheet:
-      FilterControlId: fc-sheet-summary-filter-task-type
-      SourceFilterId: filter-task-type
   Layouts:
   - Configuration:
       GridLayout:
