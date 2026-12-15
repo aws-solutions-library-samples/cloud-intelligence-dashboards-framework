@@ -416,6 +416,19 @@ CalculatedFields:
   Expression: ifelse(${SummaryMeasure} = 'Active Agent Hours', round(sum({active_hours}),
     1), distinct_count({task_id}))
   Name: sum_measure
+- DataSetIdentifier: devops_agent_tool_usage_view
+  Expression: |-
+    ifelse(
+    {task_type} = 'CUSTOM', 'Custom agent',
+    {task_type} = 'CHAT', 'Chat',
+    {task_type} = 'SYSTEM_LEARNING', 'System learning',
+    {task_type} = 'INVESTIGATION', 'Investigation',
+    {task_type} = 'RELEASE_READINESS_REVIEW', 'Code change risk analysis',
+    {task_type} = 'EVALUATION', 'Evaluation',
+    {task_type} = 'GRADER', 'Grader',
+    {task_type} = 'RELEASE_TESTING', 'Release testing',
+    {task_type})
+  Name: tool_run_type
 ColumnConfigurations:
 - Column:
     ColumnName: evaluation_hours
@@ -1192,6 +1205,51 @@ FilterGroups:
         VisualIds:
         - devops-agent_ch-bar-err-tool
   Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: fg-sum-tools-user-runs
+  Filters:
+  - CategoryFilter:
+      Column:
+        ColumnName: task_type
+        DataSetIdentifier: devops_agent_tool_usage_view
+      Configuration:
+        FilterListConfiguration:
+          CategoryValues:
+          - SYSTEM_LEARNING
+          - GRADER
+          MatchOperator: DOES_NOT_CONTAIN
+          NullOption: NON_NULLS_ONLY
+      FilterId: filter-sum-tools-user-runs
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: devops-agent_fca207ce-26e3-49e3-8a65-375e35589c87
+        VisualIds:
+        - devops-agent_sum-bar-top-tools
+        - devops-agent_sum-bar-top-skills
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: fg-sum-skills-nonempty
+  Filters:
+  - CategoryFilter:
+      Column:
+        ColumnName: skill_name
+        DataSetIdentifier: devops_agent_tool_usage_view
+      Configuration:
+        CustomFilterConfiguration:
+          CategoryValue: ''
+          MatchOperator: DOES_NOT_EQUAL
+          NullOption: NON_NULLS_ONLY
+      FilterId: filter-sum-skills-nonempty
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: devops-agent_fca207ce-26e3-49e3-8a65-375e35589c87
+        VisualIds:
+        - devops-agent_sum-bar-top-skills
+  Status: ENABLED
 ParameterDeclarations:
 - StringParameterDeclaration:
     DefaultValues:
@@ -1407,19 +1465,19 @@ Sheets:
           ColumnSpan: 36
           ElementId: sum-tb-release
           ElementType: TEXT_BOX
-          RowIndex: 56
+          RowIndex: 69
           RowSpan: 2
         - ColumnIndex: 0
           ColumnSpan: 12
           ElementId: devops-agent_sum-bar-release-week
           ElementType: VISUAL
-          RowIndex: 58
+          RowIndex: 71
           RowSpan: 11
         - ColumnIndex: 12
           ColumnSpan: 24
           ElementId: devops-agent_sum-bar-release-target
           ElementType: VISUAL
-          RowIndex: 58
+          RowIndex: 71
           RowSpan: 11
         - ColumnIndex: 0
           ColumnSpan: 6
@@ -1427,6 +1485,24 @@ Sheets:
           ElementType: PARAMETER_CONTROL
           RowIndex: 19
           RowSpan: 5
+        - ColumnIndex: 0
+          ColumnSpan: 36
+          ElementId: sum-tb-tools
+          ElementType: TEXT_BOX
+          RowIndex: 56
+          RowSpan: 2
+        - ColumnIndex: 0
+          ColumnSpan: 18
+          ElementId: devops-agent_sum-bar-top-tools
+          ElementType: VISUAL
+          RowIndex: 58
+          RowSpan: 11
+        - ColumnIndex: 18
+          ColumnSpan: 18
+          ElementId: devops-agent_sum-bar-top-skills
+          ElementType: VISUAL
+          RowIndex: 58
+          RowSpan: 11
   Name: Executive Summary
   ParameterControls:
   - List:
@@ -1511,6 +1587,13 @@ Sheets:
         </inline>
       </text-box>
     SheetTextBoxId: sum-tb-release
+  - Content: |-
+      <text-box>
+        <inline font-size="20px">&#129520;
+        <b>Which tools and skills are used most?</b>&#160;The tools the agent calls and the skills it loads, by the number of runs started by users or integrations. The Run Type filter does not apply here.
+        </inline>
+      </text-box>
+    SheetTextBoxId: sum-tb-tools
   Visuals:
   - KPIVisual:
       Actions: []
@@ -3131,6 +3214,260 @@ Sheets:
             </visual-title>
         Visibility: VISIBLE
       VisualId: devops-agent_sum-bar-release-target
+  - BarChartVisual:
+      Actions:
+      - ActionOperations:
+        - FilterOperation:
+            SelectedFieldsConfiguration:
+              SelectedFields:
+              - sum-bar-top-tools-d
+            TargetVisualsConfiguration:
+              SameSheetTargetVisualConfiguration:
+                TargetVisualOptions: ALL_VISUALS
+        CustomActionId: sum-bar-top-tools-act
+        Name: Filter same sheet
+        Status: ENABLED
+        Trigger: DATA_POINT_CLICK
+      ChartConfiguration:
+        BarsArrangement: STACKED
+        CategoryLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: tool_name
+                DataSetIdentifier: devops_agent_tool_usage_view
+              FieldId: sum-bar-top-tools-d
+            CustomLabel: Tool
+        ColorLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: tool_call_status
+                DataSetIdentifier: devops_agent_tool_usage_view
+              FieldId: sum-bar-top-tools-c
+            CustomLabel: Status
+        DataLabels:
+          Overlap: DISABLE_OVERLAP
+          TotalsVisibility: VISIBLE
+          Visibility: VISIBLE
+        FieldWells:
+          BarChartAggregatedFieldWells:
+            Category:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: tool_name
+                  DataSetIdentifier: devops_agent_tool_usage_view
+                FieldId: sum-bar-top-tools-d
+            Colors:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: tool_run_type
+                  DataSetIdentifier: devops_agent_tool_usage_view
+                FieldId: sum-bar-top-tools-c
+            Values:
+            - CategoricalMeasureField:
+                AggregationFunction: DISTINCT_COUNT
+                Column:
+                  ColumnName: task_id
+                  DataSetIdentifier: devops_agent_tool_usage_view
+                FieldId: sum-bar-top-tools-v
+                FormatConfiguration:
+                  NumericFormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
+        Legend:
+          Position: BOTTOM
+          Title:
+            CustomLabel: Status
+            Visibility: VISIBLE
+          Visibility: VISIBLE
+        Orientation: HORIZONTAL
+        SortConfiguration:
+          CategoryItemsLimit:
+            ItemsLimit: 10
+            OtherCategories: EXCLUDE
+          CategorySort:
+          - FieldSort:
+              Direction: DESC
+              FieldId: sum-bar-top-tools-v
+          ColorItemsLimit:
+            ItemsLimit: 12
+            OtherCategories: EXCLUDE
+          SmallMultiplesLimitConfiguration:
+            OtherCategories: EXCLUDE
+        Tooltip:
+          FieldBasedTooltip:
+            AggregationVisibility: HIDDEN
+            TooltipFields:
+            - FieldTooltipItem:
+                FieldId: sum-bar-top-tools-d
+                Label: Tool
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: sum-bar-top-tools-v
+                Label: Tool calls
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: sum-bar-top-tools-c
+                Label: Status
+                Visibility: VISIBLE
+            TooltipTitleType: PRIMARY_VALUE
+          SelectedTooltipType: DETAILED
+          TooltipVisibility: VISIBLE
+        ValueAxis:
+          AxisOffset: 190px
+        ValueLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: task_id
+                DataSetIdentifier: devops_agent_tool_usage_view
+              FieldId: sum-bar-top-tools-v
+            CustomLabel: Runs
+      ColumnHierarchies: []
+      Subtitle:
+        FormatText:
+          RichText: |-
+            <visual-subtitle>
+              <inline font-size="11px">runs that called each tool, by run type</inline>
+            </visual-subtitle>
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: |-
+            <visual-title>
+              <inline font-size="14px">Most Used Tools</inline>
+            </visual-title>
+        Visibility: VISIBLE
+      VisualId: devops-agent_sum-bar-top-tools
+  - BarChartVisual:
+      Actions:
+      - ActionOperations:
+        - FilterOperation:
+            SelectedFieldsConfiguration:
+              SelectedFields:
+              - sum-bar-top-skills-d
+            TargetVisualsConfiguration:
+              SameSheetTargetVisualConfiguration:
+                TargetVisualOptions: ALL_VISUALS
+        CustomActionId: sum-bar-top-skills-act
+        Name: Filter same sheet
+        Status: ENABLED
+        Trigger: DATA_POINT_CLICK
+      ChartConfiguration:
+        BarsArrangement: STACKED
+        CategoryLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: skill_name
+                DataSetIdentifier: devops_agent_tool_usage_view
+              FieldId: sum-bar-top-skills-d
+            CustomLabel: Skill
+        ColorLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: skill_source
+                DataSetIdentifier: devops_agent_tool_usage_view
+              FieldId: sum-bar-top-skills-c
+            CustomLabel: Skill source
+        DataLabels:
+          Overlap: DISABLE_OVERLAP
+          TotalsVisibility: VISIBLE
+          Visibility: VISIBLE
+        FieldWells:
+          BarChartAggregatedFieldWells:
+            Category:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: skill_name
+                  DataSetIdentifier: devops_agent_tool_usage_view
+                FieldId: sum-bar-top-skills-d
+            Colors:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: skill_source
+                  DataSetIdentifier: devops_agent_tool_usage_view
+                FieldId: sum-bar-top-skills-c
+            Values:
+            - CategoricalMeasureField:
+                AggregationFunction: DISTINCT_COUNT
+                Column:
+                  ColumnName: task_id
+                  DataSetIdentifier: devops_agent_tool_usage_view
+                FieldId: sum-bar-top-skills-v
+                FormatConfiguration:
+                  NumericFormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 0
+        Legend:
+          Position: BOTTOM
+          Title:
+            CustomLabel: Skill source
+            Visibility: VISIBLE
+          Visibility: VISIBLE
+        Orientation: HORIZONTAL
+        SortConfiguration:
+          CategoryItemsLimit:
+            ItemsLimit: 10
+            OtherCategories: EXCLUDE
+          CategorySort:
+          - FieldSort:
+              Direction: DESC
+              FieldId: sum-bar-top-skills-v
+          ColorItemsLimit:
+            ItemsLimit: 12
+            OtherCategories: EXCLUDE
+          SmallMultiplesLimitConfiguration:
+            OtherCategories: EXCLUDE
+        Tooltip:
+          FieldBasedTooltip:
+            AggregationVisibility: HIDDEN
+            TooltipFields:
+            - FieldTooltipItem:
+                FieldId: sum-bar-top-skills-d
+                Label: Skill
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: sum-bar-top-skills-v
+                Label: Chats
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: sum-bar-top-skills-c
+                Label: Skill source
+                Visibility: VISIBLE
+            TooltipTitleType: PRIMARY_VALUE
+          SelectedTooltipType: DETAILED
+          TooltipVisibility: VISIBLE
+        ValueAxis:
+          AxisOffset: 220px
+        ValueLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: task_id
+                DataSetIdentifier: devops_agent_tool_usage_view
+              FieldId: sum-bar-top-skills-v
+            CustomLabel: Runs
+      ColumnHierarchies: []
+      Subtitle:
+        FormatText:
+          RichText: |-
+            <visual-subtitle>
+              <inline font-size="11px">runs that loaded each skill; custom skills are the ones your teams added</inline>
+            </visual-subtitle>
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: |-
+            <visual-title>
+              <inline font-size="14px">Most Used Skills</inline>
+            </visual-title>
+        Visibility: VISIBLE
+      VisualId: devops-agent_sum-bar-top-skills
 - ContentType: INTERACTIVE
   FilterControls:
   - CrossSheet:
