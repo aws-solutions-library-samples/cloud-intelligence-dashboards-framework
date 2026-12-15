@@ -393,23 +393,6 @@ CalculatedFields:
 - DataSetIdentifier: devops_agent_task_summary_view
   Expression: '''Investigations'''
   Name: funnel_group
-- DataSetIdentifier: devops_agent_tool_usage_view
-  Expression: |-
-    ifelse(
-    {task_type} = 'CUSTOM', 'Custom agent',
-    {task_type} = 'CHAT', 'Chat',
-    {task_type} = 'SYSTEM_LEARNING', 'System learning',
-    {task_type} = 'INVESTIGATION', 'Investigation',
-    {task_type} = 'RELEASE_READINESS_REVIEW', 'Code change risk analysis',
-    {task_type} = 'EVALUATION', 'Evaluation',
-    {task_type} = 'GRADER', 'Grader',
-    {task_type} = 'RELEASE_TESTING', 'Release testing',
-    {task_type})
-  Name: tool_run_type
-- DataSetIdentifier: devops_agent_tool_usage_view
-  Expression: ifelse(sum({call_count}) > 0, sumIf({call_count}, status = 'error')
-    / sum({call_count}), 0)
-  Name: Error rate
 - DataSetIdentifier: devops_agent_task_summary_view
   Expression: sum({cause_found_flag})
   Name: Cause identified
@@ -1167,54 +1150,6 @@ FilterGroups:
         SheetId: devops-agent_cf664b36-77a6-452e-9c19-d0976a25f7b1
   Status: ENABLED
 - CrossDataset: SINGLE_DATASET
-  FilterGroupId: fg-sum-tools-user-runs
-  Filters:
-  - CategoryFilter:
-      Column:
-        ColumnName: task_type
-        DataSetIdentifier: devops_agent_tool_usage_view
-      Configuration:
-        FilterListConfiguration:
-          CategoryValues:
-          - SYSTEM_LEARNING
-          - GRADER
-          MatchOperator: DOES_NOT_CONTAIN
-          NullOption: NON_NULLS_ONLY
-      FilterId: filter-sum-tools-user-runs
-  ScopeConfiguration:
-    SelectedSheets:
-      SheetVisualScopingConfigurations:
-      - Scope: SELECTED_VISUALS
-        SheetId: devops-agent_fca207ce-26e3-49e3-8a65-375e35589c87
-        VisualIds:
-        - devops-agent_sum-bar-tool-errors
-        - devops-agent_sum-line-tool-errors
-  Status: ENABLED
-- CrossDataset: SINGLE_DATASET
-  FilterGroupId: fg-sum-tools-min-calls
-  Filters:
-  - NumericRangeFilter:
-      AggregationFunction:
-        NumericalAggregationFunction:
-          SimpleNumericalAggregation: SUM
-      Column:
-        ColumnName: call_count
-        DataSetIdentifier: devops_agent_tool_usage_view
-      FilterId: filter-sum-tools-min-calls
-      IncludeMaximum: false
-      IncludeMinimum: true
-      NullOption: NON_NULLS_ONLY
-      RangeMinimum:
-        StaticValue: 20
-  ScopeConfiguration:
-    SelectedSheets:
-      SheetVisualScopingConfigurations:
-      - Scope: SELECTED_VISUALS
-        SheetId: devops-agent_fca207ce-26e3-49e3-8a65-375e35589c87
-        VisualIds:
-        - devops-agent_sum-bar-tool-errors
-  Status: ENABLED
-- CrossDataset: SINGLE_DATASET
   FilterGroupId: fg-sum-release-only
   Filters:
   - CategoryFilter:
@@ -1470,39 +1405,21 @@ Sheets:
           RowSpan: 10
         - ColumnIndex: 0
           ColumnSpan: 36
-          ElementId: sum-tb-tools
-          ElementType: TEXT_BOX
-          RowIndex: 56
-          RowSpan: 2
-        - ColumnIndex: 0
-          ColumnSpan: 18
-          ElementId: devops-agent_sum-bar-tool-errors
-          ElementType: VISUAL
-          RowIndex: 58
-          RowSpan: 11
-        - ColumnIndex: 18
-          ColumnSpan: 18
-          ElementId: devops-agent_sum-line-tool-errors
-          ElementType: VISUAL
-          RowIndex: 58
-          RowSpan: 11
-        - ColumnIndex: 0
-          ColumnSpan: 36
           ElementId: sum-tb-release
           ElementType: TEXT_BOX
-          RowIndex: 69
+          RowIndex: 56
           RowSpan: 2
         - ColumnIndex: 0
           ColumnSpan: 12
           ElementId: devops-agent_sum-bar-release-week
           ElementType: VISUAL
-          RowIndex: 71
+          RowIndex: 58
           RowSpan: 11
         - ColumnIndex: 12
           ColumnSpan: 24
           ElementId: devops-agent_sum-bar-release-target
           ElementType: VISUAL
-          RowIndex: 71
+          RowIndex: 58
           RowSpan: 11
         - ColumnIndex: 0
           ColumnSpan: 6
@@ -1587,13 +1504,6 @@ Sheets:
         </inline>
       </text-box>
     SheetTextBoxId: sum-tb-top10
-  - Content: |-
-      <text-box>
-        <inline font-size="20px">&#128736;
-        <b>Which tools fail most?</b>&#160;The share of tool calls that returned an error, in runs started by users or integrations. Tools with fewer than 20 calls are left out. Many tools come from custom agents and skills, so a high rate often points at a fix you can make yourself. The Run Type filter does not apply here.
-        </inline>
-      </text-box>
-    SheetTextBoxId: sum-tb-tools
   - Content: |-
       <text-box>
         <inline font-size="20px">&#128678;
@@ -2997,213 +2907,6 @@ Sheets:
         - FilterOperation:
             SelectedFieldsConfiguration:
               SelectedFields:
-              - devops-agent_sum-bar-tool-errors-d
-            TargetVisualsConfiguration:
-              SameSheetTargetVisualConfiguration:
-                TargetVisualOptions: ALL_VISUALS
-        CustomActionId: devops-agent_sum-bar-tool-errors-act
-        Name: Filter same sheet
-        Status: ENABLED
-        Trigger: DATA_POINT_CLICK
-      ChartConfiguration:
-        BarsArrangement: CLUSTERED
-        CategoryLabelOptions:
-          AxisLabelOptions:
-          - ApplyTo:
-              Column:
-                ColumnName: tool_name
-                DataSetIdentifier: devops_agent_tool_usage_view
-              FieldId: devops-agent_sum-bar-tool-errors-d
-            CustomLabel: Tool
-        DataLabels:
-          Overlap: DISABLE_OVERLAP
-          Visibility: VISIBLE
-        FieldWells:
-          BarChartAggregatedFieldWells:
-            Category:
-            - CategoricalDimensionField:
-                Column:
-                  ColumnName: tool_name
-                  DataSetIdentifier: devops_agent_tool_usage_view
-                FieldId: devops-agent_sum-bar-tool-errors-d
-            Colors: []
-            Values:
-            - NumericalMeasureField:
-                Column:
-                  ColumnName: Error rate
-                  DataSetIdentifier: devops_agent_tool_usage_view
-                FieldId: devops-agent_sum-bar-tool-errors-v
-                FormatConfiguration: &id001
-                  FormatConfiguration:
-                    PercentageDisplayFormatConfiguration:
-                      DecimalPlacesConfiguration:
-                        DecimalPlaces: 0
-        Legend:
-          Visibility: HIDDEN
-        Orientation: HORIZONTAL
-        SortConfiguration:
-          CategoryItemsLimit:
-            ItemsLimit: 15
-            OtherCategories: EXCLUDE
-          CategorySort:
-          - FieldSort:
-              Direction: DESC
-              FieldId: devops-agent_sum-bar-tool-errors-v
-        Tooltip:
-          FieldBasedTooltip:
-            AggregationVisibility: HIDDEN
-            TooltipFields:
-            - FieldTooltipItem:
-                FieldId: devops-agent_sum-bar-tool-errors-d
-                Label: Tool
-                Visibility: VISIBLE
-            - FieldTooltipItem:
-                FieldId: devops-agent_sum-bar-tool-errors-v
-                Label: Error rate
-                Visibility: VISIBLE
-            - ColumnTooltipItem:
-                Aggregation:
-                  NumericalAggregationFunction:
-                    SimpleNumericalAggregation: SUM
-                Column:
-                  ColumnName: call_count
-                  DataSetIdentifier: devops_agent_tool_usage_view
-                Label: Tool calls
-                Visibility: VISIBLE
-            TooltipTitleType: PRIMARY_VALUE
-          SelectedTooltipType: DETAILED
-          TooltipVisibility: VISIBLE
-        ValueAxis:
-          AxisOffset: 240px
-        ValueLabelOptions:
-          AxisLabelOptions:
-          - ApplyTo:
-              Column:
-                ColumnName: Error rate
-                DataSetIdentifier: devops_agent_tool_usage_view
-              FieldId: devops-agent_sum-bar-tool-errors-v
-            CustomLabel: Error rate
-      Subtitle:
-        FormatText:
-          RichText: |-
-            <visual-subtitle>
-              <inline font-size="11px">error rate of tool calls; tools with at least 20 calls</inline>
-            </visual-subtitle>
-        Visibility: VISIBLE
-      Title:
-        FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Least Reliable Tools</inline>
-            </visual-title>
-        Visibility: VISIBLE
-      VisualId: devops-agent_sum-bar-tool-errors
-  - LineChartVisual:
-      Actions:
-      - ActionOperations:
-        - FilterOperation:
-            SelectedFieldsConfiguration:
-              SelectedFields:
-              - devops-agent_sum-line-tool-errors-c
-            TargetVisualsConfiguration:
-              SameSheetTargetVisualConfiguration:
-                TargetVisualOptions: ALL_VISUALS
-        CustomActionId: devops-agent_sum-line-tool-errors-act
-        Name: Filter same sheet
-        Status: ENABLED
-        Trigger: DATA_POINT_CLICK
-      ChartConfiguration:
-        DataLabels:
-          Overlap: DISABLE_OVERLAP
-          Visibility: VISIBLE
-        FieldWells:
-          LineChartAggregatedFieldWells:
-            Category:
-            - DateDimensionField:
-                Column: &id002
-                  ColumnName: created_at
-                  DataSetIdentifier: devops_agent_tool_usage_view
-                DateGranularity: WEEK
-                FieldId: devops-agent_sum-line-tool-errors-d
-            Colors:
-            - CategoricalDimensionField:
-                Column:
-                  ColumnName: tool_run_type
-                  DataSetIdentifier: devops_agent_tool_usage_view
-                FieldId: devops-agent_sum-line-tool-errors-c
-            Values:
-            - NumericalMeasureField:
-                Column:
-                  ColumnName: Error rate
-                  DataSetIdentifier: devops_agent_tool_usage_view
-                FieldId: devops-agent_sum-line-tool-errors-v
-                FormatConfiguration: *id001
-        Legend:
-          Position: BOTTOM
-          Title:
-            CustomLabel: Run type
-            Visibility: VISIBLE
-          Visibility: VISIBLE
-        PrimaryYAxisLabelOptions:
-          AxisLabelOptions:
-          - ApplyTo:
-              Column:
-                ColumnName: Error rate
-                DataSetIdentifier: devops_agent_tool_usage_view
-              FieldId: devops-agent_sum-line-tool-errors-v
-            CustomLabel: Error rate
-        SortConfiguration:
-          CategorySort:
-          - FieldSort:
-              Direction: ASC
-              FieldId: devops-agent_sum-line-tool-errors-d
-        Tooltip:
-          FieldBasedTooltip:
-            AggregationVisibility: HIDDEN
-            TooltipFields:
-            - FieldTooltipItem:
-                FieldId: devops-agent_sum-line-tool-errors-d
-                Label: Week
-                Visibility: VISIBLE
-            - FieldTooltipItem:
-                FieldId: devops-agent_sum-line-tool-errors-c
-                Label: Run type
-                Visibility: VISIBLE
-            - FieldTooltipItem:
-                FieldId: devops-agent_sum-line-tool-errors-v
-                Label: Error rate
-                Visibility: VISIBLE
-            TooltipTitleType: PRIMARY_VALUE
-          SelectedTooltipType: DETAILED
-          TooltipVisibility: VISIBLE
-        Type: LINE
-        XAxisLabelOptions:
-          AxisLabelOptions:
-          - ApplyTo:
-              Column: *id002
-              FieldId: devops-agent_sum-line-tool-errors-d
-            CustomLabel: Week
-      Subtitle:
-        FormatText:
-          RichText: |-
-            <visual-subtitle>
-              <inline font-size="11px">share of tool calls that returned an error</inline>
-            </visual-subtitle>
-        Visibility: VISIBLE
-      Title:
-        FormatText:
-          RichText: |-
-            <visual-title>
-              <inline font-size="14px">Tool Error Rate per Week, by Run Type</inline>
-            </visual-title>
-        Visibility: VISIBLE
-      VisualId: devops-agent_sum-line-tool-errors
-  - BarChartVisual:
-      Actions:
-      - ActionOperations:
-        - FilterOperation:
-            SelectedFieldsConfiguration:
-              SelectedFields:
               - devops-agent_sum-bar-release-week-c
             TargetVisualsConfiguration:
               SameSheetTargetVisualConfiguration:
@@ -3217,7 +2920,7 @@ Sheets:
         CategoryLabelOptions:
           AxisLabelOptions:
           - ApplyTo:
-              Column: &id003
+              Column: &id001
                 ColumnName: created_at
                 DataSetIdentifier: devops_agent_task_summary_view
               FieldId: devops-agent_sum-bar-release-week-d
@@ -3230,7 +2933,7 @@ Sheets:
           BarChartAggregatedFieldWells:
             Category:
             - DateDimensionField:
-                Column: *id003
+                Column: *id001
                 DateGranularity: WEEK
                 FieldId: devops-agent_sum-bar-release-week-d
             Colors:
@@ -3247,7 +2950,7 @@ Sheets:
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: devops-agent_sum-bar-release-week-v
                 FormatConfiguration:
-                  NumericFormatConfiguration: &id004
+                  NumericFormatConfiguration: &id002
                     NumberDisplayFormatConfiguration:
                       DecimalPlacesConfiguration:
                         DecimalPlaces: 0
@@ -3359,7 +3062,7 @@ Sheets:
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: devops-agent_sum-bar-release-target-v
                 FormatConfiguration:
-                  NumericFormatConfiguration: *id004
+                  NumericFormatConfiguration: *id002
         Legend:
           Position: BOTTOM
           Title:
@@ -5466,7 +5169,7 @@ Sheets:
         - FieldSeriesItem:
             AxisBinding: PRIMARY_YAXIS
             FieldId: inv-line-effort-min
-            Settings: &id007
+            Settings: &id005
               LineStyleSettings:
                 LineInterpolation: SMOOTH
                 LineWidth: 2px
@@ -5591,7 +5294,7 @@ Sheets:
                   ColumnName: Started
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: inv-funnel-s0
-                FormatConfiguration: &id005
+                FormatConfiguration: &id003
                   FormatConfiguration:
                     NumberDisplayFormatConfiguration:
                       DecimalPlacesConfiguration:
@@ -5607,7 +5310,7 @@ Sheets:
                   ColumnName: Gathered evidence (tool calls)
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: inv-funnel-s1
-                FormatConfiguration: *id005
+                FormatConfiguration: *id003
             - NumericalMeasureField:
                 AggregationFunction:
                   SimpleNumericalAggregation: SUM
@@ -5615,7 +5318,7 @@ Sheets:
                   ColumnName: Recorded observations
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: inv-funnel-s2
-                FormatConfiguration: *id005
+                FormatConfiguration: *id003
             - NumericalMeasureField:
                 AggregationFunction:
                   SimpleNumericalAggregation: SUM
@@ -5623,7 +5326,7 @@ Sheets:
                   ColumnName: Produced findings
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: inv-funnel-s3
-                FormatConfiguration: *id005
+                FormatConfiguration: *id003
             - NumericalMeasureField:
                 AggregationFunction:
                   SimpleNumericalAggregation: SUM
@@ -5631,7 +5334,7 @@ Sheets:
                   ColumnName: Identified root cause
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: inv-funnel-s4
-                FormatConfiguration: *id005
+                FormatConfiguration: *id003
             - NumericalMeasureField:
                 AggregationFunction:
                   SimpleNumericalAggregation: SUM
@@ -5639,7 +5342,7 @@ Sheets:
                   ColumnName: Proposed a mitigation
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: inv-funnel-s5
-                FormatConfiguration: *id005
+                FormatConfiguration: *id003
         TableOptions:
           CellStyle:
             FontConfiguration:
@@ -6610,7 +6313,7 @@ Sheets:
                   ColumnName: Minutes to first finding
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: inv-line-ttc-first
-                FormatConfiguration: &id006
+                FormatConfiguration: &id004
                   FormatConfiguration:
                     NumberDisplayFormatConfiguration:
                       DecimalPlacesConfiguration:
@@ -6623,7 +6326,7 @@ Sheets:
                   ColumnName: Minutes to conclusion
                   DataSetIdentifier: devops_agent_task_summary_view
                 FieldId: inv-line-ttc-conc
-                FormatConfiguration: *id006
+                FormatConfiguration: *id004
         Legend:
           Position: BOTTOM
           Title:
@@ -6644,11 +6347,11 @@ Sheets:
         - FieldSeriesItem:
             AxisBinding: PRIMARY_YAXIS
             FieldId: inv-line-ttc-first
-            Settings: *id007
+            Settings: *id005
         - FieldSeriesItem:
             AxisBinding: PRIMARY_YAXIS
             FieldId: inv-line-ttc-conc
-            Settings: *id007
+            Settings: *id005
         SortConfiguration:
           CategorySort:
           - FieldSort:
@@ -6704,7 +6407,7 @@ Sheets:
         CategoryLabelOptions:
           AxisLabelOptions:
           - ApplyTo:
-              Column: &id008
+              Column: &id006
                 ColumnName: created_at
                 DataSetIdentifier: devops_agent_task_summary_view
               FieldId: devops-agent_inv-line-rates-d
@@ -6716,7 +6419,7 @@ Sheets:
           BarChartAggregatedFieldWells:
             Category:
             - DateDimensionField:
-                Column: *id008
+                Column: *id006
                 DateGranularity: MONTH
                 FieldId: devops-agent_inv-line-rates-d
             Colors: []
@@ -9113,7 +8816,7 @@ Sheets:
         CategoryLabelOptions:
           AxisLabelOptions:
           - ApplyTo:
-              Column: &id009
+              Column: &id007
                 ColumnName: created_at
                 DataSetIdentifier: devops_agent_tool_usage_view
               FieldId: devops-agent_ch-bar-tools-week-d
@@ -9126,7 +8829,7 @@ Sheets:
           BarChartAggregatedFieldWells:
             Category:
             - DateDimensionField:
-                Column: *id009
+                Column: *id007
                 DateGranularity: WEEK
                 FieldId: devops-agent_ch-bar-tools-week-d
             Colors:
@@ -9144,7 +8847,7 @@ Sheets:
                   DataSetIdentifier: devops_agent_tool_usage_view
                 FieldId: devops-agent_ch-bar-tools-week-v
                 FormatConfiguration:
-                  FormatConfiguration: *id004
+                  FormatConfiguration: *id002
         Legend:
           Position: BOTTOM
           Title:
