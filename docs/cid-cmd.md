@@ -434,7 +434,7 @@ Eight agents ship with the core catalog (run `cid-cmd list-agents` to see them):
 | `support` | CID Support Cases Analyst | `cid-support-space` | AWS Support Cases Radar |
 | `health` | CID Health Events Analyst | `cid-health-space` | Health Events Dashboard |
 | `tokenomics` | CID Tokenomics Advisor | `cid-tokenomics-space` | CUDOS AI/ML tab, Kiro User Activity, Bedrock Unified Insights Lens (BUILD) |
-| `marketplace` | CID Marketplace Advisor | `cid-marketplace-space` | AWS Marketplace Single Pane of Glass (SPG), CUDOS (Executive: Billing Summary and Trends). The SPG Granted and Entitled Licenses and Marketplace Agreements tabs need [CID Data Collection](https://docs.aws.amazon.com/guidance/latest/cloud-intelligence-dashboards/marketplace-dashboard.html) (Marketplace Licensing Collection, Marketplace Data Collection Module) |
+| `marketplace` | CID Marketplace Advisor | `cid-marketplace-space` | AWS Marketplace Single Pane of Glass (SPG; the licenses and agreements tabs need [CID Data Collection](https://docs.aws.amazon.com/guidance/latest/cloud-intelligence-dashboards/marketplace-dashboard.html)), CUDOS (Executive: Billing Summary and Trends) |
 
 An agent can be created as soon as one of its dashboards is deployed; each additional deployed dashboard adds knowledge on the next `create-agent` or `update-agent` run.
 
