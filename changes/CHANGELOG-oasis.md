@@ -16,6 +16,6 @@ OASIS (Ops Agent Spaces, Insights & Statistics) shows how AWS Ops Agent is used 
 * Initial release
 * 3 tabs: Executive Summary, Investigations, Chats
 * Plus an About tab with dashboard information and credits
-* 64 visuals: 26 KPIs, 19 bar charts, 7 pie charts, 7 tables (including 5 pivot tables), 1 flow chart, 1 line chart, 1 heat map, 1 word cloud and 1 insight
-* 7 SPICE datasets on a daily refresh, with account names from `account_map`
-* Requires the AWS Ops Agent module of CID Data Collection (`IncludeDevOpsAgentModule`)
+* 73 visuals: 26 KPIs, 26 bar charts, 7 pie charts, 8 tables (including 6 pivot tables), 2 line charts, 1 flow chart, 1 heat map, 1 word cloud and 1 insight
+* 5 SPICE datasets on a daily refresh, with account names from `account_map`
+* Requires the AWS Ops Agent module of CID Data Collection (`IncludeOpsAgentModule`)
