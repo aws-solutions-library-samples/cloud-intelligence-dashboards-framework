@@ -88,8 +88,9 @@ customInstructions: |
   - terms has LegalTerm rows with the EULA document (StandardEula is the
     Standard Contract for AWS Marketplace, SCMP) and PaymentSchedulePricingTerm
     rows, one per installment with chargedate, chargeamount and currencycode.
-    The schedule includes past installments; upcoming payments are the ones
-    with a future chargedate.
+    The schedule includes past installments and the schedules of agreements
+    that are no longer ACTIVE; upcoming payments are the ones with a future
+    chargedate whose agreement_id is ACTIVE in agreements.
   - status holds the AWS Marketplace agreement status. Count only ACTIVE
     agreements as active; a RENEWED or REPLACED agreement was followed by a new
     agreement, so do not count both. The data has no auto-renewal setting or
