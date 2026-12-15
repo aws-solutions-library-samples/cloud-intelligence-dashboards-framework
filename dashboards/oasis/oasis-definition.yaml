@@ -394,24 +394,12 @@ CalculatedFields:
   Expression: '''Investigations'''
   Name: funnel_group
 - DataSetIdentifier: devops_agent_task_summary_view
-  Expression: sum({cause_found_flag})
-  Name: Cause identified
-- DataSetIdentifier: devops_agent_task_summary_view
-  Expression: sum({failed_flag})
-  Name: Canceled or failed
-- DataSetIdentifier: devops_agent_task_summary_view
-  Expression: sum({inv_from_recommendation_flag})
-  Name: Started from a recommendation
-- DataSetIdentifier: devops_agent_task_summary_view
   Expression: ifelse(isNull({release_verdict}), 'No verdict recorded', toUpper({release_verdict})
     = 'BLOCK', 'Block', {release_verdict})
   Name: release_verdict_label
 - DataSetIdentifier: devops_agent_task_summary_view
   Expression: '{release_risks}'
   Name: Risks per review
-- DataSetIdentifier: devops_agent_task_summary_view
-  Expression: sum({Started})
-  Name: Investigations started
 - DataSetIdentifier: devops_agent_task_summary_view
   Expression: ifelse(${SummaryMeasure} = 'Active Agent Hours', round(sum({active_hours}),
     1), distinct_count({task_id}))
@@ -6738,9 +6726,21 @@ Sheets:
         Visibility: VISIBLE
       VisualId: devops-agent_inv-line-ttc
   - BarChartVisual:
-      Actions: []
+      Actions:
+      - ActionOperations:
+        - FilterOperation:
+            SelectedFieldsConfiguration:
+              SelectedFields:
+              - devops-agent_inv-line-rates-c
+            TargetVisualsConfiguration:
+              SameSheetTargetVisualConfiguration:
+                TargetVisualOptions: ALL_VISUALS
+        CustomActionId: inv-line-rates-act
+        Name: Filter same sheet
+        Status: ENABLED
+        Trigger: DATA_POINT_CLICK
       ChartConfiguration:
-        BarsArrangement: CLUSTERED
+        BarsArrangement: STACKED
         CategoryLabelOptions:
           AxisLabelOptions:
           - ApplyTo:
@@ -6751,6 +6751,7 @@ Sheets:
             CustomLabel: Month
         DataLabels:
           Overlap: DISABLE_OVERLAP
+          TotalsVisibility: VISIBLE
           Visibility: VISIBLE
         FieldWells:
           BarChartAggregatedFieldWells:
@@ -6759,45 +6760,21 @@ Sheets:
                 Column: *id006
                 DateGranularity: MONTH
                 FieldId: devops-agent_inv-line-rates-d
-            Colors: []
+            Colors:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: result
+                  DataSetIdentifier: devops_agent_task_summary_view
+                FieldId: devops-agent_inv-line-rates-c
             Values:
-            - NumericalMeasureField:
+            - CategoricalMeasureField:
+                AggregationFunction: DISTINCT_COUNT
                 Column:
-                  ColumnName: Investigations started
+                  ColumnName: task_id
                   DataSetIdentifier: devops_agent_task_summary_view
-                FieldId: devops-agent_inv-line-rates-v0
+                FieldId: devops-agent_inv-line-rates-v
                 FormatConfiguration:
-                  FormatConfiguration:
-                    NumberDisplayFormatConfiguration:
-                      DecimalPlacesConfiguration:
-                        DecimalPlaces: 0
-            - NumericalMeasureField:
-                Column:
-                  ColumnName: Cause identified
-                  DataSetIdentifier: devops_agent_task_summary_view
-                FieldId: devops-agent_inv-line-rates-v1
-                FormatConfiguration:
-                  FormatConfiguration:
-                    NumberDisplayFormatConfiguration:
-                      DecimalPlacesConfiguration:
-                        DecimalPlaces: 0
-            - NumericalMeasureField:
-                Column:
-                  ColumnName: Canceled or failed
-                  DataSetIdentifier: devops_agent_task_summary_view
-                FieldId: devops-agent_inv-line-rates-v2
-                FormatConfiguration:
-                  FormatConfiguration:
-                    NumberDisplayFormatConfiguration:
-                      DecimalPlacesConfiguration:
-                        DecimalPlaces: 0
-            - NumericalMeasureField:
-                Column:
-                  ColumnName: Started from a recommendation
-                  DataSetIdentifier: devops_agent_task_summary_view
-                FieldId: devops-agent_inv-line-rates-v3
-                FormatConfiguration:
-                  FormatConfiguration:
+                  NumericFormatConfiguration:
                     NumberDisplayFormatConfiguration:
                       DecimalPlacesConfiguration:
                         DecimalPlaces: 0
@@ -6821,29 +6798,29 @@ Sheets:
                 Label: Month
                 Visibility: VISIBLE
             - FieldTooltipItem:
-                FieldId: devops-agent_inv-line-rates-v0
-                Label: Investigations started
+                FieldId: devops-agent_inv-line-rates-c
+                Label: Result
                 Visibility: VISIBLE
             - FieldTooltipItem:
-                FieldId: devops-agent_inv-line-rates-v1
-                Label: Cause identified
-                Visibility: VISIBLE
-            - FieldTooltipItem:
-                FieldId: devops-agent_inv-line-rates-v2
-                Label: Canceled or failed
-                Visibility: VISIBLE
-            - FieldTooltipItem:
-                FieldId: devops-agent_inv-line-rates-v3
-                Label: Started from a recommendation
+                FieldId: devops-agent_inv-line-rates-v
+                Label: Investigations
                 Visibility: VISIBLE
             TooltipTitleType: PRIMARY_VALUE
           SelectedTooltipType: DETAILED
           TooltipVisibility: VISIBLE
+        ValueLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: task_id
+                DataSetIdentifier: devops_agent_task_summary_view
+              FieldId: devops-agent_inv-line-rates-v
+            CustomLabel: Investigations
       Subtitle:
         FormatText:
           RichText: |-
             <visual-subtitle>
-              <inline font-size="11px">investigations started, with the cause identified, canceled or failed, and started from a recommendation</inline>
+              <inline font-size="11px">investigations started each month, by result; select a result to list those investigations below</inline>
             </visual-subtitle>
         Visibility: VISIBLE
       Title:
