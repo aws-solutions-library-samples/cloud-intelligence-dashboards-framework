@@ -40,6 +40,7 @@ Metadata:
           - LambdaLayerBucketPrefix
           - DeployCUDOSDashboard
           - DataBucketsKmsKeysArns
+          - BucketEncryption
           - ShareDashboard
           - DeploymentType
           - CreateLocalAssetsBucket
@@ -99,6 +100,8 @@ Metadata:
         default: "Existing Glue Data Catalog"
       DataBucketsKmsKeysArns:
         default: "KMS Key ARNs"
+      BucketEncryption:
+        default: "Default encryption of the buckets created by this stack"
       PrimaryTagName:
         default: "Primary Tag for Compute Optimizer dashboard"
       SecondaryTagName:
@@ -232,6 +235,11 @@ Parameters:
     Type: String
     Description: "ARNs of KMS Keys for data buckets and/or Glue Catalog. Comma separated list, no spaces. Keep empty if data Buckets and Glue Catalog are not Encrypted with KMS. You can also set it to '*' to grant decrypt permission for all the keys."
     Default: ""
+  BucketEncryption:
+    Type: String
+    Description: "Default encryption of the S3 buckets this stack creates: SSE-S3 (AES256), or SSE-KMS with the AWS managed key (aws/s3), for example to meet AWS Control Tower control CT.S3.PR.10. An existing bucket passed in AthenaQueryResultsBucket is not changed."
+    AllowedValues: [ "SSE-S3", "SSE-KMS" ]
+    Default: "SSE-S3"
   LakeFormationEnabled:
     Type: String
     Description: Choose 'yes' if Lake Formation permission model is in place for the account. If you are not sure, leave it as 'no'.
@@ -329,6 +337,7 @@ Conditions:
       - !Condition NeedLegacyCUR
   NeedRefreshDatasets:  !Not [ !Equals  [ !Ref QuickSightDataSetRefreshSchedule, ""] ]
   NeedDataBucketsKms: !Not [ !Equals [ !Ref DataBucketsKmsKeysArns, "" ] ]
+  BucketSseKms: !Equals [ !Ref BucketEncryption, "SSE-KMS" ]
   NeedDataBucketsKmsAndNeedCURTable:
     Fn::And:
       - !Condition NeedDataBucketsKms
@@ -582,8 +591,13 @@ Resources:
       BucketName: !Sub "${AWS::Partition}-athena-query-results-cid-${AWS::AccountId}-${AWS::Region}"
       BucketEncryption:
         ServerSideEncryptionConfiguration:
-          - ServerSideEncryptionByDefault:
-              SSEAlgorithm: AES256
+          - !If
+            - BucketSseKms
+            - BucketKeyEnabled: true
+              ServerSideEncryptionByDefault:
+                SSEAlgorithm: aws:kms
+            - ServerSideEncryptionByDefault:
+                SSEAlgorithm: AES256
       AccessControl: BucketOwnerFullControl
       OwnershipControls:
         Rules:
@@ -1952,8 +1966,13 @@ Resources:
       BucketName: !Sub "cid-${AWS::AccountId}-local-assets"
       BucketEncryption:
         ServerSideEncryptionConfiguration:
-          - ServerSideEncryptionByDefault:
-              SSEAlgorithm: AES256
+          - !If
+            - BucketSseKms
+            - BucketKeyEnabled: true
+              ServerSideEncryptionByDefault:
+                SSEAlgorithm: aws:kms
+            - ServerSideEncryptionByDefault:
+                SSEAlgorithm: AES256
       AccessControl: BucketOwnerFullControl
       OwnershipControls:
         Rules:
