@@ -135,6 +135,47 @@ CalculatedFields:
 - DataSetIdentifier: rds_extended_support_view
   Expression: '{year_3_start}'
   Name: Year_3_Start_Fallback
+- DataSetIdentifier: documentdb_extended_support_view
+  Expression: 'ifelse(strlen({account_name}) > 0, concat({account_name}, '' : '',
+    {linked_account_id}), {linked_account_id})'
+  Name: Account Name and ID
+- DataSetIdentifier: documentdb_extended_support_view
+  Expression: |-
+    ifelse(
+           now() >= {year_3_start},
+           'Year 3',
+           'Year 1-2'
+       )
+  Name: CurrentPricingPeriod
+- DataSetIdentifier: documentdb_extended_support_view
+  Expression: |-
+    ifelse(
+           now() >= {year_3_start},
+           {Estimated_Monthly_Cost_Year_3},
+           {Estimated_Monthly_Cost_Year_1_2}
+       )
+  Name: CurrentPricingPeriodEstimatedCost
+- DataSetIdentifier: documentdb_extended_support_view
+  Expression: coalesce(sum(CurrentPricingPeriodEstimatedCost), 0)
+  Name: CurrentPricingPeriodEstimatedCostWDefault
+- DataSetIdentifier: documentdb_extended_support_view
+  Expression: |-
+    ifelse(
+        ${DocumentDBCostProjectionGroupBy} = 'Account', {Account Name and ID},
+        ${DocumentDBCostProjectionGroupBy} = 'Engine Version', {engineversion},
+        // Add ${DocumentDBCostProjectionGroupBy}
+        NULL
+    )
+  Name: DocumentDB Cost Projection Group By
+- DataSetIdentifier: documentdb_extended_support_view
+  Expression: '{ext_sup_year_1_2_price}'
+  Name: Estimated_Monthly_Cost_Year_1_2
+- DataSetIdentifier: documentdb_extended_support_view
+  Expression: '{ext_sup_year_3_price}'
+  Name: Estimated_Monthly_Cost_Year_3
+- DataSetIdentifier: documentdb_extended_support_view
+  Expression: dateDiff(now(), {year_1_start}, 'MM')
+  Name: Months_Before_Start_Ext_Supp
 ColumnConfigurations:
 - Column:
     ColumnName: EstimatedMonthlyCostWDefault
@@ -589,6 +630,134 @@ ColumnConfigurations:
               Symbol: COMMA
               Visibility: VISIBLE
           Symbol: USD
+- Column:
+    ColumnName: CurrentPricingPeriodEstimatedCost
+    DataSetIdentifier: documentdb_extended_support_view
+  FormatConfiguration:
+    NumberFormatConfiguration:
+      FormatConfiguration:
+        CurrencyDisplayFormatConfiguration:
+          DecimalPlacesConfiguration:
+            DecimalPlaces: 2
+          NegativeValueConfiguration:
+            DisplayMode: POSITIVE
+          NullValueFormatConfiguration:
+            NullString: 'null'
+          NumberScale: AUTO
+          SeparatorConfiguration:
+            DecimalSeparator: DOT
+            ThousandsSeparator:
+              Symbol: COMMA
+              Visibility: VISIBLE
+          Symbol: USD
+- Column:
+    ColumnName: CurrentPricingPeriodEstimatedCostWDefault
+    DataSetIdentifier: documentdb_extended_support_view
+  FormatConfiguration:
+    NumberFormatConfiguration:
+      FormatConfiguration:
+        CurrencyDisplayFormatConfiguration:
+          DecimalPlacesConfiguration:
+            DecimalPlaces: 2
+          NegativeValueConfiguration:
+            DisplayMode: POSITIVE
+          NullValueFormatConfiguration:
+            NullString: 'null'
+          NumberScale: AUTO
+          SeparatorConfiguration:
+            DecimalSeparator: DOT
+            ThousandsSeparator:
+              Symbol: COMMA
+              Visibility: VISIBLE
+          Symbol: USD
+- Column:
+    ColumnName: Estimated_Monthly_Cost_Year_1_2
+    DataSetIdentifier: documentdb_extended_support_view
+  FormatConfiguration:
+    NumberFormatConfiguration:
+      FormatConfiguration:
+        CurrencyDisplayFormatConfiguration:
+          DecimalPlacesConfiguration:
+            DecimalPlaces: 2
+          NegativeValueConfiguration:
+            DisplayMode: POSITIVE
+          NullValueFormatConfiguration:
+            NullString: 'null'
+          NumberScale: THOUSANDS
+          SeparatorConfiguration:
+            DecimalSeparator: DOT
+            ThousandsSeparator:
+              Symbol: COMMA
+              Visibility: VISIBLE
+          Symbol: USD
+- Column:
+    ColumnName: Estimated_Monthly_Cost_Year_3
+    DataSetIdentifier: documentdb_extended_support_view
+  FormatConfiguration:
+    NumberFormatConfiguration:
+      FormatConfiguration:
+        CurrencyDisplayFormatConfiguration:
+          DecimalPlacesConfiguration:
+            DecimalPlaces: 2
+          NegativeValueConfiguration:
+            DisplayMode: POSITIVE
+          NullValueFormatConfiguration:
+            NullString: 'null'
+          NumberScale: THOUSANDS
+          SeparatorConfiguration:
+            DecimalSeparator: DOT
+            ThousandsSeparator:
+              Symbol: COMMA
+              Visibility: VISIBLE
+          Symbol: USD
+- Column:
+    ColumnName: usage_amount
+    DataSetIdentifier: documentdb_extended_support_view
+  FormatConfiguration:
+    NumberFormatConfiguration:
+      FormatConfiguration:
+        NumberDisplayFormatConfiguration:
+          NullValueFormatConfiguration:
+            NullString: 'null'
+          Suffix: ' hrs'
+- Column:
+    ColumnName: ext_sup_year_1_2_price
+    DataSetIdentifier: documentdb_extended_support_view
+  FormatConfiguration:
+    NumberFormatConfiguration:
+      FormatConfiguration:
+        CurrencyDisplayFormatConfiguration:
+          DecimalPlacesConfiguration:
+            DecimalPlaces: 2
+          NegativeValueConfiguration:
+            DisplayMode: POSITIVE
+          NullValueFormatConfiguration:
+            NullString: 'null'
+          SeparatorConfiguration:
+            DecimalSeparator: DOT
+            ThousandsSeparator:
+              Symbol: COMMA
+              Visibility: VISIBLE
+          Symbol: USD
+- Column:
+    ColumnName: ext_sup_year_3_price
+    DataSetIdentifier: documentdb_extended_support_view
+  FormatConfiguration:
+    NumberFormatConfiguration:
+      FormatConfiguration:
+        CurrencyDisplayFormatConfiguration:
+          DecimalPlacesConfiguration:
+            DecimalPlaces: 2
+          NegativeValueConfiguration:
+            DisplayMode: POSITIVE
+          NullValueFormatConfiguration:
+            NullString: 'null'
+          SeparatorConfiguration:
+            DecimalSeparator: DOT
+            ThousandsSeparator:
+              Symbol: COMMA
+              Visibility: VISIBLE
+          Symbol: USD
 DataSetIdentifierDeclarations:
 - DataSetArn: arn:aws:quicksight:::dataset/f38e6e0e-2130-4d0e-96b9-133a9945a91f
   Identifier: elasticache_extended_support_view
@@ -600,6 +769,8 @@ DataSetIdentifierDeclarations:
   Identifier: eks_extended_support_view
 - DataSetArn: arn:aws:quicksight:::dataset/0655eb28-3f36-4a5d-8e8a-c2d70cd09fc7
   Identifier: extended_support_tagging_view
+- DataSetArn: arn:aws:quicksight:::dataset/9e133563-ac82-404f-bbd7-bea67838e986
+  Identifier: documentdb_extended_support_view
 FilterGroups:
 - CrossDataset: SINGLE_DATASET
   FilterGroupId: 2f17da6a-9382-4592-95af-15eec49e9596
@@ -2058,6 +2229,353 @@ FilterGroups:
         VisualIds:
         - d8406bfb-4264-4e2f-bd3c-3d892fb386cd
   Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: b8fcb438-4acd-4947-bd99-13f5fc364c41
+  Filters:
+  - CategoryFilter:
+      Column:
+        ColumnName: payer_account_id
+        DataSetIdentifier: documentdb_extended_support_view
+      Configuration:
+        CustomFilterConfiguration:
+          MatchOperator: EQUALS
+          NullOption: NON_NULLS_ONLY
+          ParameterName: Payer
+      FilterId: 9566f40f-c9f8-48e4-bf29-6abfd2abdd91
+  ScopeConfiguration:
+    AllSheets: {}
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: 2ca3ec06-fec4-44d8-828b-1913d9e58d24
+  Filters:
+  - CategoryFilter:
+      Column:
+        ColumnName: linked_account_id
+        DataSetIdentifier: documentdb_extended_support_view
+      Configuration:
+        CustomFilterConfiguration:
+          MatchOperator: EQUALS
+          NullOption: NON_NULLS_ONLY
+          ParameterName: LinkedAccount
+      FilterId: bfa49040-5d65-4b78-8e8e-54bf80815349
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: ALL_VISUALS
+        SheetId: 02c315d6-6dc7-43d5-a9b2-17a853630149
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: 5d8e149c-2647-41fd-a5ef-926c0f2b2383
+  Filters:
+  - NumericRangeFilter:
+      Column:
+        ColumnName: Months_Before_Start_Ext_Supp
+        DataSetIdentifier: documentdb_extended_support_view
+      FilterId: eda9027f-a8fa-4c65-b1a7-fd96542966a7
+      IncludeMaximum: false
+      IncludeMinimum: false
+      NullOption: ALL_VALUES
+      RangeMaximum:
+        StaticValue: 3.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: 02c315d6-6dc7-43d5-a9b2-17a853630149
+        VisualIds:
+        - 514c57c1-3bcc-4028-9ac7-47a55b7e9642
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: b9e15f3d-35f2-48ba-8eeb-f7a22133a714
+  Filters:
+  - RelativeDatesFilter:
+      AnchorDateConfiguration:
+        AnchorOption: NOW
+      Column:
+        ColumnName: usage_date
+        DataSetIdentifier: documentdb_extended_support_view
+      ExcludePeriodConfiguration:
+        Amount: 3
+        Granularity: DAY
+        Status: ENABLED
+      FilterId: f63ded39-1005-43f0-8580-10177cc14d55
+      MinimumGranularity: DAY
+      NullOption: NON_NULLS_ONLY
+      RelativeDateType: LAST
+      RelativeDateValue: 33
+      TimeGranularity: DAY
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: 02c315d6-6dc7-43d5-a9b2-17a853630149
+        VisualIds:
+        - d84fd413-e531-4e0a-9843-75fc9ff68a96
+        - d45c88ea-fd6b-4ccd-a4ea-3d55bf344922
+        - fe63d990-f712-44fc-ac7e-043e4ead9d9b
+        - d605a16d-9fe6-4882-a5f6-c4b2c3da9919
+        - f6ebc53c-6aa1-443c-bb40-626a456e820c
+        - 9a3d6037-53ca-4ffb-b8e2-8f49a9e5a00b
+        - 514c57c1-3bcc-4028-9ac7-47a55b7e9642
+        - 1886169a-33e5-4ad5-beb1-8036664ae570
+        - dd63265f-f3c0-4d20-a0c1-203a1c7313d6
+        - 42773c22-859a-4113-a0de-16cb589be7d3
+        - b21c1a5e-2c14-4b26-ba0f-6394516a35e7
+        - 60fce1a0-db18-4eaa-adf5-0e188b9cac2e
+        - e6023721-94fc-4e4c-a0a9-df77ef04ce58
+        - e068bbf9-1686-4528-b415-cc200ddba06e
+        - 21ab3cc9-c21c-433e-bfed-7afd8f29a362
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: 581e9fb5-61a5-4cee-83d5-34a5491f66ed
+  Filters:
+  - CategoryFilter:
+      Column:
+        ColumnName: engineversion
+        DataSetIdentifier: documentdb_extended_support_view
+      Configuration:
+        CustomFilterConfiguration:
+          MatchOperator: EQUALS
+          NullOption: NON_NULLS_ONLY
+          ParameterName: DocumentDBVersion
+      FilterId: d90eae2f-c397-4da5-9450-529de9d04f63
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: ALL_VISUALS
+        SheetId: 02c315d6-6dc7-43d5-a9b2-17a853630149
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: 64386897-0779-4a04-bf7f-951a029d4b2f
+  Filters:
+  - NumericRangeFilter:
+      Column:
+        ColumnName: Months_Before_Start_Ext_Supp
+        DataSetIdentifier: documentdb_extended_support_view
+      FilterId: 1f38024e-97fc-4d03-a9ab-7cb347cbedea
+      IncludeMaximum: false
+      IncludeMinimum: true
+      NullOption: ALL_VALUES
+      RangeMinimum:
+        StaticValue: 3.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: 02c315d6-6dc7-43d5-a9b2-17a853630149
+        VisualIds:
+        - f6ebc53c-6aa1-443c-bb40-626a456e820c
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: 461de238-f508-47d4-9090-ab5beb4ebed0
+  Filters:
+  - NumericRangeFilter:
+      Column:
+        ColumnName: Months_Before_Start_Ext_Supp
+        DataSetIdentifier: documentdb_extended_support_view
+      FilterId: 434b1327-569c-4f36-ac21-26e3530ab145
+      IncludeMaximum: false
+      IncludeMinimum: true
+      NullOption: ALL_VALUES
+      RangeMinimum:
+        StaticValue: 6.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: 02c315d6-6dc7-43d5-a9b2-17a853630149
+        VisualIds:
+        - d605a16d-9fe6-4882-a5f6-c4b2c3da9919
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: 30b98b7b-b742-4b3a-aa69-e5fb1aadae26
+  Filters:
+  - NumericRangeFilter:
+      Column:
+        ColumnName: Months_Before_Start_Ext_Supp
+        DataSetIdentifier: documentdb_extended_support_view
+      FilterId: 98d9912c-7503-4b74-a262-3f4e22fac548
+      IncludeMaximum: false
+      IncludeMinimum: true
+      NullOption: ALL_VALUES
+      RangeMinimum:
+        StaticValue: 12.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: 02c315d6-6dc7-43d5-a9b2-17a853630149
+        VisualIds:
+        - fe63d990-f712-44fc-ac7e-043e4ead9d9b
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: bd291b5a-30e2-485a-9e46-24fe230043af
+  Filters:
+  - NumericRangeFilter:
+      Column:
+        ColumnName: Months_Before_Start_Ext_Supp
+        DataSetIdentifier: documentdb_extended_support_view
+      FilterId: 4ae19446-1e4c-4bfa-90cc-88a760515029
+      IncludeMaximum: false
+      IncludeMinimum: false
+      NullOption: ALL_VALUES
+      RangeMaximum:
+        StaticValue: 6.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: 02c315d6-6dc7-43d5-a9b2-17a853630149
+        VisualIds:
+        - f6ebc53c-6aa1-443c-bb40-626a456e820c
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: 4a19e89c-e2d0-4aa2-8624-d2308494365f
+  Filters:
+  - NumericRangeFilter:
+      Column:
+        ColumnName: Months_Before_Start_Ext_Supp
+        DataSetIdentifier: documentdb_extended_support_view
+      FilterId: 4efbf1c3-3fe6-4a6e-89a8-2bccb307e391
+      IncludeMaximum: false
+      IncludeMinimum: false
+      NullOption: ALL_VALUES
+      RangeMaximum:
+        StaticValue: 12.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: 02c315d6-6dc7-43d5-a9b2-17a853630149
+        VisualIds:
+        - d605a16d-9fe6-4882-a5f6-c4b2c3da9919
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: 0df0f37e-da8e-4f00-b7e1-18df4442b264
+  Filters:
+  - NumericRangeFilter:
+      Column:
+        ColumnName: Months_Before_Start_Ext_Supp
+        DataSetIdentifier: documentdb_extended_support_view
+      FilterId: 991ea261-c80d-4e97-968a-7736f18518d3
+      IncludeMaximum: false
+      IncludeMinimum: false
+      NullOption: ALL_VALUES
+      RangeMaximum:
+        StaticValue: 3.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: 02c315d6-6dc7-43d5-a9b2-17a853630149
+        VisualIds:
+        - 60fce1a0-db18-4eaa-adf5-0e188b9cac2e
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: 18698dbd-3c36-4f70-89e7-8f51207d0762
+  Filters:
+  - NumericRangeFilter:
+      Column:
+        ColumnName: Months_Before_Start_Ext_Supp
+        DataSetIdentifier: documentdb_extended_support_view
+      FilterId: 939317d9-39ae-4fcc-8d2b-5534d956203c
+      IncludeMaximum: false
+      IncludeMinimum: true
+      NullOption: ALL_VALUES
+      RangeMinimum:
+        StaticValue: 3.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: 02c315d6-6dc7-43d5-a9b2-17a853630149
+        VisualIds:
+        - e6023721-94fc-4e4c-a0a9-df77ef04ce58
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: 8f9239d6-94db-45df-bcf9-6c4fba166fb2
+  Filters:
+  - NumericRangeFilter:
+      Column:
+        ColumnName: Months_Before_Start_Ext_Supp
+        DataSetIdentifier: documentdb_extended_support_view
+      FilterId: 9d6bf400-3802-4187-90de-0764aed0e4b8
+      IncludeMaximum: false
+      IncludeMinimum: false
+      NullOption: ALL_VALUES
+      RangeMaximum:
+        StaticValue: 6.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: 02c315d6-6dc7-43d5-a9b2-17a853630149
+        VisualIds:
+        - e6023721-94fc-4e4c-a0a9-df77ef04ce58
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: 3da3052f-e7a3-4194-98e6-4b710d929fc7
+  Filters:
+  - NumericRangeFilter:
+      Column:
+        ColumnName: Months_Before_Start_Ext_Supp
+        DataSetIdentifier: documentdb_extended_support_view
+      FilterId: 5cd0e536-7ba3-4f46-b16b-e9a664f653cb
+      IncludeMaximum: false
+      IncludeMinimum: true
+      NullOption: ALL_VALUES
+      RangeMinimum:
+        StaticValue: 6.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: 02c315d6-6dc7-43d5-a9b2-17a853630149
+        VisualIds:
+        - e068bbf9-1686-4528-b415-cc200ddba06e
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: 8f729e5c-b482-4229-a0a9-1b42f276597c
+  Filters:
+  - NumericRangeFilter:
+      Column:
+        ColumnName: Months_Before_Start_Ext_Supp
+        DataSetIdentifier: documentdb_extended_support_view
+      FilterId: 06248602-9419-4438-b1b4-1f850f046549
+      IncludeMaximum: false
+      IncludeMinimum: false
+      NullOption: ALL_VALUES
+      RangeMaximum:
+        StaticValue: 12.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: 02c315d6-6dc7-43d5-a9b2-17a853630149
+        VisualIds:
+        - e068bbf9-1686-4528-b415-cc200ddba06e
+  Status: ENABLED
+- CrossDataset: SINGLE_DATASET
+  FilterGroupId: 61a477c1-aa09-4a99-ac86-f62330b78815
+  Filters:
+  - NumericRangeFilter:
+      Column:
+        ColumnName: Months_Before_Start_Ext_Supp
+        DataSetIdentifier: documentdb_extended_support_view
+      FilterId: 68f62815-e308-4ce3-bd83-fa655c8e9c72
+      IncludeMaximum: false
+      IncludeMinimum: true
+      NullOption: ALL_VALUES
+      RangeMinimum:
+        StaticValue: 12.0
+  ScopeConfiguration:
+    SelectedSheets:
+      SheetVisualScopingConfigurations:
+      - Scope: SELECTED_VISUALS
+        SheetId: 02c315d6-6dc7-43d5-a9b2-17a853630149
+        VisualIds:
+        - 21ab3cc9-c21c-433e-bfed-7afd8f29a362
+  Status: ENABLED
 Options:
   WeekStart: SUNDAY
 ParameterDeclarations:
@@ -2132,6 +2650,20 @@ ParameterDeclarations:
       StaticValues:
       - Engine Version
     Name: ElastiCacheCostProjectionGroupBy
+    ParameterValueType: SINGLE_VALUED
+    ValueWhenUnset:
+      ValueWhenUnsetOption: RECOMMENDED_VALUE
+- StringParameterDeclaration:
+    DefaultValues: {}
+    Name: DocumentDBVersion
+    ParameterValueType: MULTI_VALUED
+    ValueWhenUnset:
+      ValueWhenUnsetOption: RECOMMENDED_VALUE
+- StringParameterDeclaration:
+    DefaultValues:
+      StaticValues:
+      - Engine Version
+    Name: DocumentDBCostProjectionGroupBy
     ParameterValueType: SINGLE_VALUED
     ValueWhenUnset:
       ValueWhenUnsetOption: RECOMMENDED_VALUE
@@ -7674,6 +8206,1446 @@ Sheets:
             OptimizedViewPortWidth: 1600px
             ResizeOption: FIXED
         Elements:
+        - ColumnIndex: 1
+          ColumnSpan: 34
+          ElementId: 6869ad96-0deb-4035-ac07-8ce2df284ccd
+          ElementType: TEXT_BOX
+          RowIndex: 0
+          RowSpan: 5
+        - ColumnIndex: 1
+          ColumnSpan: 18
+          ElementId: 9a3d6037-53ca-4ffb-b8e2-8f49a9e5a00b
+          ElementType: VISUAL
+          RowIndex: 5
+          RowSpan: 7
+        - ColumnIndex: 19
+          ColumnSpan: 16
+          ElementId: 9309a49e-55bc-4063-bc18-37ad901b13a5
+          ElementType: TEXT_BOX
+          RowIndex: 5
+          RowSpan: 2
+        - ColumnIndex: 19
+          ColumnSpan: 4
+          ElementId: 11577322-b693-4594-8a5e-16749400e0ed
+          ElementType: TEXT_BOX
+          RowIndex: 7
+          RowSpan: 1
+        - ColumnIndex: 23
+          ColumnSpan: 4
+          ElementId: 838c6739-3321-48bc-a85e-3cdbdb90f42c
+          ElementType: TEXT_BOX
+          RowIndex: 7
+          RowSpan: 1
+        - ColumnIndex: 27
+          ColumnSpan: 4
+          ElementId: 1b0e901c-b0b1-470e-91c1-cc38a966819b
+          ElementType: TEXT_BOX
+          RowIndex: 7
+          RowSpan: 1
+        - ColumnIndex: 31
+          ColumnSpan: 4
+          ElementId: f6b4fd09-21cc-438a-92e2-2be6e9ee05ab
+          ElementType: TEXT_BOX
+          RowIndex: 7
+          RowSpan: 1
+        - ColumnIndex: 19
+          ColumnSpan: 4
+          ElementId: 514c57c1-3bcc-4028-9ac7-47a55b7e9642
+          ElementType: VISUAL
+          RowIndex: 8
+          RowSpan: 2
+        - ColumnIndex: 23
+          ColumnSpan: 4
+          ElementId: f6ebc53c-6aa1-443c-bb40-626a456e820c
+          ElementType: VISUAL
+          RowIndex: 8
+          RowSpan: 2
+        - ColumnIndex: 27
+          ColumnSpan: 4
+          ElementId: d605a16d-9fe6-4882-a5f6-c4b2c3da9919
+          ElementType: VISUAL
+          RowIndex: 8
+          RowSpan: 2
+        - ColumnIndex: 31
+          ColumnSpan: 4
+          ElementId: fe63d990-f712-44fc-ac7e-043e4ead9d9b
+          ElementType: VISUAL
+          RowIndex: 8
+          RowSpan: 2
+        - ColumnIndex: 19
+          ColumnSpan: 4
+          ElementId: 60fce1a0-db18-4eaa-adf5-0e188b9cac2e
+          ElementType: VISUAL
+          RowIndex: 10
+          RowSpan: 2
+        - ColumnIndex: 23
+          ColumnSpan: 4
+          ElementId: e6023721-94fc-4e4c-a0a9-df77ef04ce58
+          ElementType: VISUAL
+          RowIndex: 10
+          RowSpan: 2
+        - ColumnIndex: 27
+          ColumnSpan: 4
+          ElementId: e068bbf9-1686-4528-b415-cc200ddba06e
+          ElementType: VISUAL
+          RowIndex: 10
+          RowSpan: 2
+        - ColumnIndex: 31
+          ColumnSpan: 4
+          ElementId: 21ab3cc9-c21c-433e-bfed-7afd8f29a362
+          ElementType: VISUAL
+          RowIndex: 10
+          RowSpan: 2
+        - ColumnIndex: 4
+          ColumnSpan: 9
+          ElementId: 1886169a-33e5-4ad5-beb1-8036664ae570
+          ElementType: VISUAL
+          RowIndex: 12
+          RowSpan: 4
+        - ColumnIndex: 13
+          ColumnSpan: 9
+          ElementId: d45c88ea-fd6b-4ccd-a4ea-3d55bf344922
+          ElementType: VISUAL
+          RowIndex: 12
+          RowSpan: 4
+        - ColumnIndex: 22
+          ColumnSpan: 9
+          ElementId: d84fd413-e531-4e0a-9843-75fc9ff68a96
+          ElementType: VISUAL
+          RowIndex: 12
+          RowSpan: 4
+        - ColumnIndex: 1
+          ColumnSpan: 34
+          ElementId: 25ee85f1-a946-46ed-a74e-761704cb3154
+          ElementType: TEXT_BOX
+          RowIndex: 16
+          RowSpan: 2
+        - ColumnIndex: 1
+          ColumnSpan: 5
+          ElementId: cec3a3c6-56cd-45c8-9e3d-04f99c77e8fa
+          ElementType: PARAMETER_CONTROL
+          RowIndex: 18
+          RowSpan: 10
+        - ColumnIndex: 6
+          ColumnSpan: 13
+          ElementId: dd63265f-f3c0-4d20-a0c1-203a1c7313d6
+          ElementType: VISUAL
+          RowIndex: 18
+          RowSpan: 10
+        - ColumnIndex: 19
+          ColumnSpan: 16
+          ElementId: c541870b-9f00-4561-b13c-5c6844a8d685
+          ElementType: VISUAL
+          RowIndex: 18
+          RowSpan: 10
+        - ColumnIndex: 1
+          ColumnSpan: 34
+          ElementId: 42773c22-859a-4113-a0de-16cb589be7d3
+          ElementType: VISUAL
+          RowIndex: 28
+          RowSpan: 11
+        - ColumnIndex: 1
+          ColumnSpan: 34
+          ElementId: b21c1a5e-2c14-4b26-ba0f-6394516a35e7
+          ElementType: VISUAL
+          RowIndex: 39
+          RowSpan: 12
+  Name: DocumentDB Extended Support (Cost Projection)
+  ParameterControls:
+  - List:
+      DisplayOptions:
+        InfoIconLabelOptions:
+          Visibility: HIDDEN
+        SearchOptions:
+          Visibility: HIDDEN
+        SelectAllOptions:
+          Visibility: HIDDEN
+        TitleOptions:
+          FontConfiguration:
+            FontSize:
+              Relative: MEDIUM
+          Visibility: VISIBLE
+      ParameterControlId: cec3a3c6-56cd-45c8-9e3d-04f99c77e8fa
+      SelectableValues:
+        Values:
+        - Account
+        - Engine Version
+      SourceParameterName: DocumentDBCostProjectionGroupBy
+      Title: Group By
+      Type: SINGLE_SELECT
+  - Dropdown:
+      DisplayOptions:
+        InfoIconLabelOptions:
+          Visibility: HIDDEN
+        SelectAllOptions:
+          Visibility: VISIBLE
+        TitleOptions:
+          FontConfiguration:
+            FontSize:
+              Relative: MEDIUM
+          Visibility: VISIBLE
+      ParameterControlId: 5ff19273-9eb1-4720-a03c-969f53ea2dba
+      SelectableValues:
+        LinkToDataSetColumn:
+          ColumnName: payer_account_id
+          DataSetIdentifier: documentdb_extended_support_view
+      SourceParameterName: Payer
+      Title: Payer Account
+      Type: MULTI_SELECT
+  - Dropdown:
+      DisplayOptions:
+        InfoIconLabelOptions:
+          Visibility: HIDDEN
+        SelectAllOptions:
+          Visibility: VISIBLE
+        TitleOptions:
+          FontConfiguration:
+            FontSize:
+              Relative: MEDIUM
+          Visibility: VISIBLE
+      ParameterControlId: 73863da5-3fbd-4b96-a932-2ce5d5a7f3bd
+      SelectableValues:
+        LinkToDataSetColumn:
+          ColumnName: linked_account_id
+          DataSetIdentifier: documentdb_extended_support_view
+      SourceParameterName: LinkedAccount
+      Title: Linked Account
+      Type: MULTI_SELECT
+  - Dropdown:
+      DisplayOptions:
+        SelectAllOptions:
+          Visibility: VISIBLE
+        TitleOptions:
+          FontConfiguration:
+            FontSize:
+              Relative: MEDIUM
+          Visibility: VISIBLE
+      ParameterControlId: a0a26567-9b15-467c-94b2-36769e80febd
+      SelectableValues:
+        LinkToDataSetColumn:
+          ColumnName: engineversion
+          DataSetIdentifier: documentdb_extended_support_view
+      SourceParameterName: DocumentDBVersion
+      Title: Engine Version
+      Type: MULTI_SELECT
+  SheetControlLayouts:
+  - Configuration:
+      GridLayout:
+        Elements:
+        - ColumnIndex: 0
+          ColumnSpan: 3
+          ElementId: 5ff19273-9eb1-4720-a03c-969f53ea2dba
+          ElementType: PARAMETER_CONTROL
+          RowIndex: 0
+          RowSpan: 1
+        - ColumnIndex: 3
+          ColumnSpan: 3
+          ElementId: 73863da5-3fbd-4b96-a932-2ce5d5a7f3bd
+          ElementType: PARAMETER_CONTROL
+          RowIndex: 0
+          RowSpan: 1
+        - ColumnSpan: 2
+          ElementId: a0a26567-9b15-467c-94b2-36769e80febd
+          ElementType: PARAMETER_CONTROL
+          RowSpan: 1
+  SheetId: 02c315d6-6dc7-43d5-a9b2-17a853630149
+  TextBoxes:
+  - Content: |-
+      <text-box>
+        <block align="center">
+          <inline font-size="24px">
+            <b>Amazon DocumentDB instances reaching extended support</b>
+          </inline>
+        </block>
+      </text-box>
+    SheetTextBoxId: 9309a49e-55bc-4063-bc18-37ad901b13a5
+  - Content: |-
+      <text-box>
+        <inline font-size="20px">Amazon DocumentDB Extended Support Cost Projection</inline>
+        <br/>
+        <br/>
+        <ul>
+          <li class="ql-indent-0">Estimated cost values are based on the last 30 days of usage data of instance-based clusters.</li>
+          <li class="ql-indent-0">Only Amazon DocumentDB versions with announced dates for extended support are displayed (currently 3.6).</li>
+          <li class="ql-indent-0">Amazon DocumentDB 3.6 Extended Support charges started on July 1, 2026, so this date is used as the start of year 1 (enrollment started on March 31, 2026). Year 3 pricing starts on March 31, 2028, and Extended Support ends on March 30, 2029.</li>
+          <li class="ql-indent-0">Estimates apply 80% (years 1 and 2) and 160% (year 3) of the public On-Demand instance rate (Extended Support is billed per vCPU-hour).</li>
+        </ul>
+      </text-box>
+    SheetTextBoxId: 6869ad96-0deb-4035-ac07-8ce2df284ccd
+  - Content: |-
+      <text-box>
+        <block align="center">
+          <inline font-size="36px">
+            <b>Usage and Estimated Monthly Cost Details</b>
+          </inline>
+        </block>
+      </text-box>
+    SheetTextBoxId: 25ee85f1-a946-46ed-a74e-761704cb3154
+  - Content: |-
+      <text-box>
+        <block align="center">
+          <b>In less than 3 months</b>
+        </block>
+      </text-box>
+    SheetTextBoxId: 11577322-b693-4594-8a5e-16749400e0ed
+  - Content: |-
+      <text-box>
+        <block align="center">
+          <b>In 3 to 6 months</b>
+        </block>
+      </text-box>
+    SheetTextBoxId: 838c6739-3321-48bc-a85e-3cdbdb90f42c
+  - Content: |-
+      <text-box>
+        <block align="center">
+          <b>In 6 to 12 months</b>
+        </block>
+      </text-box>
+    SheetTextBoxId: 1b0e901c-b0b1-470e-91c1-cc38a966819b
+  - Content: |-
+      <text-box>
+        <block align="center">
+          <inline font-size="13px">
+            <b>In more than 12 months</b>
+          </inline>
+        </block>
+      </text-box>
+    SheetTextBoxId: f6b4fd09-21cc-438a-92e2-2be6e9ee05ab
+  Visuals:
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              Column:
+                ColumnName: CurrentPricingPeriodEstimatedCostWDefault
+                DataSetIdentifier: documentdb_extended_support_view
+              FieldId: f08e62f6-b41e-4e08-9e89-9ee9f782999b
+        KPIOptions:
+          Comparison:
+            ComparisonMethod: PERCENT_DIFFERENCE
+          PrimaryValueDisplayType: ACTUAL
+          PrimaryValueFontConfiguration:
+            FontSize:
+              Relative: SMALL
+          SecondaryValueFontConfiguration:
+            FontSize:
+              Relative: EXTRA_LARGE
+          Sparkline:
+            TooltipVisibility: HIDDEN
+            Type: AREA
+            Visibility: VISIBLE
+          VisualLayoutOptions:
+            StandardLayout:
+              Type: VERTICAL
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: |-
+            <visual-title>
+              <block align="center">
+                <inline font-size="16px">
+                  <b>In more than 12 months</b>
+                </inline>
+              </block>
+            </visual-title>
+        Visibility: HIDDEN
+      VisualId: 21ab3cc9-c21c-433e-bfed-7afd8f29a362
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              Column:
+                ColumnName: CurrentPricingPeriodEstimatedCostWDefault
+                DataSetIdentifier: documentdb_extended_support_view
+              FieldId: 4cb08ce7-2bbd-4f8e-accc-fe34340d1c8a
+        KPIOptions:
+          Comparison:
+            ComparisonMethod: PERCENT_DIFFERENCE
+          PrimaryValueDisplayType: ACTUAL
+          PrimaryValueFontConfiguration:
+            FontColor: '#B9E52F'
+            FontSize:
+              Relative: SMALL
+          SecondaryValueFontConfiguration:
+            FontSize:
+              Relative: EXTRA_LARGE
+          Sparkline:
+            TooltipVisibility: HIDDEN
+            Type: AREA
+            Visibility: VISIBLE
+          VisualLayoutOptions:
+            StandardLayout:
+              Type: VERTICAL
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: |-
+            <visual-title>
+              <block align="center">
+                <inline font-size="16px">
+                  <b>In 6 to 12 months</b>
+                </inline>
+              </block>
+            </visual-title>
+        Visibility: HIDDEN
+      VisualId: e068bbf9-1686-4528-b415-cc200ddba06e
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              Column:
+                ColumnName: CurrentPricingPeriodEstimatedCostWDefault
+                DataSetIdentifier: documentdb_extended_support_view
+              FieldId: 43759a5e-f4e5-4fdb-bd1c-d68de6e47360
+        KPIOptions:
+          Comparison:
+            ComparisonMethod: PERCENT_DIFFERENCE
+          PrimaryValueDisplayType: ACTUAL
+          PrimaryValueFontConfiguration:
+            FontColor: '#F6AA54'
+            FontSize:
+              Relative: SMALL
+          SecondaryValueFontConfiguration:
+            FontSize:
+              Relative: EXTRA_LARGE
+          Sparkline:
+            TooltipVisibility: HIDDEN
+            Type: AREA
+            Visibility: VISIBLE
+          VisualLayoutOptions:
+            StandardLayout:
+              Type: VERTICAL
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: |-
+            <visual-title>
+              <block align="center">
+                <inline font-size="16px">
+                  <b>In 3 to 6 months</b>
+                </inline>
+              </block>
+              <br/>
+              <block align="center"/>
+            </visual-title>
+        Visibility: HIDDEN
+      VisualId: e6023721-94fc-4e4c-a0a9-df77ef04ce58
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              Column:
+                ColumnName: CurrentPricingPeriodEstimatedCostWDefault
+                DataSetIdentifier: documentdb_extended_support_view
+              FieldId: a0fc0ea1-4215-4392-ba5d-77d9b8d3596c
+        KPIOptions:
+          Comparison:
+            ComparisonMethod: PERCENT_DIFFERENCE
+          PrimaryValueDisplayType: ACTUAL
+          PrimaryValueFontConfiguration:
+            FontColor: '#DE3B00'
+            FontSize:
+              Relative: SMALL
+          SecondaryValueFontConfiguration:
+            FontSize:
+              Relative: EXTRA_LARGE
+          Sparkline:
+            TooltipVisibility: HIDDEN
+            Type: AREA
+            Visibility: VISIBLE
+          VisualLayoutOptions:
+            StandardLayout:
+              Type: VERTICAL
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: |-
+            <visual-title>
+              <block align="center">
+                <inline font-size="16px">
+                  <b>In less than 3 months</b>
+                </inline>
+              </block>
+            </visual-title>
+        Visibility: HIDDEN
+      VisualId: 60fce1a0-db18-4eaa-adf5-0e188b9cac2e
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              AggregationFunction:
+                SimpleNumericalAggregation: SUM
+              Column:
+                ColumnName: Estimated_Monthly_Cost_Year_3
+                DataSetIdentifier: documentdb_extended_support_view
+              FieldId: bdad90a5-242e-45b4-b115-b2ee435b165d
+              FormatConfiguration:
+                FormatConfiguration:
+                  CurrencyDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 2
+                    NegativeValueConfiguration:
+                      DisplayMode: POSITIVE
+                    NullValueFormatConfiguration:
+                      NullString: 'null'
+                    NumberScale: THOUSANDS
+                    SeparatorConfiguration:
+                      DecimalSeparator: DOT
+                      ThousandsSeparator:
+                        Symbol: COMMA
+                        Visibility: VISIBLE
+                    Symbol: USD
+        KPIOptions:
+          Comparison:
+            ComparisonMethod: PERCENT_DIFFERENCE
+          PrimaryValueDisplayType: ACTUAL
+          PrimaryValueFontConfiguration:
+            FontColor: '#212121'
+            FontSize:
+              Relative: LARGE
+          SecondaryValueFontConfiguration:
+            FontSize:
+              Relative: EXTRA_LARGE
+          Sparkline:
+            TooltipVisibility: HIDDEN
+            Type: AREA
+            Visibility: VISIBLE
+          VisualLayoutOptions:
+            StandardLayout:
+              Type: VERTICAL
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: <visual-title>Estimated Monthly Cost (Year 3)</visual-title>
+        Visibility: VISIBLE
+      VisualId: d84fd413-e531-4e0a-9843-75fc9ff68a96
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              AggregationFunction:
+                SimpleNumericalAggregation: SUM
+              Column:
+                ColumnName: Estimated_Monthly_Cost_Year_1_2
+                DataSetIdentifier: documentdb_extended_support_view
+              FieldId: b18c638d-a877-4b72-90d9-729e40903071
+              FormatConfiguration:
+                FormatConfiguration:
+                  CurrencyDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 2
+                    NegativeValueConfiguration:
+                      DisplayMode: POSITIVE
+                    NullValueFormatConfiguration:
+                      NullString: 'null'
+                    NumberScale: THOUSANDS
+                    SeparatorConfiguration:
+                      DecimalSeparator: DOT
+                      ThousandsSeparator:
+                        Symbol: COMMA
+                        Visibility: VISIBLE
+                    Symbol: USD
+        KPIOptions:
+          Comparison:
+            ComparisonMethod: PERCENT_DIFFERENCE
+          PrimaryValueDisplayType: ACTUAL
+          PrimaryValueFontConfiguration:
+            FontColor: '#212121'
+            FontSize:
+              Relative: LARGE
+          SecondaryValueFontConfiguration:
+            FontSize:
+              Relative: EXTRA_LARGE
+          Sparkline:
+            TooltipVisibility: HIDDEN
+            Type: AREA
+            Visibility: VISIBLE
+          VisualLayoutOptions:
+            StandardLayout:
+              Type: VERTICAL
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: <visual-title>Estimated Monthly Cost (Year 2)</visual-title>
+        Visibility: VISIBLE
+      VisualId: d45c88ea-fd6b-4ccd-a4ea-3d55bf344922
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - CategoricalMeasureField:
+              AggregationFunction: DISTINCT_COUNT
+              Column:
+                ColumnName: resource_id
+                DataSetIdentifier: documentdb_extended_support_view
+              FieldId: 6cd2bddb-ecce-4dfa-8589-78427c154ad4
+        KPIOptions:
+          Comparison:
+            ComparisonMethod: PERCENT_DIFFERENCE
+          PrimaryValueDisplayType: ACTUAL
+          PrimaryValueFontConfiguration:
+            FontSize:
+              Relative: MEDIUM
+          SecondaryValueFontConfiguration:
+            FontSize:
+              Relative: EXTRA_LARGE
+          Sparkline:
+            TooltipVisibility: HIDDEN
+            Type: AREA
+            Visibility: VISIBLE
+          VisualLayoutOptions:
+            StandardLayout:
+              Type: VERTICAL
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: |-
+            <visual-title>
+              <block align="center">
+                <inline font-size="16px">
+                  <b>In more than 12 months</b>
+                </inline>
+              </block>
+            </visual-title>
+        Visibility: HIDDEN
+      VisualId: fe63d990-f712-44fc-ac7e-043e4ead9d9b
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - CategoricalMeasureField:
+              AggregationFunction: DISTINCT_COUNT
+              Column:
+                ColumnName: resource_id
+                DataSetIdentifier: documentdb_extended_support_view
+              FieldId: 6cd2bddb-ecce-4dfa-8589-78427c154ad4
+        KPIOptions:
+          Comparison:
+            ComparisonMethod: PERCENT_DIFFERENCE
+          PrimaryValueDisplayType: ACTUAL
+          PrimaryValueFontConfiguration:
+            FontColor: '#B9E52F'
+            FontSize:
+              Relative: MEDIUM
+          SecondaryValueFontConfiguration:
+            FontSize:
+              Relative: EXTRA_LARGE
+          Sparkline:
+            TooltipVisibility: HIDDEN
+            Type: AREA
+            Visibility: VISIBLE
+          VisualLayoutOptions:
+            StandardLayout:
+              Type: VERTICAL
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: |-
+            <visual-title>
+              <block align="center">
+                <inline font-size="16px">
+                  <b>In 6 to 12 months</b>
+                </inline>
+              </block>
+            </visual-title>
+        Visibility: HIDDEN
+      VisualId: d605a16d-9fe6-4882-a5f6-c4b2c3da9919
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - CategoricalMeasureField:
+              AggregationFunction: DISTINCT_COUNT
+              Column:
+                ColumnName: resource_id
+                DataSetIdentifier: documentdb_extended_support_view
+              FieldId: 6cd2bddb-ecce-4dfa-8589-78427c154ad4
+        KPIOptions:
+          Comparison:
+            ComparisonMethod: PERCENT_DIFFERENCE
+          PrimaryValueDisplayType: ACTUAL
+          PrimaryValueFontConfiguration:
+            FontColor: '#F6AA54'
+            FontSize:
+              Relative: MEDIUM
+          SecondaryValueFontConfiguration:
+            FontSize:
+              Relative: EXTRA_LARGE
+          Sparkline:
+            TooltipVisibility: HIDDEN
+            Type: AREA
+            Visibility: VISIBLE
+          VisualLayoutOptions:
+            StandardLayout:
+              Type: VERTICAL
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: |-
+            <visual-title>
+              <block align="center">
+                <inline font-size="16px">
+                  <b>In 3 to 6 months</b>
+                </inline>
+              </block>
+              <br/>
+              <block align="center"/>
+            </visual-title>
+        Visibility: HIDDEN
+      VisualId: f6ebc53c-6aa1-443c-bb40-626a456e820c
+  - TableVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldOptions:
+          SelectedFieldOptions:
+          - CustomLabel: Engine Version
+            FieldId: 04a12865-84b7-4bda-a677-dc3fb50ccd22
+            Width: 162px
+          - CustomLabel: Start of Extended Support
+            FieldId: c85c5871-8864-4b82-a454-4e39673b9cdd
+            Width: 218px
+          - CustomLabel: End of Extended Support
+            FieldId: 541f8273-0cc7-4f53-8ad4-fb27b059f7e9
+            Width: 231px
+          - CustomLabel: Pricing Period
+            FieldId: a04b575e-d9ed-4ed5-a53c-4077d6843bc9
+          - CustomLabel: Pricing Period Estimated Cost
+            FieldId: 7f1d052a-c4e2-4366-bfa8-370af86594fd
+        FieldWells:
+          TableAggregatedFieldWells:
+            GroupBy:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: engineversion
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: 04a12865-84b7-4bda-a677-dc3fb50ccd22
+            - DateDimensionField:
+                Column:
+                  ColumnName: year_1_start
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: c85c5871-8864-4b82-a454-4e39673b9cdd
+            - DateDimensionField:
+                Column:
+                  ColumnName: end_of_extended_support
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: 541f8273-0cc7-4f53-8ad4-fb27b059f7e9
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: CurrentPricingPeriod
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: a04b575e-d9ed-4ed5-a53c-4077d6843bc9
+            Values:
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: CurrentPricingPeriodEstimatedCost
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: 7f1d052a-c4e2-4366-bfa8-370af86594fd
+        SortConfiguration: {}
+        TableOptions:
+          CellStyle:
+            Height: 25
+          HeaderStyle:
+            Height: 36
+            TextWrap: WRAP
+      ConditionalFormatting:
+        ConditionalFormattingOptions:
+        - Row:
+            BackgroundColor:
+              Solid:
+                Color: '#FFFFFF'
+                Expression: AVG({Months_Before_Start_Ext_Supp}) >= 12
+        - Row:
+            BackgroundColor:
+              Solid:
+                Color: '#FF8700'
+                Expression: AVG({Months_Before_Start_Ext_Supp}) >= 6
+        - Row:
+            BackgroundColor:
+              Solid:
+                Color: '#F6AA54'
+                Expression: AVG({Months_Before_Start_Ext_Supp}) >= 3
+        - Row:
+            BackgroundColor:
+              Solid:
+                Color: '#DE3B00'
+                Expression: AVG({Months_Before_Start_Ext_Supp}) < 3
+      Subtitle:
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: <visual-title>Extended Support Details</visual-title>
+        Visibility: VISIBLE
+      VisualId: 9a3d6037-53ca-4ffb-b8e2-8f49a9e5a00b
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - CategoricalMeasureField:
+              AggregationFunction: DISTINCT_COUNT
+              Column:
+                ColumnName: resource_id
+                DataSetIdentifier: documentdb_extended_support_view
+              FieldId: 6cd2bddb-ecce-4dfa-8589-78427c154ad4
+        KPIOptions:
+          Comparison:
+            ComparisonMethod: PERCENT_DIFFERENCE
+          PrimaryValueDisplayType: ACTUAL
+          PrimaryValueFontConfiguration:
+            FontColor: '#DE3B00'
+            FontSize:
+              Relative: MEDIUM
+          SecondaryValueFontConfiguration:
+            FontSize:
+              Relative: EXTRA_LARGE
+          Sparkline:
+            TooltipVisibility: HIDDEN
+            Type: AREA
+            Visibility: VISIBLE
+          VisualLayoutOptions:
+            StandardLayout:
+              Type: VERTICAL
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: HIDDEN
+      Title:
+        FormatText:
+          RichText: |-
+            <visual-title>
+              <block align="center">
+                <inline font-size="16px">
+                  <b>In less than 3 months</b>
+                </inline>
+              </block>
+            </visual-title>
+        Visibility: HIDDEN
+      VisualId: 514c57c1-3bcc-4028-9ac7-47a55b7e9642
+  - KPIVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldWells:
+          TargetValues: []
+          TrendGroups: []
+          Values:
+          - NumericalMeasureField:
+              AggregationFunction:
+                SimpleNumericalAggregation: SUM
+              Column:
+                ColumnName: Estimated_Monthly_Cost_Year_1_2
+                DataSetIdentifier: documentdb_extended_support_view
+              FieldId: b18c638d-a877-4b72-90d9-729e40903071
+              FormatConfiguration:
+                FormatConfiguration:
+                  CurrencyDisplayFormatConfiguration:
+                    DecimalPlacesConfiguration:
+                      DecimalPlaces: 2
+                    NegativeValueConfiguration:
+                      DisplayMode: POSITIVE
+                    NullValueFormatConfiguration:
+                      NullString: 'null'
+                    NumberScale: THOUSANDS
+                    SeparatorConfiguration:
+                      DecimalSeparator: DOT
+                      ThousandsSeparator:
+                        Symbol: COMMA
+                        Visibility: VISIBLE
+                    Symbol: USD
+        KPIOptions:
+          Comparison:
+            ComparisonMethod: PERCENT_DIFFERENCE
+          PrimaryValueDisplayType: ACTUAL
+          PrimaryValueFontConfiguration:
+            FontColor: '#212121'
+            FontSize:
+              Relative: LARGE
+          SecondaryValueFontConfiguration:
+            FontSize:
+              Relative: EXTRA_LARGE
+          Sparkline:
+            TooltipVisibility: HIDDEN
+            Type: AREA
+            Visibility: VISIBLE
+          VisualLayoutOptions:
+            StandardLayout:
+              Type: VERTICAL
+        SortConfiguration: {}
+      ColumnHierarchies: []
+      Subtitle:
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: <visual-title>Estimated Monthly Cost (Year 1)</visual-title>
+        Visibility: VISIBLE
+      VisualId: 1886169a-33e5-4ad5-beb1-8036664ae570
+  - BarChartVisual:
+      Actions: []
+      ChartConfiguration:
+        BarsArrangement: STACKED
+        CategoryAxis:
+          TickLabelOptions:
+            LabelOptions:
+              FontConfiguration:
+                FontSize:
+                  Absolute: 10px
+                  Relative: LARGE
+        CategoryLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: usage_date
+                DataSetIdentifier: documentdb_extended_support_view
+              FieldId: 4925848a-2efb-4499-b65f-e7459ffcefb3
+            CustomLabel: Date
+          SortIconVisibility: HIDDEN
+        DataLabels:
+          LabelFontConfiguration:
+            FontSize:
+              Relative: LARGE
+          Overlap: DISABLE_OVERLAP
+          Visibility: HIDDEN
+        FieldWells:
+          BarChartAggregatedFieldWells:
+            Category:
+            - DateDimensionField:
+                Column:
+                  ColumnName: usage_date
+                  DataSetIdentifier: documentdb_extended_support_view
+                DateGranularity: MONTH
+                FieldId: 4925848a-2efb-4499-b65f-e7459ffcefb3
+                HierarchyId: 57e018ec-b6c1-412a-a89b-f639207c78de
+            Colors:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: DocumentDB Cost Projection Group By
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: 4d880476-13b2-4c96-af1b-a3407e385e03
+            Values:
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: usage_amount
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: fcd5e36c-9179-4321-b078-aed6d02c34dd
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      NullValueFormatConfiguration:
+                        NullString: 'null'
+        Legend:
+          Title:
+            CustomLabel: <<$DocumentDBCostProjectionGroupBy>>
+          Width: 173px
+        Orientation: VERTICAL
+        SortConfiguration:
+          CategoryItemsLimit:
+            OtherCategories: INCLUDE
+          CategorySort:
+          - FieldSort:
+              Direction: ASC
+              FieldId: 4925848a-2efb-4499-b65f-e7459ffcefb3
+          ColorItemsLimit:
+            OtherCategories: INCLUDE
+          SmallMultiplesLimitConfiguration:
+            OtherCategories: INCLUDE
+        Tooltip:
+          FieldBasedTooltip:
+            AggregationVisibility: HIDDEN
+            TooltipFields:
+            - FieldTooltipItem:
+                FieldId: fcd5e36c-9179-4321-b078-aed6d02c34dd
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: 4925848a-2efb-4499-b65f-e7459ffcefb3
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: 4d880476-13b2-4c96-af1b-a3407e385e03
+                Visibility: VISIBLE
+            TooltipTitleType: PRIMARY_VALUE
+          SelectedTooltipType: DETAILED
+          TooltipVisibility: VISIBLE
+        ValueAxis:
+          AxisOffset: 44px
+          TickLabelOptions:
+            LabelOptions:
+              FontConfiguration:
+                FontSize:
+                  Relative: LARGE
+        ValueLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: usage_amount
+                DataSetIdentifier: documentdb_extended_support_view
+              FieldId: fcd5e36c-9179-4321-b078-aed6d02c34dd
+            CustomLabel: Hours
+          SortIconVisibility: HIDDEN
+      ColumnHierarchies:
+      - DateTimeHierarchy:
+          DrillDownFilters: []
+          HierarchyId: 57e018ec-b6c1-412a-a89b-f639207c78de
+      Subtitle:
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: |-
+            <visual-title>
+              Timeline - Usage by
+              <parameter>${DocumentDBCostProjectionGroupBy}</parameter>
+            </visual-title>
+        Visibility: VISIBLE
+      VisualId: c541870b-9f00-4561-b13c-5c6844a8d685
+  - BarChartVisual:
+      Actions:
+      - ActionOperations:
+        - FilterOperation:
+            SelectedFieldsConfiguration:
+              SelectedFieldOptions: ALL_FIELDS
+            TargetVisualsConfiguration:
+              SameSheetTargetVisualConfiguration:
+                TargetVisualOptions: ALL_VISUALS
+        CustomActionId: 90dc0fe7-68f5-4813-8e75-9c7943ff2024
+        Name: Action 1
+        Status: ENABLED
+        Trigger: DATA_POINT_CLICK
+      ChartConfiguration:
+        BarsArrangement: STACKED
+        CategoryLabelOptions:
+          SortIconVisibility: HIDDEN
+          Visibility: HIDDEN
+        DataLabels:
+          CategoryLabelVisibility: HIDDEN
+          LabelContent: VALUE
+          LabelFontConfiguration:
+            FontSize:
+              Relative: LARGE
+          MeasureLabelVisibility: VISIBLE
+          Overlap: DISABLE_OVERLAP
+          Visibility: HIDDEN
+        FieldWells:
+          BarChartAggregatedFieldWells:
+            Category:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: Account Name and ID
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: 63816229-fbe7-43f8-873c-a687a6dfb462
+            Colors:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: DocumentDB Cost Projection Group By
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: 0551e63d-e8e7-4643-8d3a-8d77b05031a8
+            Values:
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: usage_amount
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: 7f5cebf9-3465-40dd-aa02-73730f0eb574
+                FormatConfiguration:
+                  FormatConfiguration:
+                    NumberDisplayFormatConfiguration:
+                      NullValueFormatConfiguration:
+                        NullString: 'null'
+        Legend:
+          Title:
+            CustomLabel: <<$DocumentDBCostProjectionGroupBy>>
+          Width: 153px
+        Orientation: HORIZONTAL
+        SortConfiguration:
+          CategoryItemsLimit:
+            OtherCategories: INCLUDE
+          CategorySort:
+          - FieldSort:
+              Direction: DESC
+              FieldId: 7f5cebf9-3465-40dd-aa02-73730f0eb574
+          ColorItemsLimit:
+            OtherCategories: INCLUDE
+          SmallMultiplesLimitConfiguration:
+            OtherCategories: INCLUDE
+        Tooltip:
+          FieldBasedTooltip:
+            AggregationVisibility: HIDDEN
+            TooltipFields:
+            - FieldTooltipItem:
+                FieldId: 7f5cebf9-3465-40dd-aa02-73730f0eb574
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: 0551e63d-e8e7-4643-8d3a-8d77b05031a8
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: 63816229-fbe7-43f8-873c-a687a6dfb462
+                Visibility: VISIBLE
+            TooltipTitleType: PRIMARY_VALUE
+          SelectedTooltipType: DETAILED
+          TooltipVisibility: VISIBLE
+        ValueLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: usage_amount
+                DataSetIdentifier: documentdb_extended_support_view
+              FieldId: 7f5cebf9-3465-40dd-aa02-73730f0eb574
+            CustomLabel: Hours
+      ColumnHierarchies: []
+      Subtitle:
+        FormatText:
+          RichText: |-
+            <visual-subtitle>
+              Last 30 days
+              <br/>
+              <br/>
+              Clicking the listed items in this visual will filter other visuals in
+              <br/>
+              this sheet to focus on data for the selected group by dimension
+            </visual-subtitle>
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: |-
+            <visual-title>
+              Hours of Usage by
+              <parameter>${DocumentDBCostProjectionGroupBy}</parameter>
+            </visual-title>
+        Visibility: VISIBLE
+      VisualId: dd63265f-f3c0-4d20-a0c1-203a1c7313d6
+  - BarChartVisual:
+      Actions:
+      - ActionOperations:
+        - FilterOperation:
+            SelectedFieldsConfiguration:
+              SelectedFieldOptions: ALL_FIELDS
+            TargetVisualsConfiguration:
+              SameSheetTargetVisualConfiguration:
+                TargetVisualOptions: ALL_VISUALS
+        CustomActionId: 594c02a1-47fa-47c6-8e1b-dc2b6a2bb809
+        Name: Action 1
+        Status: ENABLED
+        Trigger: DATA_POINT_CLICK
+      ChartConfiguration:
+        BarsArrangement: CLUSTERED
+        CategoryAxis:
+          TickLabelOptions:
+            LabelOptions:
+              FontConfiguration:
+                FontSize:
+                  Absolute: 14px
+                  Relative: LARGE
+        CategoryLabelOptions:
+          AxisLabelOptions:
+          - ApplyTo:
+              Column:
+                ColumnName: engineversion
+                DataSetIdentifier: documentdb_extended_support_view
+              FieldId: 852a381d-88b4-48a8-b99a-0f09092c2497
+            CustomLabel: Engine Version
+        DataLabels:
+          LabelFontConfiguration:
+            FontSize:
+              Absolute: 16px
+              Relative: LARGE
+          Overlap: DISABLE_OVERLAP
+          Position: RIGHT
+          Visibility: VISIBLE
+        FieldWells:
+          BarChartAggregatedFieldWells:
+            Category:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: engineversion
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: 852a381d-88b4-48a8-b99a-0f09092c2497
+            Colors: []
+            Values:
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: Estimated_Monthly_Cost_Year_1_2
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: 47458dfc-9fc3-44ec-9e4c-e8adda2bed45
+                FormatConfiguration:
+                  FormatConfiguration:
+                    CurrencyDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      NegativeValueConfiguration:
+                        DisplayMode: POSITIVE
+                      NullValueFormatConfiguration:
+                        NullString: 'null'
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+                      Symbol: USD
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: Estimated_Monthly_Cost_Year_3
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: c640b9e3-c0b6-4197-99c0-ab725ca7b10a
+                FormatConfiguration:
+                  FormatConfiguration:
+                    CurrencyDisplayFormatConfiguration:
+                      DecimalPlacesConfiguration:
+                        DecimalPlaces: 2
+                      NegativeValueConfiguration:
+                        DisplayMode: POSITIVE
+                      NullValueFormatConfiguration:
+                        NullString: 'null'
+                      SeparatorConfiguration:
+                        DecimalSeparator: DOT
+                        ThousandsSeparator:
+                          Symbol: COMMA
+                          Visibility: VISIBLE
+                      Symbol: USD
+        Legend:
+          Title:
+            CustomLabel: Estimated Costs
+          Visibility: VISIBLE
+          Width: 245px
+        Orientation: HORIZONTAL
+        SortConfiguration:
+          CategoryItemsLimit:
+            OtherCategories: INCLUDE
+          CategorySort:
+          - FieldSort:
+              Direction: DESC
+              FieldId: 47458dfc-9fc3-44ec-9e4c-e8adda2bed45
+          ColorItemsLimit:
+            OtherCategories: INCLUDE
+          SmallMultiplesLimitConfiguration:
+            OtherCategories: INCLUDE
+        Tooltip:
+          FieldBasedTooltip:
+            AggregationVisibility: HIDDEN
+            TooltipFields:
+            - FieldTooltipItem:
+                FieldId: 852a381d-88b4-48a8-b99a-0f09092c2497
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: 47458dfc-9fc3-44ec-9e4c-e8adda2bed45
+                Visibility: VISIBLE
+            - FieldTooltipItem:
+                FieldId: c640b9e3-c0b6-4197-99c0-ab725ca7b10a
+                Visibility: VISIBLE
+            TooltipTitleType: PRIMARY_VALUE
+          SelectedTooltipType: DETAILED
+          TooltipVisibility: VISIBLE
+        ValueAxis:
+          AxisOffset: 170px
+          DataOptions:
+            NumericAxisOptions:
+              Scale:
+                Linear:
+                  StepSize: 50000.0
+          TickLabelOptions:
+            LabelOptions:
+              FontConfiguration:
+                FontSize:
+                  Relative: LARGE
+      ColumnHierarchies: []
+      Subtitle:
+        FormatText:
+          RichText: <visual-subtitle>Based on last 30 days of usage. Click an engine
+            version to filter the other visuals in this sheet</visual-subtitle>
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: <visual-title>Estimated Monthly Costs by Engine Version</visual-title>
+        Visibility: VISIBLE
+      VisualId: 42773c22-859a-4113-a0de-16cb589be7d3
+  - TableVisual:
+      Actions: []
+      ChartConfiguration:
+        FieldOptions:
+          SelectedFieldOptions:
+          - CustomLabel: Payer ID
+            FieldId: 03d739cd-0575-42b2-aff5-53c9a135a412
+          - CustomLabel: Linked Account ID
+            FieldId: b9c65137-ff85-4cf7-b483-42c3ba76b354
+            Width: 129px
+          - CustomLabel: Account Name
+            FieldId: bb4c91a2-8b5c-4156-878c-203e9843e75c
+          - CustomLabel: Instance ID
+            FieldId: ea16749e-9fb5-4a7a-b5df-ceb42fed2240
+          - CustomLabel: Cluster ID
+            FieldId: 0622f312-f2f7-4276-9ea0-4a66f81ecadd
+          - CustomLabel: Region
+            FieldId: 43cb53f9-4724-4b21-a310-97c6c0b20ddd
+          - CustomLabel: Engine Version
+            FieldId: 842f66eb-1fea-4ff0-a23d-e76b567dafcc
+          - CustomLabel: Instance Type
+            FieldId: 8219a95d-4b9e-4276-b729-305b2ee64385
+          - CustomLabel: Start of Extended Support
+            FieldId: b452d750-33e5-4578-b06d-f1db5c82c551
+          - CustomLabel: End of Extended Support
+            FieldId: b469a4c7-ae2a-4759-a955-d68bc2a17862
+          - CustomLabel: Estimated Monthly Cost (Year 1-2)
+            FieldId: fcfcb2b2-e95e-4271-9702-05ba8a90d14b
+          - CustomLabel: Estimated Monthly Cost (Year 3)
+            FieldId: 071cc348-0d9d-4729-b825-a38016ed7c23
+        FieldWells:
+          TableAggregatedFieldWells:
+            GroupBy:
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: payer_account_id
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: 03d739cd-0575-42b2-aff5-53c9a135a412
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: linked_account_id
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: b9c65137-ff85-4cf7-b483-42c3ba76b354
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: account_name
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: bb4c91a2-8b5c-4156-878c-203e9843e75c
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: dbinstanceidentifier
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: ea16749e-9fb5-4a7a-b5df-ceb42fed2240
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: dbclusteridentifier
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: 0622f312-f2f7-4276-9ea0-4a66f81ecadd
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: region_code
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: 43cb53f9-4724-4b21-a310-97c6c0b20ddd
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: engineversion
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: 842f66eb-1fea-4ff0-a23d-e76b567dafcc
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: instance_type
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: 8219a95d-4b9e-4276-b729-305b2ee64385
+            - DateDimensionField:
+                Column:
+                  ColumnName: year_1_start
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: b452d750-33e5-4578-b06d-f1db5c82c551
+            - DateDimensionField:
+                Column:
+                  ColumnName: end_of_extended_support
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: b469a4c7-ae2a-4759-a955-d68bc2a17862
+            Values:
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: ext_sup_year_1_2_price
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: fcfcb2b2-e95e-4271-9702-05ba8a90d14b
+            - NumericalMeasureField:
+                AggregationFunction:
+                  SimpleNumericalAggregation: SUM
+                Column:
+                  ColumnName: ext_sup_year_3_price
+                  DataSetIdentifier: documentdb_extended_support_view
+                FieldId: 071cc348-0d9d-4729-b825-a38016ed7c23
+        SortConfiguration: {}
+        TableOptions:
+          HeaderStyle:
+            Height: 50
+            HorizontalTextAlignment: CENTER
+            TextWrap: WRAP
+      Subtitle:
+        FormatText:
+          RichText: <visual-subtitle>Based on last 30 days of usage</visual-subtitle>
+        Visibility: VISIBLE
+      Title:
+        FormatText:
+          RichText: <visual-title>Extended Support Estimated Cost Breakdown</visual-title>
+        Visibility: VISIBLE
+      VisualId: b21c1a5e-2c14-4b26-ba0f-6394516a35e7
+- ContentType: INTERACTIVE
+  Layouts:
+  - Configuration:
+      GridLayout:
+        CanvasSizeOptions:
+          ScreenCanvasSizeOptions:
+            OptimizedViewPortWidth: 1600px
+            ResizeOption: FIXED
+        Elements:
         - ColumnIndex: 0
           ColumnSpan: 36
           ElementId: 95120cae-df6f-4a88-a44e-37b0e5265e84
@@ -7708,11 +9680,15 @@ Sheets:
       center\">\n    <inline color=\"#61d1d6\">\n      <a href=\"https://docs.aws.amazon.com/guidance/latest/cloud-intelligence-dashboards/extended-support.html\"\
       \ target=\"_blank\">\n        <b>\n          <u>Extended Support Cost Projection</u>\n\
       \        </b>\n      </a>\n    </inline>\n  </block>\n  <br/>\n  <block align=\"\
-      center\">\n    <b>v5.3.2</b>\n  </block>\n  <br/>\n  <block align=\"right\"\
-      />\n  <br/>\n  <block align=\"center\"/>\n  <br/>\n  <block align=\"center\"\
-      />\n  <br/>\n  <block align=\"right\">Built by: Julio Chaves, Yuriy Prykhodko,\
-      \ Iakov Gan, Eric Christensen, Sumit Agarwal</block>\n  <br/>\n  <block align=\"\
-      right\">\n    Learn more\n    <a href=\"https://wellarchitectedlabs.com/cost/200_labs/200_cloud_intelligence/\"\
+      center\">\n    <b>v5.4.0</b>\n  </block>\n  <br/>\n  <block align=\"center\"\
+      >Covers Amazon RDS, Amazon EKS, Amazon OpenSearch Service, Amazon ElastiCache\
+      \ and Amazon DocumentDB.</block>\n  <br/>\n  <block align=\"center\">Amazon\
+      \ DocumentDB needs the CID Data Collection Inventory module with Amazon DocumentDB\
+      \ instances (table inventory_docdb_instances_data). Year 1 of Amazon DocumentDB\
+      \ 3.6 Extended Support starts on July 1, 2026, the start of billing.</block>\n\
+      \  <br/>\n  <block align=\"center\"/>\n  <br/>\n  <block align=\"right\">Built\
+      \ by: Julio Chaves, Yuriy Prykhodko, Iakov Gan, Eric Christensen, Sumit Agarwal</block>\n\
+      \  <br/>\n  <block align=\"right\">\n    Learn more\n    <a href=\"https://wellarchitectedlabs.com/cost/200_labs/200_cloud_intelligence/\"\
       \ target=\"_blank\">\_</a>\n    about AWS Cloud Intelligence Dashboards (CID)\
       \ on\n    <inline color=\"#61d1d6\">\n      <a href=\"https://wellarchitectedlabs.com/cost/200_labs/200_cloud_intelligence/\"\
       \ target=\"_blank\">\n        <u>AWS Well-Architected Labs</u>\n      </a>\n\
