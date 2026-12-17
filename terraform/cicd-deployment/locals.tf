@@ -208,11 +208,52 @@ locals {
       dashboard_id = "cora"
       dataset_name = "cora_view"
     }
+    msih = {
+      enabled      = var.dashboards.msih == "yes"
+      stack_name   = "Media-Services-Insights-Dashboard"
+      template_url = local.template_urls.cid_plugin
+      capabilities = local.common_capabilities
+      parameters   = { DashboardId = "media-services-insights" }
+      timeouts     = local.default_timeouts
+      tags = merge(local.common_tags, {
+        DashboardType = "Additional"
+        DashboardId   = "media-services-insights"
+      })
+      dashboard_id = "media-services-insights"
+      dataset_name = "msih_view"
+    }
+    pca = {
+      enabled      = var.dashboards.pca == "yes"
+      stack_name   = "Pricing-Change-Analysis-Dashboard"
+      template_url = local.template_urls.cid_plugin
+      capabilities = local.common_capabilities
+      parameters   = { DashboardId = "pricing-change-analysis" }
+      timeouts     = local.default_timeouts
+      tags = merge(local.common_tags, {
+        DashboardType = "Additional"
+        DashboardId   = "pricing-change-analysis"
+      })
+      dashboard_id = "pricing-change-analysis"
+      dataset_name = "pricing_changes"
+    }
   }
 
   enabled_additional_dashboards = {
     for k, v in local.additional_dashboards : k => v if v.enabled
   }
+
+  # Pricing Change Analysis on CUR 2.0 needs cid 4.4.20 (#1572: the CUR proxy is extended without
+  # a terminal; the Lambda layer version follows cid_cfn_version). The dashboards validation in
+  # user-config.tf fails the plan when pca = "yes" and pca_supported is false; keep its error
+  # message in sync with pca_min_cid_version.
+  # The global_values validation guarantees X.Y.Z or "" (which breaks the template URLs anyway).
+  # A conditional rather than || keeps "" from indexing the empty parts list.
+  pca_min_cid_version   = [4, 4, 20]
+  cid_cfn_version_parts = [for p in split(".", var.global_values.cid_cfn_version) : tonumber(p) if p != ""]
+
+  pca_supported = length(local.cid_cfn_version_parts) != 3 ? true : (
+    local.cid_cfn_version_parts[0] * 1000000 + local.cid_cfn_version_parts[1] * 1000 + local.cid_cfn_version_parts[2]
+  ) >= (local.pca_min_cid_version[0] * 1000000 + local.pca_min_cid_version[1] * 1000 + local.pca_min_cid_version[2])
 
   # Common tags for all resources
   common_tags = {

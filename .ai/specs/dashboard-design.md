@@ -19,6 +19,10 @@ How to lay out, label and wire the visuals of a dashboard, and how to author the
 - KPI rows: equal-size tiles, two short rows rather than one tall block. Keep one health KPI (for example error rate) on the summary tab and the details on a health tab.
 - Don't show the same breakdown twice (for example a pie and a bar of one dimension). Keep the more informative one.
 - A control that drives several visuals (group-by, metric switch) goes directly under the KPIs, to the left, spanning the rows it controls.
+- **Keep the tab count down.** Aim for about 10 tabs at most and 8–12 visuals on the summary tab. Show each KPI on one tab only (the summary may repeat a headline KPI once). Merge tabs that answer the same question (for example "copy jobs" and "DR readiness", or "resource protection" and "remediation").
+- **Account coverage.** Every data tab has an Account filter control and at least one breakdown by account (a ranked bar or a pivot), including cost tabs. Detail tables show the account as `name : id` (section 4).
+- **Cost scope.** A cost tab covers every CUR product code that bills for the feature in scope, not one family of it (for example, backup cost includes the `AWSBackup` charges, not only database backup storage). Say in the subtitle what is included.
+- **Empty states.** When a tab's data is often absent (for example, no restore jobs or no restore testing), add a text box that says why the tab can be empty and how to enable the data, instead of leaving a page of "No data" visuals.
 
 ## 3. Interactions
 
@@ -41,11 +45,14 @@ How to lay out, label and wire the visuals of a dashboard, and how to author the
 - **Heat maps and calendars**: colour by the main measure, put the second measure in the tooltip.
 - **Account display**: use a calculated field that shows `name : id` and falls back to the id. Names come from `account_map` (see `dashboard-standards.md`), which can be NULL for accounts it doesn't know, so never group or filter on the name column alone.
 - **Legends and titles**: put legends at the bottom or hide them when labels already carry the names. Give a legend enough width so series names are readable.
+- **No free-text messages as dimensions.** API status and error messages often contain resource IDs (for example "The instance i-… is not available"), so a chart splits into one slice per resource and IDs end up in summary visuals. Group by the message category or a cleaned calculated field (strip IDs with `replace`/`split`), and show the raw message only in detail tables.
+- **Text colours come from the theme.** Don't hardcode text colours in text boxes, rich text or narratives: a colour readable on one theme can be unreadable on another (for example, purple on the dark theme measured 1.74:1). Check contrast on every theme the dashboard supports.
 
 ## 5. QuickSight definition pitfalls
 
 - **Calculated fields**: the string lower-case function is `toLower`; `split(expr, delimiter, position)` is 1-based; use `ifelse` with `OR`/`AND`; a calculated field may reference another one; an aggregated calculated field is used as a measure with a `Column` and no `AggregationFunction`.
 - **Cloned visuals**: give every clone new `VisualId`, `FieldId`s and `CustomActionId`s. Remove tooltip, drill or sort settings that reference field IDs of the original, or the update fails with "Field ID referred in the tooltip is invalid".
+- **Cloned sheets**: besides new IDs, give the clone its own parameters and filter groups scoped to its own sheet and dataset, and search its titles, subtitles, text boxes and calculated-field labels for the source sheet's service or feature names.
 - **Percent format** nests as `FormatConfiguration: { FormatConfiguration: { PercentageDisplayFormatConfiguration: … } }`; number scale is `NumberDisplayFormatConfiguration`.
 - **Conflicting settings**: a category filter can define only one of `CategoryValue`, `ParameterName` or `SelectAllOptions`; a filter scoped to several sheets needs `DefaultFilterControlConfiguration`.
 - **Edit definitions programmatically**: load the YAML, change the structure, dump it, and verify a no-op round trip first. Keep a view stored as a literal block (`data: |-`) so the SQL stays reviewable in a diff.
@@ -61,6 +68,8 @@ How to lay out, label and wire the visuals of a dashboard, and how to author the
 
 - [ ] View is a flat select; logic lives in calculated fields (section 1).
 - [ ] Tabs answer one question each; summary → detail; every tab ends with a request-level detail table (section 2).
+- [ ] About 10 tabs at most, no KPI repeated across tabs; every data tab has an Account filter and a breakdown by account; tabs that are often empty explain why (section 2).
+- [ ] No free-text messages as chart dimensions; no hardcoded text colours (section 4).
 - [ ] Click filters on the non-date dimension of every chart; filters have titles and keep NULL rows (section 3).
 - [ ] Group By and metric parameters use the standard pattern and show their value in the titles (section 3).
 - [ ] Measures are summed, auto-scaled; outcome colours are consistent; donuts, stacked bars and tables follow section 4.

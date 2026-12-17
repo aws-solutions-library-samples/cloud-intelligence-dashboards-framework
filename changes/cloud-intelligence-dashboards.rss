@@ -5,24 +5,24 @@
     <link>https://docs.aws.amazon.com/guidance/latest/cloud-intelligence-dashboards/</link>
     <atom:link href="https://cid.workshops.aws.dev/feed/cloud-intelligence-dashboards.rss" rel="self" type="application/rss+xml"/>
     <description>The Cloud Intelligence Dashboards is an open-source framework, lovingly cultivated and maintained by a group of customer-obsessed AWSers, that gives customers the power to get high-level and granular insight into their cost and usage data. Supported by the Well-Architected framework, the dashboards can be deployed by any customer using a CloudFormation template or a command-line tool in their environment in under 30 minutes. These dashboards help you to drive financial accountability, optimize cost, track usage goals, implement best-practices for governance, and achieve operational excellence across all your organization.</description>
-    <lastBuildDate>Tue, 08 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 12:00:00 GMT</lastBuildDate>
     <language>en-us</language>
     <item>
       <title>[New Dashboard] Ops Agent Spaces, Insights &amp; Statistics (OASIS) v1.0.0</title>
       <link>
         https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-oasis.md#oasis-dashboard---v100
       </link>
-      <pubDate>Tue, 08 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
       <category><![CDATA[New Dashboard]]></category>
       <guid isPermaLink="false">37600205-1d98-4fee-b722-f7635df16305</guid>
       <description>Ops Agent Spaces, Insights &amp; Statistics (OASIS) v1.0.0 - Initial Release</description>
       <content:encoded><![CDATA[
 <div>
   <p>
-    The <strong>OASIS (Ops Agent Spaces, Insights &amp; Statistics) Dashboard</strong> shows how AWS Ops Agent is used across your accounts and Regions: the agent runs it carried out, the investigations it handled and what they produced, and how your teams work with the agent through chat.
+    The <strong>OASIS (Ops Agent Spaces, Insights &amp; Statistics) Dashboard</strong> gives a single pane of glass for AWS Ops Agent usage across one or many AWS organizations, their accounts, and Regions: the agent runs it carried out, the investigations it handled and what they produced, and how your teams work with the agent through chat.
   </p>
   <p>
-    <strong>Important:</strong> Requires CID Data Collection with the AWS Ops Agent module enabled (<code>IncludeOpsAgentModule</code>).
+    <strong>Important:</strong> Requires CID Data Collection v3.14.13 or later with the AWS Ops Agent module enabled (<code>IncludeOpsAgentModule</code>).
   </p>
   <h3>Key Features:</h3>
   <ul>
@@ -30,8 +30,196 @@
     <li><strong>Investigations:</strong> Investigations handled, root causes identified, time to first finding and to conclusion, how investigations start, and a flow chart between two dimensions of your choice.</li>
     <li><strong>Next actions:</strong> Gaps recorded by the agent grouped by the action you can take, resources that appear most often across investigations, mitigations proposed by the agent, and the reasoning trail of each investigation.</li>
     <li><strong>Chats:</strong> Chats started, intent, conversation depth, time of day, tools, AWS services, skills and custom agents used, and actions taken from chat.</li>
+    <li><strong>Ask with AWS Quick:</strong> ask the AWS Quick chat agent about the OASIS datasets in plain language.</li>
   </ul>
   <p>Deploy with <code>cid-cmd deploy --dashboard-id ops-agent-spaces-insights-statistics</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Extended Support Cost Projection v5.4.0</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-extended-support-cost-projection.md#extended-support-cost-projection---v540
+      </link>
+      <pubDate>Thu, 10 Dec 2026 18:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">d9d8a251-ab46-448a-b82c-9ec99e65bf34</guid>
+      <description>Extended Support Cost Projection v5.4.0 - new Amazon DocumentDB sheet</description>
+      <content:encoded><![CDATA[
+<div>
+  <strong>Important:</strong> This version adds a new view and dataset. Run the update with <code>--force --recursive</code>. The Amazon DocumentDB sheet needs the CID Data Collection Inventory module with Amazon DocumentDB instances (<code>inventory_docdb_instances_data</code>), so update Data Collection to the latest version first.
+  <ul>
+    <li><strong>DocumentDB Extended Support (Cost Projection):</strong> New sheet for Amazon DocumentDB 3.6 instance-based clusters, with the estimated monthly cost for years 1-2 (80% of the standard (not I/O-Optimized) On-Demand instance rate) and year 3 (160%), usage by account or engine version, and a per-instance cost breakdown. Year 1 starts on 2026-07-01, when Extended Support billing started.</li>
+    <li><strong>About:</strong> Lists the covered services and the Data Collection prerequisite for Amazon DocumentDB.</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id extended-support-cost-projection --force --recursive</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Extended Support Cost Projection v5.3.2</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-extended-support-cost-projection.md#extended-support-cost-projection---v532
+      </link>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">e4261cff-bc0e-4d8f-b0bc-0aa1ffa21533</guid>
+      <description>Extended Support Cost Projection v5.3.2 - EKS 1.36 and 1.37 added to the release calendar</description>
+      <content:encoded><![CDATA[
+<div>
+  <strong>Important:</strong> This version updates the EKS extended support view. Run the update with <code>--force --recursive</code> to pick up the changes.
+  <ul>
+    <li><strong>EKS:</strong> Added Kubernetes versions 1.36 and 1.37 to the EKS release calendar, so clusters on these versions now appear with their projected extended support cost.</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id extended-support-cost-projection --force --recursive</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] CUDOS Dashboard v5.10.1</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-cudos.md#cudos---5101
+      </link>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">fd0c353c-7035-4420-bb66-f2355c8c9321</guid>
+      <description>CUDOS Dashboard v5.10.1 - removed leftover filters that caused dashboard errors</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Executive: RI/SP Summary, Compute, Amazon S3:</strong> Removed 7 filters that pointed to deleted datasets, columns or a deleted parameter. They had no effect, but every deploy reported them as dashboard errors (<a href="https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/issues/1558">#1558</a>).</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id cudos-v5</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Amazon Connect Dashboard v1.1.2</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-amazon-connect.md#amazon-connect-dashboard---v112
+      </link>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">47324122-94c8-4d80-aa7e-de9ab5d27622</guid>
+      <description>Amazon Connect Dashboard v1.1.2 - removed leftover references to deleted datasets, columns and parameters</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Daily Usage, Call Details, Telecom:</strong> Removed 6 filters that pointed to a deleted dataset. They had no effect, but every deploy reported them as dashboard errors.</li>
+    <li><strong>Contact Search:</strong> The Region control now lists its values from <code>summary_view.region</code>, like the Region control on the other sheets. It pointed to a deleted dataset.</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id amazon-connect</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] AWS Budgets Dashboard v0.1.4</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-aws-budgets.md#aws-budgets-dashboard-v014
+      </link>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">973a9532-da3f-496f-a02f-16e35d0f1ca9</guid>
+      <description>AWS Budgets Dashboard v0.1.4 - removed leftover references to deleted datasets, columns and parameters</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Budget Summary:</strong> Removed a tooltip field that pointed to a deleted column.</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id aws-budgets</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Amazon End User Computing (EUC) Dashboard v1.2.1</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-euc.md#euc-dashboard---v121
+      </link>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">1c0489fc-2aa2-43bf-b019-5477b655154d</guid>
+      <description>Amazon End User Computing (EUC) Dashboard v1.2.1 - removed leftover references to deleted datasets, columns and parameters</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li>Removed 16 filters that pointed to deleted datasets or columns, on the WorkSpaces Desktop Usage, WorkSpaces Desktops Metrics, WorkSpaces Applications Summary and EUC Cost Optimization sheets. They had no effect, but every deploy reported them as dashboard errors.</li>
+    <li><strong>WorkSpaces Applications Summary:</strong> Removed a tooltip field that pointed to a deleted column.</li>
+    <li>The RegionSelect parameter no longer takes a per-user default from a deleted dataset.</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id euc</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Extended Support Cost Projection v5.3.1</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-extended-support-cost-projection.md#extended-support-cost-projection---v531
+      </link>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">72346f74-83a1-47c9-9b03-3efee863e7d9</guid>
+      <description>Extended Support Cost Projection v5.3.1 - removed leftover references to deleted datasets, columns and parameters</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>EKS, OpenSearch and ElastiCache Extended Support (Cost Projection):</strong> Removed a date range filter bound to a deleted parameter. It had no effect, but every deploy reported it as a dashboard error.</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id extended-support-cost-projection</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Health Events Dashboard v3.1.1</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-hed.md#v311-december-2026
+      </link>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">818001f5-0647-4591-b537-88cae52824aa</guid>
+      <description>Health Events Dashboard v3.1.1 - removed leftover references to deleted datasets, columns and parameters</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Main:</strong> Removed an affected entity filter bound to a deleted parameter. It had no effect, but every deploy reported it as a dashboard error.</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id health-events-dashboard</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] KPI Dashboard v2.2.2</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-kpi.md#kpi---222
+      </link>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">b6efccf1-9d74-42c9-8b11-4e461a82351b</guid>
+      <description>KPI Dashboard v2.2.2 - removed leftover references to deleted datasets, columns and parameters</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>S3, RDS, Other Graviton:</strong> The Account ID control now filters the 5 visuals that read <code>kpi_instance_all</code>. Their account filters pointed to a deleted column and had no effect (<a href="https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/issues/1557">#1557</a>).</li>
+    <li><strong>EBS:</strong> Removed 4 Account Name filters that pointed to a deleted column.</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id kpi_dashboard</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] TAO Dashboard v4.0.2</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-tao.md#tao-dashboard-v402
+      </link>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">5dcc02f3-23e8-4d67-a523-9d248d919424</guid>
+      <description>TAO Dashboard v4.0.2 - removed leftover references to deleted datasets, columns and parameters</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Security:</strong> Removed a tooltip field that pointed to a deleted column.</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id ta-organizational-view</code>.</p>
 </div>
       ]]></content:encoded>
     </item>
