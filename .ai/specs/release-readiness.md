@@ -77,6 +77,18 @@ You can run a spell checker (for example `codespell`) over the extracted strings
    - `SheetId`, `VisualId`, `FilterGroupId`, `FilterId`, `ParameterControlId`, `FilterControlId`
    - `ParameterDeclarations` names
    - `CalculatedFields` name per `DataSetIdentifier`. The same name in different datasets is expected and should have the same expression unless the difference is intentional.
+4. When the definition diff is too large to read (an export re-serializes the whole file), compare the parsed base and head instead of the text: sheets that weren't meant to change are identical, and nothing was removed or modified in `CalculatedFields` (keyed by dataset and name), `FilterGroups`, `ParameterDeclarations` or `ColumnConfigurations`. Filter groups scoped to a new sheet should use that sheet's datasets only.
+   ```python
+   import yaml, sys
+   b, h = (yaml.safe_load(open(f)) for f in sys.argv[1:3])   # base.yaml head.yaml
+   bs = {s['SheetId']: s for s in b['Sheets']}
+   for s in h['Sheets']:
+       print(s['Name'], 'NEW' if s['SheetId'] not in bs else 'same' if bs[s['SheetId']] == s else 'CHANGED')
+   key = lambda x: (x.get('DataSetIdentifier'), x.get('Name') or x.get('FilterGroupId') or str(x))
+   for sec in ('CalculatedFields', 'FilterGroups', 'ParameterDeclarations', 'ColumnConfigurations'):
+       bm, hm = ({key(x): x for x in d.get(sec, [])} for d in (b, h))
+       print(sec, 'removed', [k for k in bm if k not in hm], 'changed', [k for k in bm if k in hm and bm[k] != hm[k]])
+   ```
 
 ## 4. Versions match
 
@@ -106,9 +118,10 @@ Also confirm the dev export didn't leak into the resource file: `dashboardId`, `
   - `<guid isPermaLink="false">`: a new UUID (`python3 -c "import uuid; print(uuid.uuid4())"`), never a copy of an earlier one.
   - `<description>`, and `<content:encoded>` with a `<ul>` that matches the changelog bullets.
 - Update `<lastBuildDate>` in the channel to the new item's date.
-- Check that the feed is still valid XML:
+- Set `<pubDate>` and `<lastBuildDate>` to the release day. If the PR waits for review, update them before merging.
+- Check that the feed is still valid XML and that no GUID is repeated:
   ```bash
-  python3 -c "import xml.etree.ElementTree as E; E.parse('changes/cloud-intelligence-dashboards.rss'); print('ok')"
+  python3 -c "import xml.etree.ElementTree as E, collections as C; g=C.Counter(i.findtext('guid') for i in E.parse('changes/cloud-intelligence-dashboards.rss').iter('item')); print('duplicate GUIDs:', [k for k,v in g.items() if v>1] or 'none')"
   ```
 
 ## 6. Checklist
@@ -120,4 +133,5 @@ Also confirm the dev export didn't leak into the resource file: `dashboardId`, `
 - [ ] Version is identical in the resource file, the first `vX.Y.Z` in the definition text, the changelog heading and the RSS title.
 - [ ] The resource file has release `dashboardId`, `name` and `file` (no dev values).
 - [ ] Changelog entry added at the top, with **Important:** notes where needed.
-- [ ] RSS item added first, with a new GUID, correct anchor link and date. `lastBuildDate` updated. XML parses.
+- [ ] Large definition diffs compared structurally: unchanged sheets identical, nothing removed (section 3).
+- [ ] RSS item added first, with a new GUID, correct anchor link and the release date. `lastBuildDate` updated. XML parses, no duplicate GUIDs.

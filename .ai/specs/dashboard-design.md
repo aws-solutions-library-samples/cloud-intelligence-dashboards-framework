@@ -52,6 +52,7 @@ How to lay out, label and wire the visuals of a dashboard, and how to author the
 
 - **Calculated fields**: the string lower-case function is `toLower`; `split(expr, delimiter, position)` is 1-based; use `ifelse` with `OR`/`AND`; a calculated field may reference another one; an aggregated calculated field is used as a measure with a `Column` and no `AggregationFunction`.
 - **Cloned visuals**: give every clone new `VisualId`, `FieldId`s and `CustomActionId`s. Remove tooltip, drill or sort settings that reference field IDs of the original, or the update fails with "Field ID referred in the tooltip is invalid".
+- **Cloned sheets**: besides new IDs, give the clone its own parameters and filter groups scoped to its own sheet and dataset, and search its titles, subtitles, text boxes and calculated-field labels for the source sheet's service or feature names.
 - **Percent format** nests as `FormatConfiguration: { FormatConfiguration: { PercentageDisplayFormatConfiguration: … } }`; number scale is `NumberDisplayFormatConfiguration`.
 - **Conflicting settings**: a category filter can define only one of `CategoryValue`, `ParameterName` or `SelectAllOptions`; a filter scoped to several sheets needs `DefaultFilterControlConfiguration`.
 - **Edit definitions programmatically**: load the YAML, change the structure, dump it, and verify a no-op round trip first. Keep a view stored as a literal block (`data: |-`) so the SQL stays reviewable in a diff.

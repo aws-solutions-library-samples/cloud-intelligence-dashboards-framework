@@ -126,6 +126,7 @@ views:
 
 - If a view also reads tables from other modules (for example Reference or a service module), check those too, and name the module to enable in the `error` message. Otherwise customers get a raw `TABLE_NOT_FOUND` instead of an actionable message.
 - Data Collection table schemas: keep variable or nested fields as `string` and parse them in the view with `json_parse` / `CAST(... AS ARRAY(ROW(...)))` / `UNNEST`. Guard against empty values (`taglist IS NULL OR taglist = '[]'`) before parsing.
+- **A new Data Collection table is a hard prerequisite for the whole dashboard.** `cid-cmd update --force --recursive` rebuilds every view, so a missing table stops the update for all sheets, not only the one that reads it. Release the Data Collection change first, say so in the PR, and word the changelog as "update Data Collection to the latest version" rather than naming a release that doesn't exist yet.
 
 ---
 
@@ -135,6 +136,7 @@ views:
 - Prefer columns that are stable across CUR versions and pricing models. For amortized cost, follow the existing CID formula (`SavingsPlanCoveredUsage` → `savings_plan_savings_plan_effective_cost`, `DiscountedUsage` → `reservation_effective_cost`, otherwise `line_item_unblended_cost`).
 - Recommendation logic must be driven by the computed dollar impact, not by a rule-of-thumb percentage alone. Show the percentage as context. For example, Aurora I/O-Optimized is recommended when `io − 0.3 × compute − 1.25 × storage > 0`, not when I/O is above 25% of spend (the AWS [CUR query](https://github.com/awslabs/aws-well-architected-labs/blob/master/static/Cost/300_CUR_Queries/Code/Cost_Optimization/aurora_io_optimized.sql) and analyzer use the same rule).
 - Exclude items a recommendation doesn't apply to (for example, resources already in the recommended configuration) and return `NULL` savings for them rather than a negative number.
+- **Check cost estimates against the Price List, not the pricing page summary.** For any projected or "what if" charge, confirm the billing unit and rate with the Price List API (`aws pricing get-products`) for at least two regions and two sizes. List every usage type the view's `LIKE` filters match (storage-optimized, Multi-AZ, credits, serverless variants) and check each one is priced correctly: variants often carry a markup the formula shouldn't apply. Note the ratio and the SKU or usage type it was checked against in a SQL comment.
 - "Total savings" KPIs must aggregate only positive savings, for example with a calculated field `ifelse({estimated_savings} > 0, {estimated_savings}, 0)`. Summing raw estimates lets items that aren't recommended reduce the total.
 - Prefer a resource's own attribute over one derived from another table when both exist (for example, an instance's `dbclusteridentifier` over the cluster's member list), with `COALESCE` as the fallback. Derived values depend on which table was collected last.
 - Avoid `INNER JOIN` between fact data and enrichment or lookup data unless dropping unmatched rows is intended. Use `LEFT JOIN`.
@@ -172,6 +174,8 @@ views:
 - [ ] **No unintended `INNER JOIN`s** that drop fact rows (section 5).
 - [ ] **CUR views** filter `billing_period` to the period shown (section 5).
 - [ ] **Dataset joins** don't multiply rows: the right side is unique on the join key, or aggregated to it in a view (section 6).
+- [ ] **Cost estimates** checked against Price List SKUs, including every usage-type variant the filters match (section 5).
+- [ ] **New Data Collection tables** are released before the dashboard, and the changelog says so (section 4).
 - [ ] **Recommendations and savings**: labels driven by computed savings, non-applicable items excluded, savings KPIs sum only positive values (section 5).
 - [ ] **Metadata**: `category`, a `version` that matches the About text and is bumped for this change, catalog entry, up-to-date changelog (section 7).
 - [ ] **Deployed and tested** with `cid-cmd deploy --resources <file>`, then `cid-cmd update --resources <file> --force --recursive` (`--recursive` is an `update` option; `deploy` rejects it). `deploy` on an existing dashboard updates only datasets and keeps existing views. After `update`, confirm the views in Athena match the branch (`SHOW CREATE VIEW`, or the view's update time in Glue), because an existing view isn't always recreated. Confirm every view returns data and every dataset ingests into SPICE. If the dashboard reads Data Collection tables whose types changed, re-run their crawlers first; old partitions cause `HIVE_PARTITION_SCHEMA_MISMATCH` until re-crawled.
