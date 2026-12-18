@@ -37,6 +37,9 @@ cid-cmd deploy
 ```
 
 
+#### Cross-account deployment (hub-and-spoke)
+To run QuickSight in one account and keep Athena, Glue and the data in another account (for example the Data Collection account), add `--athena-profile` with an AWS profile for a role in the data account and `--quicksight-datasource-id` with an Athena DataSource that uses `ConsumerAccountRoleArn`. CLI only. See [Cross-account (hub-and-spoke)](docs/cid-cmd.md#cross-account-hub-and-spoke) for the required roles, checks and limitations.
+
 #### Update existing Dashboards
 Update only Dashboard
 ```bash
