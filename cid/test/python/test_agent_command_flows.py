@@ -1895,3 +1895,52 @@ class TestDeployedAgentIdsEnumeration:
     def test_list_agents_failure_yields_empty_set(self):
         cid_obj = self._make_cid_with_pages(RuntimeError('AccessDenied'))
         assert cid_obj._deployed_agent_ids() == set()
+
+
+class TestFindDeployedDatasetArn:
+    """_find_deployed_dataset_arn: ID lookups first; the name fallback only accepts datasets
+    used by a deployed CID dashboard, so an unrelated same-name dataset is never linked."""
+
+    @staticmethod
+    def _dataset(dataset_id, name):
+        from cid.helpers import Dataset
+        dataset = MagicMock(spec=Dataset)
+        dataset.id, dataset.name, dataset.arn = dataset_id, name, f'arn:dataset/{dataset_id}'
+        return dataset
+
+    def _make_cid(self, datasets, dashboard_dataset_ids=(), catalog_id='terms-catalog-id'):
+        cid_obj = Cid.__new__(Cid)
+        cid_obj.__dict__.clear()
+        cid_obj.resources = {'datasets': {'terms': {'data': {'DataSetId': catalog_id}}}}
+        qs = MagicMock(name='qs')
+        qs.datasets = {dataset.id: dataset for dataset in datasets}
+        dashboard = MagicMock(name='dashboard')
+        dashboard.get_dataset_ids.return_value = list(dashboard_dataset_ids)
+        qs.dashboards = {'aws-marketplace': dashboard}
+        cid_obj.__dict__['qs'] = qs
+        return cid_obj
+
+    def test_catalog_id_match_wins_without_dashboard_discovery(self):
+        cid_obj = self._make_cid([self._dataset('terms-catalog-id', 'terms')])
+        assert cid_obj._find_deployed_dataset_arn('terms') == 'arn:dataset/terms-catalog-id'
+        cid_obj.qs.dashboards['aws-marketplace'].get_dataset_ids.assert_not_called()
+
+    def test_name_match_used_by_cid_dashboard_is_linked(self):
+        cid_obj = self._make_cid([self._dataset('other-id', 'terms')], dashboard_dataset_ids=['other-id'])
+        assert cid_obj._find_deployed_dataset_arn('terms') == 'arn:dataset/other-id'
+
+    def test_name_match_not_used_by_cid_dashboard_is_not_linked(self):
+        cid_obj = self._make_cid([self._dataset('customer-hr-terms', 'terms')],
+                                 dashboard_dataset_ids=['something-else'])
+        assert cid_obj._find_deployed_dataset_arn('terms') is None
+
+    def test_picks_cid_dataset_among_same_name_datasets(self):
+        cid_obj = self._make_cid([self._dataset('customer-hr-terms', 'terms'), self._dataset('spg-terms', 'terms')],
+                                 dashboard_dataset_ids=['spg-terms'])
+        assert cid_obj._find_deployed_dataset_arn('terms') == 'arn:dataset/spg-terms'
+
+    def test_dashboard_dataset_ids_computed_once(self):
+        cid_obj = self._make_cid([self._dataset('other-id', 'terms')], dashboard_dataset_ids=['other-id'])
+        cid_obj._find_deployed_dataset_arn('terms')
+        cid_obj._find_deployed_dataset_arn('terms')
+        cid_obj.qs.dashboards['aws-marketplace'].get_dataset_ids.assert_called_once()
