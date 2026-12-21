@@ -819,10 +819,27 @@ class AgentCommands():
         for candidate_id in (catalog_dataset_id, dataset_key):
             if candidate_id and candidate_id in datasets:
                 return datasets[candidate_id].arn
-        for dataset in datasets.values():
-            if isinstance(dataset, Dataset) and dataset.name == dataset_key:
+        # Name fallback covers datasets deployed under a non-catalog DataSetId. It only accepts
+        # datasets used by a deployed CID dashboard, so an unrelated customer dataset that happens
+        # to share a generic name (e.g. "terms") is never linked to an agent Space.
+        name_matches = [dataset for dataset in datasets.values()
+                        if isinstance(dataset, Dataset) and dataset.name == dataset_key]
+        for dataset in name_matches:
+            if dataset.id in self._cid_dashboard_dataset_ids:
                 return dataset.arn
+        if name_matches:
+            logger.info(f'Dataset "{dataset_key}" found by name only and is not used by any deployed '
+                        f'CID dashboard: not linking {[dataset.id for dataset in name_matches]}')
         return None
+
+    @cached_property
+    def _cid_dashboard_dataset_ids(self) -> set:
+        """DataSetIds used by deployed CID dashboards (read-only DescribeDashboard, computed once)."""
+        return {
+            dataset_id
+            for dashboard in (self.qs.dashboards or {}).values()
+            for dataset_id in dashboard.get_dataset_ids()
+        }
 
     def _agent_is_cid_managed(self, agent: dict) -> bool:
         """Dual-mechanism CID_Managed provenance detection for an Agent."""
