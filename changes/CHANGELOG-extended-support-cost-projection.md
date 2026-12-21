@@ -1,5 +1,76 @@
 # What's new in Extended Support Cost Projection
 
+## Extended Support Cost Projection - v5.4.0
+
+**Important:** This version adds a new view (`documentdb_extended_support_view`) and a new dataset. A forced and recursive update is required to create them.
+
+The new Amazon DocumentDB sheet needs the Inventory module of CID Data Collection with Amazon DocumentDB instances (table `inventory_docdb_instances_data`). Update your Data Collection stack to the latest version before you update this dashboard; otherwise the update stops with a prerequisites error.
+
+If you have modified the Extended Support Cost Projection dashboard visuals, these changes will be overridden when the dashboard is updated. Consider backing-up the existing dashboard by creating an analysis from it if you want to keep a reference to customised visuals so you can re-apply them after the update takes place.
+
+To update run these commands in your CloudShell (recommended) or other terminal:
+
+```
+python3 -m ensurepip --upgrade
+pip3 install --upgrade cid-cmd
+cid-cmd update --dashboard-id extended-support-cost-projection --force --recursive
+```
+
+* **DocumentDB Extended Support (Cost Projection)**: New sheet for Amazon DocumentDB 3.6 instance-based clusters. It shows the instances in Extended Support, the estimated monthly cost for years 1-2 (80% of the standard (not I/O-Optimized) On-Demand instance rate) and year 3 (160%), usage by account or engine version, and a per-instance cost breakdown with the cluster ID. Year 1 starts on 2026-07-01, when Extended Support billing started (enrollment started on 2026-03-31); year 3 starts on 2028-03-31 and Extended Support ends on 2029-03-30.
+* **About**: Lists the covered services and the Data Collection prerequisite for Amazon DocumentDB.
+
+## Extended Support Cost Projection - v5.3.2
+
+**Important:** This version updates the EKS extended support view. A forced and recursive update is required to pick up the changes.
+
+If you have modified the Extended Support Cost Projection dashboard visuals, these changes will be overridden when the dashboard is updated. Consider backing-up the existing dashboard by creating an analysis from it if you want to keep a reference to customised visuals so you can re-apply them after the update takes place.
+
+To update run these commands in your CloudShell (recommended) or other terminal:
+
+```
+python3 -m ensurepip --upgrade
+pip3 install --upgrade cid-cmd
+cid-cmd update --dashboard-id extended-support-cost-projection --force --recursive
+```
+
+* **EKS**: Added Kubernetes versions 1.36 (extended support from 2027-08-03 to 2028-08-02) and 1.37 (2027-12-02 to 2028-12-01) to the EKS release calendar in the view, so clusters on these versions now appear in the EKS sheet with their projected extended support cost.
+
+## Extended Support Cost Projection - v5.3.1
+* **EKS, OpenSearch and ElastiCache Extended Support (Cost Projection)**: Removed a date range filter bound to a deleted parameter. It had no effect, but every deploy reported it as a dashboard error ([#1558](https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/issues/1558))
+
+## Extended Support Cost Projection - v5.3.0
+
+**Important:** This update requires cid-cmd v4.4.12 or later. The Quick Sight datasets of this dashboard will be migrated to the new data preparation experience, which deletes and recreates them with the same IDs. If you have custom dataset modifications, make a copy before updating. You must run the update with `--recursive`: without it, only the dashboard is updated and the datasets stay on the previous data preparation experience.
+
+If you have modified the Extended Support Cost Projection dashboard visuals, these changes will be overridden when the dashboard is updated. Consider backing-up the existing dashboard by creating an analysis from it if you want to keep a reference to customised visuals so you can re-apply them after the update takes place.
+
+To update run these commands in your CloudShell (recommended) or other terminal:
+
+```
+python3 -m ensurepip --upgrade
+pip3 install --upgrade cid-cmd
+cid-cmd update --dashboard-id extended-support-cost-projection --recursive
+```
+
+- Migrated the RDS, EKS, OpenSearch, ElastiCache and tagging datasets to the new Quick Sight data preparation experience. No changes to visuals or calculations.
+- RDS view now includes usage covered by Savings Plans (`SavingsPlanCoveredUsage`), so RDS and Aurora resources in Extended Support that are covered by Database Savings Plans are no longer missing. The view update is shown as a diff during the recursive update; choose to override it to apply the change.
+- RDS view no longer fails when a line item has a non-numeric vCPU value. Such rows are kept, with no vCPU-based cost.
+
+## Extended Support Cost Projection - v5.2.3
+
+If you have modified the Extended Support Cost Projection dashboard visuals, these changes will be overridden when the dashboard is updated. Consider backing-up the existing dashboard by creating an analysis from it if you want to keep a reference to customised visuals so you can re-apply them after the update takes place.
+
+To update run these commands in your CloudShell (recommended) or other terminal:
+
+```
+python3 -m ensurepip --upgrade
+pip3 install --upgrade cid-cmd
+cid-cmd update --dashboard-id extended-support-cost-projection
+```
+
+- Added estimated cost column to the top details table in RDS, EKS, OpenSearch, and ElastiCache sheets. The value reflects the current pricing period (Year 1-2 or Year 3) estimated cost for each resource.
+- Added new KPI visuals below each existing date range bucket (3, 6, 12 months, and beyond) in all four service sheets, showing the aggregated estimated cost for resources within each time horizon.
+
 ## Extended Support Cost Projection - v5.2.2
 
 **Important:** This version updates the definition of the ElastiCache view for the Extended Support dashboard. A forced and recursive update is required to pick up the changes.

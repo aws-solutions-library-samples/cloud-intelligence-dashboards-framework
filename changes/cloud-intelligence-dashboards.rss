@@ -5,8 +5,706 @@
     <link>https://docs.aws.amazon.com/guidance/latest/cloud-intelligence-dashboards/</link>
     <atom:link href="https://cid.workshops.aws.dev/feed/cloud-intelligence-dashboards.rss" rel="self" type="application/rss+xml"/>
     <description>The Cloud Intelligence Dashboards is an open-source framework, lovingly cultivated and maintained by a group of customer-obsessed AWSers, that gives customers the power to get high-level and granular insight into their cost and usage data. Supported by the Well-Architected framework, the dashboards can be deployed by any customer using a CloudFormation template or a command-line tool in their environment in under 30 minutes. These dashboards help you to drive financial accountability, optimize cost, track usage goals, implement best-practices for governance, and achieve operational excellence across all your organization.</description>
-    <lastBuildDate>Wed, 18 Jun 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 12:00:00 GMT</lastBuildDate>
     <language>en-us</language>
+    <item>
+      <title>[New Dashboard] Ops Agent Spaces, Insights &amp; Statistics (OASIS) v1.0.0</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-oasis.md#oasis-dashboard---v100
+      </link>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[New Dashboard]]></category>
+      <guid isPermaLink="false">37600205-1d98-4fee-b722-f7635df16305</guid>
+      <description>Ops Agent Spaces, Insights &amp; Statistics (OASIS) v1.0.0 - Initial Release</description>
+      <content:encoded><![CDATA[
+<div>
+  <p>
+    The <strong>OASIS (Ops Agent Spaces, Insights &amp; Statistics) Dashboard</strong> gives a single pane of glass for AWS Ops Agent usage across one or many AWS organizations, their accounts, and Regions: the agent runs it carried out, the investigations it handled and what they produced, and how your teams work with the agent through chat.
+  </p>
+  <p>
+    <strong>Important:</strong> Requires CID Data Collection v3.14.13 or later with the AWS Ops Agent module enabled (<code>IncludeOpsAgentModule</code>).
+  </p>
+  <h3>Key Features:</h3>
+  <ul>
+    <li><strong>Executive Summary:</strong> Agent runs, accounts and Agent Spaces using the agent, active agent hours and metered hours, with month-over-month trends and grouping by run type, account, Region, Agent Space, payer or status. The most used tools and skills, and code change risk analysis verdicts.</li>
+    <li><strong>Investigations:</strong> Investigations handled, root causes identified, time to first finding and to conclusion, how investigations start, and a flow chart between two dimensions of your choice.</li>
+    <li><strong>Next actions:</strong> Gaps recorded by the agent grouped by the action you can take, resources that appear most often across investigations, mitigations proposed by the agent, and the reasoning trail of each investigation.</li>
+    <li><strong>Chats:</strong> Chats started, intent, conversation depth, time of day, tools, AWS services, skills and custom agents used, and actions taken from chat.</li>
+    <li><strong>Ask with AWS Quick:</strong> ask the AWS Quick chat agent about the OASIS datasets in plain language.</li>
+  </ul>
+  <p>Deploy with <code>cid-cmd deploy --dashboard-id ops-agent-spaces-insights-statistics</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Extended Support Cost Projection v5.4.0</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-extended-support-cost-projection.md#extended-support-cost-projection---v540
+      </link>
+      <pubDate>Thu, 10 Dec 2026 18:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">d9d8a251-ab46-448a-b82c-9ec99e65bf34</guid>
+      <description>Extended Support Cost Projection v5.4.0 - new Amazon DocumentDB sheet</description>
+      <content:encoded><![CDATA[
+<div>
+  <strong>Important:</strong> This version adds a new view and dataset. Run the update with <code>--force --recursive</code>. The Amazon DocumentDB sheet needs the CID Data Collection Inventory module with Amazon DocumentDB instances (<code>inventory_docdb_instances_data</code>), so update Data Collection to the latest version first.
+  <ul>
+    <li><strong>DocumentDB Extended Support (Cost Projection):</strong> New sheet for Amazon DocumentDB 3.6 instance-based clusters, with the estimated monthly cost for years 1-2 (80% of the standard (not I/O-Optimized) On-Demand instance rate) and year 3 (160%), usage by account or engine version, and a per-instance cost breakdown. Year 1 starts on 2026-07-01, when Extended Support billing started.</li>
+    <li><strong>About:</strong> Lists the covered services and the Data Collection prerequisite for Amazon DocumentDB.</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id extended-support-cost-projection --force --recursive</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Extended Support Cost Projection v5.3.2</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-extended-support-cost-projection.md#extended-support-cost-projection---v532
+      </link>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">e4261cff-bc0e-4d8f-b0bc-0aa1ffa21533</guid>
+      <description>Extended Support Cost Projection v5.3.2 - EKS 1.36 and 1.37 added to the release calendar</description>
+      <content:encoded><![CDATA[
+<div>
+  <strong>Important:</strong> This version updates the EKS extended support view. Run the update with <code>--force --recursive</code> to pick up the changes.
+  <ul>
+    <li><strong>EKS:</strong> Added Kubernetes versions 1.36 and 1.37 to the EKS release calendar, so clusters on these versions now appear with their projected extended support cost.</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id extended-support-cost-projection --force --recursive</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] CUDOS Dashboard v5.10.1</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-cudos.md#cudos---5101
+      </link>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">fd0c353c-7035-4420-bb66-f2355c8c9321</guid>
+      <description>CUDOS Dashboard v5.10.1 - removed leftover filters that caused dashboard errors</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Executive: RI/SP Summary, Compute, Amazon S3:</strong> Removed 7 filters that pointed to deleted datasets, columns or a deleted parameter. They had no effect, but every deploy reported them as dashboard errors (<a href="https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/issues/1558">#1558</a>).</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id cudos-v5</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Amazon Connect Dashboard v1.1.2</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-amazon-connect.md#amazon-connect-dashboard---v112
+      </link>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">47324122-94c8-4d80-aa7e-de9ab5d27622</guid>
+      <description>Amazon Connect Dashboard v1.1.2 - removed leftover references to deleted datasets, columns and parameters</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Daily Usage, Call Details, Telecom:</strong> Removed 6 filters that pointed to a deleted dataset. They had no effect, but every deploy reported them as dashboard errors.</li>
+    <li><strong>Contact Search:</strong> The Region control now lists its values from <code>summary_view.region</code>, like the Region control on the other sheets. It pointed to a deleted dataset.</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id amazon-connect</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] AWS Budgets Dashboard v0.1.4</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-aws-budgets.md#aws-budgets-dashboard-v014
+      </link>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">973a9532-da3f-496f-a02f-16e35d0f1ca9</guid>
+      <description>AWS Budgets Dashboard v0.1.4 - removed leftover references to deleted datasets, columns and parameters</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Budget Summary:</strong> Removed a tooltip field that pointed to a deleted column.</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id aws-budgets</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Amazon End User Computing (EUC) Dashboard v1.2.1</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-euc.md#euc-dashboard---v121
+      </link>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">1c0489fc-2aa2-43bf-b019-5477b655154d</guid>
+      <description>Amazon End User Computing (EUC) Dashboard v1.2.1 - removed leftover references to deleted datasets, columns and parameters</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li>Removed 16 filters that pointed to deleted datasets or columns, on the WorkSpaces Desktop Usage, WorkSpaces Desktops Metrics, WorkSpaces Applications Summary and EUC Cost Optimization sheets. They had no effect, but every deploy reported them as dashboard errors.</li>
+    <li><strong>WorkSpaces Applications Summary:</strong> Removed a tooltip field that pointed to a deleted column.</li>
+    <li>The RegionSelect parameter no longer takes a per-user default from a deleted dataset.</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id euc</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Extended Support Cost Projection v5.3.1</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-extended-support-cost-projection.md#extended-support-cost-projection---v531
+      </link>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">72346f74-83a1-47c9-9b03-3efee863e7d9</guid>
+      <description>Extended Support Cost Projection v5.3.1 - removed leftover references to deleted datasets, columns and parameters</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>EKS, OpenSearch and ElastiCache Extended Support (Cost Projection):</strong> Removed a date range filter bound to a deleted parameter. It had no effect, but every deploy reported it as a dashboard error.</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id extended-support-cost-projection</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Health Events Dashboard v3.1.1</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-hed.md#v311-december-2026
+      </link>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">818001f5-0647-4591-b537-88cae52824aa</guid>
+      <description>Health Events Dashboard v3.1.1 - removed leftover references to deleted datasets, columns and parameters</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Main:</strong> Removed an affected entity filter bound to a deleted parameter. It had no effect, but every deploy reported it as a dashboard error.</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id health-events-dashboard</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] KPI Dashboard v2.2.2</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-kpi.md#kpi---222
+      </link>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">b6efccf1-9d74-42c9-8b11-4e461a82351b</guid>
+      <description>KPI Dashboard v2.2.2 - removed leftover references to deleted datasets, columns and parameters</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>S3, RDS, Other Graviton:</strong> The Account ID control now filters the 5 visuals that read <code>kpi_instance_all</code>. Their account filters pointed to a deleted column and had no effect (<a href="https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/issues/1557">#1557</a>).</li>
+    <li><strong>EBS:</strong> Removed 4 Account Name filters that pointed to a deleted column.</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id kpi_dashboard</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] TAO Dashboard v4.0.2</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-tao.md#tao-dashboard-v402
+      </link>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">5dcc02f3-23e8-4d67-a523-9d248d919424</guid>
+      <description>TAO Dashboard v4.0.2 - removed leftover references to deleted datasets, columns and parameters</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Security:</strong> Removed a tooltip field that pointed to a deleted column.</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id ta-organizational-view</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] AWS Budgets Dashboard v0.1.3</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-aws-budgets.md#aws-budgets-dashboard-v013
+      </link>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">7146807b-b3b5-48e6-a2c1-16b78178746b</guid>
+      <description>AWS Budgets Dashboard v0.1.3 - correct "will exceed the budget" count and readability fixes</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Budgets Status Insight:</strong> The count of budgets that will exceed the budget during the month now includes only budgets forecasted to go over their limit. It previously always equaled the total number of budgets (<a href="https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/issues/1602">#1602</a>).</li>
+    <li><strong>Budgets Status Insight:</strong> "during the month" now uses the theme text color and is readable on dark themes.</li>
+    <li><strong>Budget History and Budget Summary charts:</strong> Legends moved to the bottom so series names are no longer cut off.</li>
+  </ul>
+  <p>Update with <code>cid-cmd update --dashboard-id aws-budgets</code>.</p>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] DROID - Database Resilience, Operations &amp; Insights Dashboard v1.0.2</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-droid.md#droid-dashboard---v102
+      </link>
+      <pubDate>Tue, 24 Nov 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">899ee85d-47ac-45bd-94b6-0f632999f370</guid>
+      <description>DROID - Database Resilience, Operations &amp; Insights Dashboard v1.0.2 - UI refinements and chart improvements</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>RDS Inventory:</strong> Instances with no cluster now show as "Standalone Instance" instead of a blank Cluster ID; larger chart titles, click-to-filter actions, and consistent Cluster ID / Region column widths.</li>
+    <li><strong>RDS Version and Maintenance:</strong> Added an Engine Version column alongside Major Version in both end-of-support tables, and a legend explaining Mandatory vs Optional maintenance actions.</li>
+    <li><strong>RDS Snapshot Backup:</strong> Renamed the "Average Backup %" KPI to "Instances Backed Up %"; "Snapshot Backup % by DB Engine" now shows data labels; removed the redundant Autobackup pie chart and the per-account daily pivot.</li>
+    <li><strong>RDS Cost and Usage:</strong> "Monthly Extended Support Cost" is now a bar chart; monthly amortized and backup storage cost now plot month on the X axis with Region as the series; the month-to-date Aurora I/O Optimized recommendation now excludes the "Review" category.</li>
+    <li>Default sorts across tables surface at-risk rows first (Extended Support, Unencrypted, Expired, Backup Not Enabled).</li>
+  </ul>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] CID Data Exports v0.14.0 - Standardized Cost and Rate Columns</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-data-collection/blob/main/data-exports/CHANGELOG.md#v0140
+      </link>
+      <pubDate>Tue, 24 Nov 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Infrastructure Update]]></category>
+      <guid isPermaLink="false">e775b8c7-fcf4-4ee2-b91e-6007ceea778f</guid>
+      <description>CID Data Exports v0.14.0 — Added support for INCLUDE_STANDARDIZED_COST_AND_RATE parameter and cost_analytics_* columns in CUR 2.0</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Standardized cost and rate:</strong> New <code>EnableStandardizedCostAndRate</code> parameter (default <code>yes</code>) turns on the <code>INCLUDE_STANDARDIZED_COST_AND_RATE</code> setting of the CUR 2.0 export. It adds 14 <code>cost_analytics_*</code> columns with the cost and rate for billed, list, contracted, effective, public equivalent billed, public equivalent effective and public On-Demand charges, so you can compare costs consistently across pricing models.</li>
+    <li><strong>CUR 2.0 table:</strong> The <code>cur2</code> table now includes the <code>cost_analytics_*</code> columns.</li>
+    <li><strong>Upgrade:</strong> Update the Data Exports stack in the source accounts and in the destination account. The existing export is updated in place. Set <code>EnableStandardizedCostAndRate</code> to <code>no</code> to keep the previous set of columns.</li>
+  </ul>
+  <p>
+    For details, refer to the <a href="https://docs.aws.amazon.com/guidance/latest/cloud-intelligence-dashboards/data-exports.html">Data Exports Guide</a>.
+  </p>
+</div>
+    ]]></content:encoded>
+    </item>
+    <item>
+      <title>[New Dashboard] Bedrock Unified Insights Lens Dashboard v1.0.0</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-bedrock-unified-insights-lens-dashboard.md
+      </link>
+      <pubDate>Wed, 18 Nov 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[New Dashboard]]></category>
+      <guid isPermaLink="false">84d27c3d-68ff-48ac-917b-15a74170be8f</guid>
+      <description>Bedrock Unified Insights Lens Dashboard v1.0.0 - Initial Release</description>
+      <content:encoded><![CDATA[
+<div>
+  <p>
+    The <strong>Bedrock Unified Insights Lens Dashboard</strong> provides enterprise visibility into Amazon Bedrock model invocation activity across your AWS accounts, helping FinOps and engineering leaders monitor per-account token consumption, model usage, and cost attribution at scale.
+  </p>
+  <h3>Key Features:</h3>
+  <ul>
+    <li><strong>Usage Overview &amp; Trends:</strong> KPI highlights for invocation count and token usage, daily trend charts, and breakdowns by model, user, and account with operational details.</li>
+    <li><strong>Raw Data Explorer:</strong> Bedrock Invocation Records Detail and Total Token Usage by Request.</li>
+    <li><strong>Token tracking:</strong> Input, output, total, cache read, and cache write token usage per account and per model.</li>
+    <li><strong>Response insights:</strong> Stop reason analysis and prompt/response previews (truncated to 1,000 characters) for spot-checking quality.</li>
+    <li><strong>Regional breakdown:</strong> Invocation activity by AWS Region, with shared filters for date range, account, model ID, and region.</li>
+  </ul>
+</div>
+]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Graviton Savings Dashboard v3.0.7</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-graviton-savings.md
+      </link>
+      <pubDate>Mon, 16 Nov 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">9608db91-fd6b-40e3-99f3-d7a299ddfe15</guid>
+      <description>Graviton Savings Dashboard v3.0.7 - RDS engine version fixes</description>
+      <content:encoded><![CDATA[
+<div>
+  <p>
+    <strong>Important:</strong> Update with <code>cid-cmd update --dashboard-id graviton-savings --force --recursive</code> to get the <code>graviton_rds_view</code> fix.
+  </p>
+  <ul>
+    <li><strong>RDS:</strong> The RDS view no longer fails with "Cannot cast '46-rds' to INT" for engine versions with an RDS revision suffix, such as <code>8.0.46-rds.20260624</code> (#1589).</li>
+    <li><strong>RDS:</strong> An unexpected engine version string now shows as "Requires Update" instead of failing the whole view.</li>
+    <li><strong>RDS:</strong> The engine version now comes from the latest inventory snapshot, so upgraded databases show their current version and eligibility.</li>
+  </ul>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] DROID - Database Resilience, Operations &amp; Insights Dashboard v1.0.1</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-droid.md#droid-dashboard---v101
+      </link>
+      <pubDate>Mon, 09 Nov 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">2e322fdb-afc2-47fb-a2fc-3ae8f1711ff0</guid>
+      <description>DROID - Database Resilience, Operations &amp; Insights Dashboard v1.0.1 - CUR Legacy support and fixes</description>
+      <content:encoded><![CDATA[
+<div>
+  <p>
+    <strong>Important:</strong> Update with <code>cid-cmd update --dashboard-id droid --force --recursive</code> to get the <code>rds_aurora_io_optimized_view</code> fix.
+  </p>
+  <ul>
+    <li><strong>RDS Cost and Usage:</strong> Aurora I/O-Optimized recommendations now also work on CUR Legacy through the CUR 2.0 proxy view.</li>
+    <li><strong>RDS Security and Resiliency:</strong> DB Certificate Status shows Not Collected when the certificate expiry date is not available, instead of Expired.</li>
+    <li><strong>RDS Snapshot Backup:</strong> The 30-day average and the 14-day by-account backup visuals now include the current day.</li>
+  </ul>
+</div>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>[New Dashboard] DROID - Database Resilience, Operations &amp; Insights Dashboard v1.0.0</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-droid.md#droid-dashboard---v100
+      </link>
+      <pubDate>Tue, 03 Nov 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[New Dashboard]]></category>
+      <guid isPermaLink="false">613321ac-f08d-49d4-831a-2f03c32998c4</guid>
+      <description>DROID - Database Resilience, Operations &amp; Insights Dashboard v1.0.0 - Initial Release</description>
+      <content:encoded><![CDATA[
+<div>
+  <p>
+    The <strong>DROID (Database Resilience, Operations &amp; Insights) Dashboard</strong> gives you a single view of your Amazon RDS and Amazon Aurora fleet across accounts and Regions: engine versions and end of support, backups, pending maintenance, security and resiliency settings, and cost.
+  </p>
+  <p>
+    <strong>Important:</strong> Requires CUR 2.0 and CID Data Collection v3.14.11 or later with the RDS, Inventory and Reference modules enabled.
+  </p>
+  <h3>Key Features:</h3>
+  <ul>
+    <li><strong>Inventory:</strong> RDS instances and Aurora clusters by account, Region, engine, instance class and processor (Graviton or x86), with filters for collection date, account, Region, engine and tags.</li>
+    <li><strong>Version and Maintenance:</strong> Current engine versions compared with the latest available, standard and extended support end dates, and pending maintenance actions across accounts.</li>
+    <li><strong>Security and Resiliency:</strong> Encryption, Multi-AZ, deletion protection, storage autoscaling and certificate expiration.</li>
+    <li><strong>Backup:</strong> Daily, 14-day and 30-day backup coverage, and cluster snapshot analysis.</li>
+    <li><strong>Cost:</strong> RDS spend by account, Region, engine and instance type, and Aurora I/O-Optimized recommendations based on estimated savings (I/O charges removed, net of higher compute and storage prices).</li>
+    <li><strong>Supported engines:</strong> Aurora MySQL, Aurora PostgreSQL, and RDS for MySQL, PostgreSQL, MariaDB, SQL Server, Oracle and Db2.</li>
+  </ul>
+</div>
+    ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] CID Data Collection v3.14.11</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-data-collection/releases/tag/3.14.11
+      </link>
+      <pubDate>Tue, 03 Nov 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Data Collection Update]]></category>
+      <guid isPermaLink="false">69df4a58-0b49-4e7e-bdfc-c67dd5c0b8a0</guid>
+      <description>CID Data Collection v3.14.11</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>RDS:</strong> New module that collects RDS and Aurora cluster and instance details, snapshots and pending maintenance actions across accounts, to power the DROID Dashboard.</li>
+    <li><strong>Pricing:</strong> Added price lists for Database Savings Plans, Amazon Redshift, Amazon EKS, Amazon EMR, Amazon ECS, Amazon MSK, Amazon DocumentDB, Amazon MemoryDB, Amazon Neptune and Amazon SageMaker.</li>
+    <li><strong>Inventory:</strong> Fixed the <code>inventory_ec2_instances_data</code> table, which failed every Athena query with <code>HIVE_SERDE_NOT_FOUND</code>.</li>
+    <li><strong>Data Exports:</strong> Fixed a permissions error that could stop the CUR crawler from writing its CloudWatch logs.</li>
+  </ul>
+</div>
+    ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] CID Data Exports v0.13.0</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-data-collection/blob/main/data-exports/CHANGELOG.md#v0130
+      </link>
+      <pubDate>Tue, 03 Nov 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Infrastructure Update]]></category>
+      <guid isPermaLink="false">b41039fe-d9a2-4203-a39e-03b41c5f4b0d</guid>
+      <description>CID Data Exports v0.13.0</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>CUR 2.0 table:</strong> Added the <code>net_*</code> columns and other columns, such as <code>line_item_net_unblended_cost</code>, <code>pricing_public_on_demand_rate</code>, <code>product_region_code</code> and <code>product_sku</code>.</li>
+    <li><strong>Crawler logs:</strong> The crawler role can create its log group by log group ARN, ahead of the CloudWatch Logs IAM change in April 2027.</li>
+    <li><strong>Secondary destination bucket:</strong> Fixed <code>SecondaryDestinationBucket</code>, which stopped receiving data in v0.11.0. If you use it, follow the upgrade note in the changelog.</li>
+  </ul>
+</div>
+    ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Extended Support Cost Projection v5.3.0</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-extended-support-cost-projection.md#extended-support-cost-projection---v530
+      </link>
+      <pubDate>Mon, 02 Nov 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">ead68ef1-3f65-42e4-86ae-9f357161707c</guid>
+      <description>Extended Support Cost Projection v5.3.0</description>
+      <content:encoded><![CDATA[
+<div>
+    <strong>Important:</strong> This update requires cid-cmd v4.4.12 or later. Quick Sight datasets will be migrated to the new data preparation experience — if you have custom dataset modifications, make a copy before updating. Run the update with <code>--recursive</code>; without it, only the dashboard is updated and the datasets are not migrated.
+  <ul>
+    <li>Migrated the RDS, EKS, OpenSearch, ElastiCache and tagging datasets to the new Quick Sight data preparation experience. No changes to visuals or calculations.</li>
+    <li>RDS view now includes usage covered by Savings Plans (SavingsPlanCoveredUsage), so RDS and Aurora resources in Extended Support that are covered by Database Savings Plans are no longer missing.</li>
+    <li>RDS view no longer fails when a line item has a non-numeric vCPU value. Such rows are kept, with no vCPU-based cost.</li>
+  </ul>
+</div>
+    ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Graviton Savings Dashboard v3.0.6</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-graviton-savings.md
+      </link>
+      <pubDate>Tue, 27 Oct 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">39759b53-afe7-4d37-a221-ae059e36e8c6</guid>
+      <description>Graviton Savings Dashboard v3.0.6</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Database Savings Plans:</strong> RDS, OpenSearch and ElastiCache now recognize Database Savings Plan (DBSP) coverage and price covered usage at its effective DBSP rate, so DBSP-covered Graviton resources are no longer missing from the scan or priced at On-Demand.</li>
+    <li><strong>Savings Accuracy:</strong> ElastiCache and OpenSearch "Current Unit Cost" and "Existing Savings %" now use amortized cost, and a new <code>graviton_unit_cost</code> column shows the per-unit Graviton rate.</li>
+    <li><strong>Fixes:</strong> OpenSearch Gen7 (m7g/r7g) rows no longer show blank unit cost and savings. Cost is no longer double-counted for OpenSearch domains and ElastiCache clusters that report more than one engine version.</li>
+  </ul>
+  <p>Requires the <code>pricing_databasesavingsplan_data</code> table. Update the <a href="https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-data-collection">Data Collection pricing module</a> to a release that includes data-collection#468, then run <code>cid-cmd update --dashboard-id graviton-savings --force --recursive</code>.</p>
+</div>
+    ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] CUDOS Dashboard v5.10.0</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-cudos.md#cudos---5100
+      </link>
+      <pubDate>Fri, 23 Oct 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">4fbe7b48-31cd-4d97-b278-7ed13f700504</guid>
+      <description>CUDOS Dashboard v5.10.0</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Databases:</strong> Added 'Modernize Amazon Redshift: RA3 to RG Migration' section with 'Monthly Cost Savings Opportunities with Migration to Redshift RG', 'Amazon Redshift RA3: Cost Savings Opportunities with migration to RG', 'Amazon Redshift: RA3 to RG: Cost Breakdown' and 'Amazon Redshift RG: Achieved Cost Efficiency Gains vs RA3' visuals to track Graviton-based RG adoption and estimate savings. Use the Purchase Option and Incremental Snapshot Size controls to adjust the estimate</li>
+    <li><strong>Databases:</strong> Replaced 'Cost by Service Product Family' with 'Cost by Usage Type Group' visual. It groups cost by service and pricing component as named on the AWS pricing pages, for example 'RDS DB Instances', 'Aurora Database Storage and I/Os' or 'OpenSearch UltraWarm and Cold Storage'</li>
+    <li><strong>Databases:</strong> 'Daily Storage Cost' visual now separates io1 and io2, I/O-Optimized and Elastic Clusters storage, and labels backups and other storage components that previously showed as raw usage types</li>
+    <li><strong>Data Transfer &amp; Networking:</strong> Added 'NAT Gateways Optimization Opportunities' section with 'Zonal NAT Gateways: Regional NAT Savings Opportunities (Last 30 Days)' visual. It highlights zonal NAT gateways that receive cross-AZ traffic and compares their current cost with a Regional NAT gateway, which improves resilience and can reduce inter-AZ data transfer cost. Use the Assumed AZs control to match your setup</li>
+    <li><strong>Data Transfer &amp; Networking:</strong> Added 'Regional via Public IP' and 'Cloud WAN Data Processed' Data Transfer Types. Regional traffic sent to public or Elastic IPs is no longer reported as 'Inter AZ'. Inter-Region VPC peering, S3 Multi-Region Access Points, CloudFront origin traffic and new cross-AZ usage types no longer show as 'Other'</li>
+    <li><strong>Data Transfer &amp; Networking:</strong> Updated Public IPv4 and Single-AZ VPC Endpoints descriptions. IPAM contiguous IPv4 blocks have their own usage type label</li>
+    <li><strong>Amazon DynamoDB:</strong> Added 'DynamoDB Backup Optimization' section with 'DynamoDB Backup Cost by Type', 'Native Backup Cost', 'Native Backup Cost by Age', 'Native Backups of Deleted Tables', 'Native Backups: Estimated Savings with Cold Storage' and 'Native Backups to Review (Last 30 days)' visuals. Use them to find backups of deleted tables and older backups that are good candidates for cold storage</li>
+    <li><strong>Amazon DynamoDB:</strong> Usage Type Group now shows Standard-IA table storage, restores, exports, imports, change data capture and vector search separately</li>
+    <li><strong>Executive: Billing Summary:</strong> Added 'Credits, Refunds and Discounts detailed view' pivot table</li>
+    <li><strong>Executive: Billing Summary:</strong> Split 'Marketplace' Charge Type Group into 'Marketplace Usage' and 'Marketplace Fees', so 'Usage' plus 'Marketplace Usage' matches Cost Explorer usage (for example third-party models in Amazon Bedrock)</li>
+    <li><strong>Executive: Billing Summary:</strong> Database Savings Plans are now included in the 'Databases' Service Category</li>
+    <li><strong>Analytics:</strong> Renamed Quick Suite visuals and labels to Amazon Quick. Added Amazon Quick plans (Free, Plus, Max) and agent hours to the Usage Type Group, and added a Group By control</li>
+    <li><strong>AI/ML:</strong> Amazon Bedrock Resource Group now shows Mantle model usage. SageMaker Usage Type Group now covers Serverless Inference, Feature Store, Augmented AI, Ground Truth labeling, inference optimization and other previously unlabeled usage. Kiro Individual plans have their own labels</li>
+    <li><strong>Monitoring &amp; Observability:</strong> CloudWatch Usage Type Group and Sub Group now cover log storage tiers (Infrequent Access, Archive Instant Access), OpenTelemetry metrics and logs, PromQL, RUM, Network Flow Monitor, log delivery to Firehose and centralization. AWS Config separates periodic recording and proactive evaluations</li>
+    <li><strong>Security:</strong> Cognito Usage Type Group now covers the Lite, Essentials and Plus tiers, multi-Region replication, request rate quota increases and Bedrock AgentCore identity requests. Shield-protected Anti-DDoS rule groups are now reported under 'AWS WAF Shield Protected'</li>
+    <li><strong>Amazon S3:</strong> Usage Type Group now separates S3 Tables, S3 Vectors, S3 Files, S3 Metadata, S3 Express One Zone, Intelligent-Tiering archive restores, Access Grants and other features that were mislabeled as Glacier Instant Retrieval or One Zone-IA</li>
+    <li><strong>Messaging and Streaming:</strong> Replaced 'Amazon MSK Cost by Usage Type' with 'Amazon MSK Cost by Usage Type Group'. It groups instance sizes into broker, storage, Serverless, MSK Connect and Replicator categories</li>
+    <li><strong>Storage &amp; Backup:</strong> 'Storage FS Usage Cost per Account' now shows all accounts. Shared FS Usage Type Group separates EFS storage classes and shows FSx cost by file system type (Lustre, ONTAP, OpenZFS, Windows File Server)</li>
+  </ul>
+  <p>To update, run <code>cid-cmd update --dashboard-id cudos-v5</code>.</p>
+</div>
+    ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] cid-cmd v4.4.18</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/releases/tag/4.4.18
+      </link>
+      <pubDate>Fri, 09 Oct 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Infrastructure Update]]></category>
+      <guid isPermaLink="false">b75b53e0-34b1-4d16-9648-d28ce09fc841</guid>
+      <description>cid-cmd v4.4.18</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>CloudFormation Reliability:</strong> Dashboards deployed one after another through CloudFormation no longer inherit each other's parameters (such as the RLS dataset), which could make a dashboard fail to create.</li>
+    <li><strong>Sharing on Update:</strong> <code>share-with-account yes|no</code> is now applied when updating a dashboard, so you can grant or revoke access for everyone in the account without recreating the dashboard.</li>
+    <li><strong>Plugin Parameters:</strong> <code>cid-plugin.yml</code> accepts any <code>cid-cmd</code> parameter as JSON (for example an RLS dataset or resource tags), and unattended deployments use parameter defaults instead of failing.</li>
+    <li><strong>Fixes:</strong> FOCUS <code>resource-tags</code> now produce valid views, dashboard updates skip filters on fields not yet in the datasets instead of showing errors, and <code>--on-drift override</code> replaces views as documented.</li>
+  </ul>
+  <p>To update, run <code>pip3 install --upgrade cid-cmd</code>. CloudFormation users should update the <code>cid-cfn</code> stack to the latest template.</p>
+</div>
+    ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Graviton Savings Dashboard v3.0.5</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-graviton-savings.md
+      </link>
+      <pubDate>Fri, 02 Oct 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">310b820a-9810-4943-8cd9-da3fbcf279bf</guid>
+      <description>Graviton Savings Dashboard v3.0.5</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Realized Savings:</strong> The EC2 "Realized Graviton Savings" figure is now calculated in the Athena view, the same way potential savings already are. Displayed numbers are unchanged.</li>
+  </ul>
+</div>
+    ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Graviton Savings Dashboard v3.0.4</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-graviton-savings.md
+      </link>
+      <pubDate>Thu, 01 Oct 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">ce74e862-6259-4a45-b651-a51fe21601fe</guid>
+      <description>Graviton Savings Dashboard v3.0.4</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Graviton5 Support:</strong> Added Graviton5 as a selectable generation (EC2 M9g/M9gd, C9g/C9gd, R9g/R9gd) across the modernization mapping, pricing and savings views, dataset schemas, the generation selector, a new 'Potential Graviton5 Base Savings' KPI, and Graviton5 columns in the EC2 and Graviton Instance Mapping tables.</li>
+    <li><strong>Potential Savings Table:</strong> Pinned the static 'Default next-gen Graviton' columns so their labels no longer mirror the selected generation.</li>
+  </ul>
+</div>
+    ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Graviton Savings Dashboard v3.0.3</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-graviton-savings.md
+      </link>
+      <pubDate>Tue, 29 Sep 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">6d5196c5-30c2-4585-ae4e-0e77d550af6d</guid>
+      <description>Graviton Savings Dashboard v3.0.3</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Modernization Mapping:</strong> Removed invalid Graviton (g5g / NVIDIA T4G) targets for NVIDIA and AMD GPU families (g2, g3, g3s, g4ad, g5, g6, g6e, g6f, gr6, gr6f) so they are reported as 'No equivalent graviton instance' instead of inflating On-Demand eligible savings. Retained g4dn to g5g as a like-for-like T4 to T4G mapping.</li>
+  </ul>
+</div>
+    ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Media Services Information Hub - v2.2.2</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-media-services-insights.md
+      </link>
+      <pubDate>Fri, 18 Sep 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">07952055-44aa-43b5-817d-1c6b0f379b95</guid>
+      <description>Media Services Information Hub - v2.2.2</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Elemental Media Convert:</strong> EMC Mods for refining add-on analysis</li>
+  </ul>
+</div>
+    ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] cid-cmd v4.4.17</title>
+      <link>
+        https://github.com/aws-samples/aws-cudos-framework-deployment/blob/main/CHANGELOG.md
+      </link>
+      <pubDate>Thu, 14 Aug 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Infrastructure Update]]></category>
+      <guid isPermaLink="false">4a2b0ecf-7474-4082-ac8f-593c255cd605</guid>
+      <description>cid-cmd v4.4.17</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Taxonomy Merge:</strong> Merge several taxonomy fields that represent the same business dimension (a resource tag, IAM principal tag, account tag, or account_map column) into a single dashboard filter and Group By field. The merged column takes the first non-empty value (COALESCE) and is applied as an Amazon Quick calculated field, with no Athena view changes. Also useful for normalizing inconsistent tag keys such as <code>application</code> and <code>app</code>.</li>
+    <li><strong>Account Mapping:</strong> Build an enriched account_map Athena view without writing SQL — from AWS Organizations data (OU hierarchy levels, hierarchical tag inheritance, and account-name splitting), a CSV file (such as a CMDB export or spreadsheet), or both — and choose which columns become taxonomy dimensions.</li>
+  </ul>
+</div>
+    ]]></content:encoded>
+    </item>
+    <item>
+      <title>[New Dashboard] Kiro User Activity Dashboard v1.0.0</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-kiro-user-activity.md
+      </link>
+      <pubDate>Tue, 12 Aug 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[New Dashboard]]></category>
+      <guid isPermaLink="false">d3400ec3-a1f1-43b2-91c4-4c541fbd1da5</guid>
+      <description>Kiro User Activity Dashboard v1.0.0 - Initial Release</description>
+      <content:encoded><![CDATA[
+<div>
+  <p>
+    The <strong>Kiro User Activity Dashboard</strong> gives you visibility into Kiro adoption, usage, and credit consumption across your organization, helping you track engagement and manage subscription costs.
+  </p>
+  <h3>Key Features:</h3>
+  <ul>
+    <li><strong>Executive Summary:</strong> KPI tiles for active users, messages, and credits (including overage), daily active users by client type, credits-by-tier and messages-by-client-type breakdowns, and a daily credit consumption trend.</li>
+    <li><strong>User Engagement:</strong> Top 20 users by message count and per-user daily activity across messages, conversations, and credits.</li>
+    <li><strong>Credit &amp; Overage Tracking:</strong> Daily credits used versus overage, average plan utilization, and a per-user overage table with plan credits, caps, and utilization percentages.</li>
+    <li><strong>Client Type Breakdown:</strong> Daily messages and metrics segmented across IDE, CLI, and Plugin clients.</li>
+    <li><strong>Subscription tiers:</strong> Built-in credit allocations for Free, Pro, Pro+, and Power tiers.</li>
+  </ul>
+</div>
+    ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] CID Data Collection v3.14.7</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-data-collection/releases/tag/3.14.7
+      </link>
+      <pubDate>Tue, 12 Aug 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Data Collection Update]]></category>
+      <guid isPermaLink="false">244f4380-927f-4d70-916c-b856848d22a0</guid>
+      <description>CID Data Collection v3.14.7</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Kiro User Activity:</strong> New module that collects Kiro user activity data, with support for cross-account collection, to power the Kiro User Activity Dashboard.</li>
+  </ul>
+</div>
+    ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] CUDOS Dashboard v5.9.0</title>
+      <link>
+        https://github.com/aws-samples/aws-cudos-framework-deployment/blob/main/changes/CHANGELOG-cudos.md#cudos---590
+      </link>
+      <pubDate>Tue, 12 Aug 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">9dc95a5f-099d-4c41-94d7-1d2c95150f2a</guid>
+      <description>CUDOS Dashboard v5.9.0</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>AI/ML:</strong> Added 'Amazon Bedrock Tokens Usage per Usage Type Group' visual to monitor token consumption</li>
+    <li><strong>AI/ML:</strong> Added 'Amazon Bedrock Tokens Cache Read and Cache Write Ratio' visual to track the efficiency of prompt caching</li>
+    <li><strong>AI/ML:</strong> Fix for 'Amazon Bedrock Cost per Million Tokens' calculation to account for the change in pricing unit in the CUR</li>
+    <li><strong>Storage and Backup:</strong> Fix for 'Total EBS' period-over-period visual to correctly compare the previous month against the current month</li>
+  </ul>
+</div>
+    ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] Extended Support Cost Projection v5.2.3</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/blob/main/changes/CHANGELOG-extended-support-cost-projection.md#extended-support-cost-projection---v523
+      </link>
+      <pubDate>Thu, 24 Jul 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Dashboard Update]]></category>
+      <guid isPermaLink="false">6732f9ab-d015-4f79-a154-62cb65ac7090</guid>
+      <description>Extended Support Cost Projection v5.2.3</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li>Added estimated cost column to the top details table in RDS, EKS, OpenSearch, and ElastiCache sheets. The value reflects the current pricing period (Year 1-2 or Year 3) estimated cost for each resource.</li>
+    <li>Added new KPI visuals below each existing date range bucket (3, 6, 12 months, and beyond) in all four service sheets, showing the aggregated estimated cost for resources within each time horizon.</li>
+  </ul>
+</div>
+    ]]></content:encoded>
+    </item>
+    <item>
+      <title>[Update] CID Data Collection v3.14.6</title>
+      <link>
+        https://github.com/aws-solutions-library-samples/cloud-intelligence-dashboards-data-collection/releases/tag/3.14.6
+      </link>
+      <pubDate>Thu, 23 Jul 2026 12:00:00 GMT</pubDate>
+      <category><![CDATA[Data Collection Update]]></category>
+      <guid isPermaLink="false">9cfe1d1c-b597-4eb6-8048-f67c23f0103b</guid>
+      <description>CID Data Collection v3.14.6</description>
+      <content:encoded><![CDATA[
+<div>
+  <ul>
+    <li><strong>Identity Center:</strong> New module collecting IAM Identity Center users and groups for user-attribute enrichment in dashboards.</li>
+    <li><strong>New regions:</strong> Data Collection stack can now be deployed in Europe (Milan) eu-south-1 and Europe (Zurich) eu-central-2.</li>
+    <li><strong>WorkSpaces metrics:</strong> Throttle handling with fallback, new metrics, and bug fixes for EUC dashboard data collection.</li>
+  </ul>
+</div>
+    ]]></content:encoded>
+    </item>
     <item>
       <title>[Update] Media Services Information Hub - v2.2.1</title>
       <link>
@@ -14,7 +712,7 @@
       </link>
       <pubDate>Fri, 10 Jul 2026 12:00:00 GMT</pubDate>
       <category><![CDATA[Dashboard Update]]></category>
-      <guid isPermaLink="false">3948f771-907f-4e4a-91d4-4f13c8a83eb2</guid>
+      <guid isPermaLink="false">84bcbdbf-7c3a-4ce1-bdfd-98302961ab3d</guid>
       <description>Media Services Information Hub - v2.2.1</description>
       <content:encoded><![CDATA[
 <div>
@@ -69,7 +767,7 @@
       </link>
       <pubDate>Wed, 04 Jun 2026 12:00:00 GMT</pubDate>
       <category><![CDATA[Infrastructure Update]]></category>
-      <guid isPermaLink="false">d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a</guid>
+      <guid isPermaLink="false">2130e6c1-0994-4bee-9c65-83300f5eae1e</guid>
       <description>cid-cmd v4.4.14</description>
       <content:encoded><![CDATA[
 <div>
@@ -420,7 +1118,7 @@ cid-cmd update --dashboard-id cudos-v5 --recursive
       <link>
         https://github.com/aws-samples/aws-cudos-framework-deployment/blob/main/changes/CHANGELOG-media-services-insights
       </link>
-      <pubDate>>Mon, 9 Mar 2026 12:00:00 GMT</pubDate>
+      <pubDate>Mon, 9 Mar 2026 12:00:00 GMT</pubDate>
       <category><![CDATA[Dashboard Update]]></category>
       <guid isPermaLink="false">a3f7c8d2-6b1e-4f5a-9d8c-e2b4a7f1c6d3</guid>
       <description>Media Services Insights Hub v2.0.1</description>
@@ -436,9 +1134,9 @@ cid-cmd update --dashboard-id cudos-v5 --recursive
       <link>
         https://github.com/aws-samples/aws-cudos-framework-deployment/blob/main/changes/CHANGELOG-media-services-insights
       </link>
-      <pubDate>>Fri, 6 Mar 2026 12:00:00 GMT</pubDate>
+      <pubDate>Fri, 6 Mar 2026 12:00:00 GMT</pubDate>
       <category><![CDATA[Dashboard Update]]></category>
-      <guid isPermaLink="false">e7b8f9c1-4a2d-4e9b-b5c6-f8d2e3a4b9c0</guid>
+      <guid isPermaLink="false">7899ce9d-4b33-4986-97ee-17e7df7ef6c0</guid>
       <description>Media Services Insights Hub v2.0.1</description>
       <content:encoded><![CDATA[
 <div>
@@ -469,7 +1167,7 @@ cid-cmd update --dashboard-id cudos-v5 --recursive
       <link>
         https://github.com/aws-samples/aws-cudos-framework-deployment/blob/main/changes/CHANGELOG-media-services-insights
       </link>
-      <pubDate>>Mon, 2 Mar 2026 12:00:00 GMT</pubDate>
+      <pubDate>Mon, 2 Mar 2026 12:00:00 GMT</pubDate>
       <category><![CDATA[Dashboard Update]]></category>
       <guid isPermaLink="false">e7b8f9c1-4a2d-4e9b-b5c6-f8d2e3a4b9c0</guid>
       <description>Media Services Insights Hub v2.0.0</description>
@@ -488,7 +1186,7 @@ cid-cmd update --dashboard-id cudos-v5 --recursive
       <link>
         https://github.com/aws-samples/aws-cudos-framework-deployment/blob/main/changes/CHANGELOG-media-services-insights
       </link>
-      <pubDate>>Mon, 27 Jan 2026 12:00:00 GMT</pubDate>
+      <pubDate>Mon, 27 Jan 2026 12:00:00 GMT</pubDate>
       <category><![CDATA[Dashboard Update]]></category>
       <guid isPermaLink="false">39ca37db-1813-4120-bc54-270ae162f6ca</guid>
       <description>Media Services Insights Hub v1.2.0</description>
@@ -657,7 +1355,7 @@ cid-cmd update --dashboard-id cudos-v5 --recursive
       </link>
       <pubDate>Thu, 06 Nov 2025 12:00:00 GMT</pubDate>
       <category><![CDATA[Dashboard Update]]></category>
-      <guid isPermaLink="false">8b2f9e6a-417b-4fff-ae02-db8c844991d2</guid>
+      <guid isPermaLink="false">97895ac5-b9ff-4ebb-9e10-6d6c226ee105</guid>
       <description>Graviton Savings Dashboard v2.2.0 - Update Release</description>
       <content:encoded><![CDATA[
     <div>
