@@ -68,10 +68,10 @@ CalculatedFields:
   Expression: ifelse({is_pool_line} = 1 AND {charge_type} = 'FlatRateSubscription', {unblended_cost} * 25, 0)
   Name: pool_credit_grant
 - DataSetIdentifier: kiro_cur_view
-  Expression: sumOver({pool_month_unused}, [{account_id}, {region}], PRE_AGG) + {pool_purchased_balance}
+  Expression: '{pool_latest_month_unused} + {pool_purchased_balance}'
   Name: pool_credits_available
 - DataSetIdentifier: kiro_cur_view
-  Expression: ifelse({charge_type} = 'FlatRatePlanCoveredUsage', {usage_quantity}, 0)
+  Expression: ifelse({charge_type} = 'FlatRatePlanCoveredUsage' AND {is_pool_line} = 1, {usage_quantity}, 0)
   Name: pool_credits_consumed
 - DataSetIdentifier: kiro_cur_view
   Expression: ifelse({is_credit_addon} = 1, {usage_quantity}, 0)
@@ -88,15 +88,14 @@ CalculatedFields:
   Expression: ifelse({is_credit_addon} = 1, {unblended_cost}, 0)
   Name: pool_purchase_cost
 - DataSetIdentifier: kiro_cur_view
-  Expression: sumOver({pool_credits_purchased}, [{account_id}, {region}], PRE_FILTER) - sumOver({pool_month_purchased_used},
-    [{account_id}, {region}], PRE_FILTER)
+  Expression: sumOver({addon_remaining}, [{account_id}, {region}], PRE_FILTER)
   Name: pool_purchased_balance
 - DataSetIdentifier: kiro_cur_view
   Expression: ifelse({is_pool_line} = 1 AND {charge_type} = 'FlatRateSubscription', {unblended_cost}, 0)
   Name: pool_seat_cost
 - DataSetIdentifier: kiro_cur_view
-  Expression: ifelse({charge_type} = 'FlatRatePlanCoveredUsage' AND {usage_quantity} > 0, concat({account_id}, '|', {region},
-    '|', {resource_id}, '|', toString(extract('YYYY', {usage_date})), '-',
+  Expression: ifelse({charge_type} = 'FlatRatePlanCoveredUsage' AND {is_pool_line} = 1 AND {usage_quantity} > 0, concat({account_id},
+    '|', {region}, '|', {resource_id}, '|', toString(extract('YYYY', {usage_date})), '-',
     toString(extract('MM', {usage_date}))), NULL)
   Name: pool_seat_key
 - DataSetIdentifier: kiro_cur_view
@@ -173,8 +172,21 @@ CalculatedFields:
     {usage_date})], PRE_AGG) / {monthly_plan_credits}, 0)
   Name: monthly_plan_utilization_pct
 - DataSetIdentifier: kiro_user_activity
-  Expression: maxOver({pooled_no_limit_flag}, [{account_id}, {region}, {userid}, truncDate("MM", {usage_date})], PRE_AGG)
+  Expression: ifelse({monthly_is_pooled} = 1 AND {monthly_plan_credits} = 0, 1, 0)
   Name: monthly_pooled_no_limit
+- DataSetIdentifier: kiro_user_activity
+  Expression: maxOver({usage_limit_num}, [{account_id}, {region}, {userid}, truncDate("MM", {usage_date})], PRE_AGG)
+  Name: monthly_usage_limit
+- DataSetIdentifier: kiro_user_activity
+  Expression: ifelse({monthly_is_pooled} = 1 AND {monthly_usage_limit} = 0, 1, 0)
+  Name: monthly_pooled_blocked
+- DataSetIdentifier: kiro_user_activity
+  Expression: "ifelse(\n  {monthly_pooled_blocked} = 1, 'Blocked',\n  {monthly_pooled_no_limit} = 1, 'No limit',\n\
+    \  toString(decimalToInt({monthly_plan_credits}))\n)"
+  Name: monthly_allowance_label
+- DataSetIdentifier: kiro_user_activity
+  Expression: ifelse({monthly_pooled_no_limit} = 1, NULL, {monthly_plan_utilization_pct})
+  Name: monthly_utilization_display
 - DataSetIdentifier: kiro_user_activity
   Expression: "ifelse(\n  {monthly_is_pooled} = 1, 'POOLING',\n  {monthly_plan_credits} = 10000, 'POWER',\n  {monthly_plan_credits}\
     \ = 5000, 'PRO_MAX',\n  {monthly_plan_credits} = 2000, 'PRO_PLUS',\n  {monthly_plan_credits} = 1000, 'PRO',\n  {monthly_plan_credits}\
@@ -195,7 +207,8 @@ CalculatedFields:
   Expression: distinctCountOver({profile_key}, [{userid}], PRE_AGG)
   Name: profiles_per_user
 - DataSetIdentifier: kiro_user_activity
-  Expression: "ifelse(\n  {monthly_is_pooled} = 1,\n    ifelse(\n      {monthly_pooled_no_limit} = 1, 'Pooled - Set Limit',\n\
+  Expression: "ifelse(\n  {monthly_is_pooled} = 1,\n    ifelse(\n      {monthly_pooled_blocked} = 1, 'Pooled - Blocked',\n\
+    \      {monthly_pooled_no_limit} = 1, 'Pooled - Set Limit',\n\
     \      {monthly_plan_utilization_pct} >= 0.80, 'Pooled - Raise Limit',\n      {monthly_plan_utilization_pct} < 0.25 AND\
     \ {month_is_closed} = 1, 'Pooled - Lower Limit',\n      'Pooled - Right-Sized'\n    ),\n  {monthly_plan_credits} = 0, 'Unknown\
     \ Tier',\n  {monthly_overage_credits} > 0,\n    ifelse({monthly_tier_key} = 'power', 'Review Overage Settings', 'Upgrade\
@@ -262,6 +275,18 @@ ColumnConfigurations:
         NumberDisplayFormatConfiguration:
           DecimalPlacesConfiguration:
             DecimalPlaces: 0
+- Column:
+    ColumnName: monthly_utilization_display
+    DataSetIdentifier: kiro_user_activity
+  FormatConfiguration:
+    NumberFormatConfiguration:
+      FormatConfiguration:
+        PercentageDisplayFormatConfiguration:
+          DecimalPlacesConfiguration:
+            DecimalPlaces: 1
+          NullValueFormatConfiguration:
+            NullString: n/a
+          Suffix: '%'
 - Column:
     ColumnName: plan_utilization_pct
     DataSetIdentifier: kiro_user_activity
@@ -2118,8 +2143,8 @@ Sheets:
               FieldValue: tier_recommendation_monthly
             Width: 150px
           - DataPathList:
-            - FieldId: field-plan-ov1
-              FieldValue: monthly_plan_credits
+            - FieldId: field-plan-label-ov1
+              FieldValue: monthly_allowance_label
             Width: 160px
           - DataPathList:
             - FieldId: field-credits-ov2
@@ -2154,7 +2179,7 @@ Sheets:
             FieldId: field-rec-ov1
             Visibility: VISIBLE
           - CustomLabel: Allowance / Limit
-            FieldId: field-plan-ov1
+            FieldId: field-plan-label-ov1
             Visibility: VISIBLE
           - CustomLabel: Credits Used
             FieldId: field-credits-ov2
@@ -2205,19 +2230,12 @@ Sheets:
                   ColumnName: tier_recommendation_monthly
                   DataSetIdentifier: kiro_user_activity
                 FieldId: field-rec-ov1
-            Values:
-            - NumericalMeasureField:
-                AggregationFunction:
-                  SimpleNumericalAggregation: MAX
+            - CategoricalDimensionField:
                 Column:
-                  ColumnName: monthly_plan_credits
+                  ColumnName: monthly_allowance_label
                   DataSetIdentifier: kiro_user_activity
-                FieldId: field-plan-ov1
-                FormatConfiguration:
-                  FormatConfiguration:
-                    NumberDisplayFormatConfiguration:
-                      DecimalPlacesConfiguration:
-                        DecimalPlaces: 0
+                FieldId: field-plan-label-ov1
+            Values:
             - NumericalMeasureField:
                 AggregationFunction:
                   SimpleNumericalAggregation: SUM
@@ -2234,7 +2252,7 @@ Sheets:
                 AggregationFunction:
                   SimpleNumericalAggregation: MIN
                 Column:
-                  ColumnName: monthly_plan_utilization_pct
+                  ColumnName: monthly_utilization_display
                   DataSetIdentifier: kiro_user_activity
                 FieldId: field-util-ov1
                 FormatConfiguration:
@@ -2242,6 +2260,8 @@ Sheets:
                     PercentageDisplayFormatConfiguration:
                       DecimalPlacesConfiguration:
                         DecimalPlaces: 1
+                      NullValueFormatConfiguration:
+                        NullString: n/a
                       Suffix: '%'
             - NumericalMeasureField:
                 AggregationFunction:
@@ -2277,20 +2297,11 @@ Sheets:
                 Solid:
                   Color: '#DE3B00'
                   Expression: min({monthly_plan_utilization_pct}) >= 0.80
-        - Cell:
-            FieldId: field-plan-ov1
-            Scopes:
-            - Role: FIELD
-            TextFormat:
-              TextColor:
-                Solid:
-                  Color: '#DE3B00'
-                  Expression: max({monthly_pooled_no_limit}) = 1
       Subtitle:
         FormatText:
           RichText: "<visual-subtitle>\n  &#128269; One row per subscription-month, both subscription models. <b>Allowance\
             \ / Limit</b> is the tier's monthly credits for an individual subscription, or the per-user cap an administrator\
-            \ set for a pooled user; 0 means a pooled user with no individual cap, so % of Allowance does not apply.\n  <br/>\n\
+            \ set for a pooled user; an empty cell means a pooled user with no cap at all, so % of Allowance does not apply.\n  <br/>\n\
             \  &#128200; <b>Recommendation</b> suggests a tier change for an individual subscription and a limit change for\
             \ a pooled one - there is no tier to move a pooled user to.\n  <br/>\n  &#9888; Overage Credits is always 0 for\
             \ pooled users: credit pooling has no overages.\n</visual-subtitle>"
@@ -2431,9 +2442,10 @@ Sheets:
   - Content: "<text-box>\n  <inline font-size=\"20px\"><b>Credit pool</b></inline>\n  <br/>\n  &#128176; Each seat adds 500\
       \ credits to one shared pool, prorated as AWS prorates the seat charge, so <b>Seat Spend</b> covers part-months too.\
       \ Seat counts are on User Engagement.\n  <br/>\n  &#129534; Kiro spends a month’s seat credits first and only then draws\
-      \ on an add-on purchase. Monthly credits lapse at the end of their cycle, so read <b>Credits Available</b> with one\
-      \ month selected; add-on credits last until their Use By date.\n  <br/>\n  &#9888; Not shown: a run-out projection,\
-      \ and add-on purchases older than the billing data loaded here.\n</text-box>"
+      \ on the add-on purchase closest to its Use By date. A month’s unused seat credits expire with the billing cycle and\
+      \ add-on credits 12 months after purchase, so <b>Add-on Balance</b> and <b>Credits Available</b> are a position today\
+      \ and do not move with the Billing period.\n  <br/>\n  &#9888; Not shown: a run-out projection, and add-on purchases\
+      \ older than the billing data loaded here.\n</text-box>"
     SheetTextBoxId: tb-credit-pool-header
   Visuals:
   - KPIVisual:
@@ -2963,9 +2975,9 @@ Sheets:
           RowFieldNamesStyle: {}
       Subtitle:
         FormatText:
-          RichText: "<visual-subtitle>\n  \U0001F4CA One pool per AWS account and region. <b>Add-on Balance</b> is everything\
-            \ bought less everything drawn from purchases; <b>Credits Available</b> adds this month’s unused seat credits\
-            \ to it.\n</visual-subtitle>"
+          RichText: "<visual-subtitle>\n  \U0001F4CA One pool per AWS account and region. <b>Add-on Balance</b> is the unexpired\
+            \ credits left on purchases, drawn earliest Use By first; <b>Credits Available</b> adds the latest month’s unused\
+            \ seat credits to it. Both are a position today, not a total for the selected period.\n</visual-subtitle>"
         Visibility: VISIBLE
       Title:
         FormatText:
@@ -3722,8 +3734,8 @@ Sheets:
               FieldValue: credits_used_num
             Width: 130px
           - DataPathList:
-            - FieldId: field-plan-t1
-              FieldValue: monthly_plan_credits
+            - FieldId: field-plan-label-t1
+              FieldValue: monthly_allowance_label
             Width: 160px
           - DataPathList:
             - FieldId: field-util-t1
@@ -3758,7 +3770,7 @@ Sheets:
             FieldId: field-credits-t1
             Visibility: VISIBLE
           - CustomLabel: Allowance / Limit
-            FieldId: field-plan-t1
+            FieldId: field-plan-label-t1
             Visibility: VISIBLE
           - CustomLabel: '% of Allowance'
             FieldId: field-util-t1
@@ -3801,6 +3813,11 @@ Sheets:
                   ColumnName: tier_recommendation_monthly
                   DataSetIdentifier: kiro_user_activity
                 FieldId: field-rec-t1
+            - CategoricalDimensionField:
+                Column:
+                  ColumnName: monthly_allowance_label
+                  DataSetIdentifier: kiro_user_activity
+                FieldId: field-plan-label-t1
             Values:
             - NumericalMeasureField:
                 AggregationFunction:
@@ -3823,21 +3840,9 @@ Sheets:
                         DecimalPlaces: 0
             - NumericalMeasureField:
                 AggregationFunction:
-                  SimpleNumericalAggregation: MAX
-                Column:
-                  ColumnName: monthly_plan_credits
-                  DataSetIdentifier: kiro_user_activity
-                FieldId: field-plan-t1
-                FormatConfiguration:
-                  FormatConfiguration:
-                    NumberDisplayFormatConfiguration:
-                      DecimalPlacesConfiguration:
-                        DecimalPlaces: 0
-            - NumericalMeasureField:
-                AggregationFunction:
                   SimpleNumericalAggregation: MIN
                 Column:
-                  ColumnName: monthly_plan_utilization_pct
+                  ColumnName: monthly_utilization_display
                   DataSetIdentifier: kiro_user_activity
                 FieldId: field-util-t1
                 FormatConfiguration:
@@ -3845,6 +3850,8 @@ Sheets:
                     PercentageDisplayFormatConfiguration:
                       DecimalPlacesConfiguration:
                         DecimalPlaces: 1
+                      NullValueFormatConfiguration:
+                        NullString: n/a
                       Suffix: '%'
             - NumericalMeasureField:
                 AggregationFunction:
@@ -3880,15 +3887,6 @@ Sheets:
                 Solid:
                   Color: '#DE3B00'
                   Expression: min({monthly_plan_utilization_pct}) >= 0.80
-        - Cell:
-            FieldId: field-plan-t1
-            Scopes:
-            - Role: FIELD
-            TextFormat:
-              TextColor:
-                Solid:
-                  Color: '#DE3B00'
-                  Expression: max({monthly_pooled_no_limit}) = 1
       Subtitle:
         FormatText:
           RichText: <visual-subtitle>&#128198; Pick a single month in the Billing period control to read utilization correctly.</visual-subtitle>
@@ -4363,7 +4361,7 @@ Sheets:
         Visibility: HIDDEN
       Title:
         FormatText:
-          RichText: "<visual-title>\n  <inline font-size=\"14px\">Users in Multiple Accounts</inline>\n</visual-title>"
+          RichText: "<visual-title>\n  <inline font-size=\"14px\">Users in Multiple Profiles</inline>\n</visual-title>"
         Visibility: VISIBLE
       VisualId: kpi-ue-multi-profile
   - TableVisual:

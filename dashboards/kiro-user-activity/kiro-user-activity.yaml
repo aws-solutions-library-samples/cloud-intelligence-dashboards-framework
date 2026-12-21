@@ -288,6 +288,12 @@ datasets:
             - Name: pool_month_unused
               Type: DECIMAL
               SubType: FLOAT
+            - Name: addon_remaining
+              Type: DECIMAL
+              SubType: FLOAT
+            - Name: pool_latest_month_unused
+              Type: DECIMAL
+              SubType: FLOAT
       LogicalTableMap:
         2b4d6f8a-1c3e-4a5b-8d7f-0e1a2b3c4d5f:
           Alias: kiro_cur_view
@@ -320,6 +326,8 @@ datasets:
               - pool_month_consumed
               - pool_month_purchased_used
               - pool_month_unused
+              - addon_remaining
+              - pool_latest_month_unused
     dependsOn:
       views:
       - kiro_cur_view
@@ -458,24 +466,110 @@ views:
                        THEN "unblended_cost" * 25 ELSE 0E0 END) OVER (
                 PARTITION BY "account_id", "region", "date_trunc"('month', "usage_date")
             ) "pool_month_granted"
-          , "sum"(CASE WHEN "charge_type" = 'FlatRatePlanCoveredUsage'
+            -- is_pool_line, because one profile can run BOTH models at once: "If the console
+            -- also shows the Subscriptions tab, you can keep managing individual subscriptions
+            -- there, or move selected users to the pool." The partition is the whole
+            -- account+Region+month, so without the pool test any covered-usage row belonging to
+            -- a user who is NOT in the pool would be added to the pool's consumption while
+            -- pool_month_granted counted only pooling seats - inflating the add-on draw and
+            -- understating unused credits. Measured pooled usage carries KiroPooling in the
+            -- usage type, so the test is safe.
+          , "sum"(CASE WHEN "charge_type" = 'FlatRatePlanCoveredUsage' AND "is_pool_line" = 1
                        THEN "usage_quantity" ELSE 0E0 END) OVER (
                 PARTITION BY "account_id", "region", "date_trunc"('month', "usage_date")
             ) "pool_month_consumed"
           , "row_number"() OVER (
                 PARTITION BY "account_id", "region", "date_trunc"('month', "usage_date")
-                -- is_pool_line first so the carrier row is always a pooling row where the month has
-          -- one: an account running BOTH individual subscriptions and a pool would otherwise
-          -- carry these figures on a subscription row, which every pool visual filters out.
-          ORDER BY "is_pool_line" DESC, "usage_date", "usage_type", "charge_type", "resource_id"
+                -- is_pool_line first so the carrier row is always a pooling row where the month
+                -- has one: an account running BOTH individual subscriptions and a pool would
+                -- otherwise carry these figures on a subscription row, which every pool visual
+                -- filters out.
+                ORDER BY "is_pool_line" DESC, "usage_date", "usage_type", "charge_type", "resource_id"
             ) "month_row"
+            -- One row per add-on purchase carries its remaining balance, so a sumOver in the
+            -- dashboard counts each purchase once. Partitioning by is_credit_addon keeps the
+            -- numbering independent of the subscription rows sharing the same expiry day.
+          , CASE WHEN "is_credit_addon" = 1 THEN "row_number"() OVER (
+                PARTITION BY "account_id", "region", "expires_date", "is_credit_addon"
+                ORDER BY "usage_date", "usage_type", "charge_type", "resource_id"
+            ) END "addon_row"
           FROM base
+        ),
+        -- One row per pool-month. pool_month_granted and pool_month_consumed are already
+        -- constant across a month's rows, so max() over the group just reads the value back.
+        pool_months AS (
+          SELECT
+            "account_id"
+          , "region"
+          , "date_trunc"('month', "usage_date") "pool_month"
+          , "max"("greatest"("pool_month_granted" - "pool_month_consumed", 0E0)) "month_unused"
+          , "max"("greatest"("pool_month_consumed" - "pool_month_granted", 0E0)) "month_drawn"
+          FROM monthly
+          GROUP BY 1, 2, 3
+        ),
+        -- Per pool: everything ever drawn from purchased credits, and the unused seat credits of
+        -- the pool's most recent month. A month's seat credits expire with the billing cycle, so
+        -- only the newest month's remainder is still spendable - summing every month in the
+        -- window counted credits Kiro had already expired.
+        pool_totals AS (
+          SELECT
+            "account_id"
+          , "region"
+          , "sum"("month_drawn") "addon_drawn_total"
+          , "max"(CASE WHEN "month_rank" = 1 THEN "month_unused" ELSE 0E0 END) "latest_month_unused"
+          FROM (
+            SELECT
+              pm.*
+            , "row_number"() OVER (
+                  PARTITION BY "account_id", "region" ORDER BY "pool_month" DESC
+              ) "month_rank"
+            FROM pool_months pm
+          )
+          GROUP BY 1, 2
+        ),
+        addon_purchases AS (
+          SELECT
+            "account_id"
+          , "region"
+          , "expires_date"
+          , "sum"("usage_quantity") "addon_purchased"
+          FROM monthly
+          WHERE "is_credit_addon" = 1
+          GROUP BY 1, 2, 3
+        ),
+        -- Add-on credits expire 12 months from purchase and Kiro draws the earliest-expiring
+        -- first, so the balance is a FIFO ledger, not purchases minus draws. Walking the
+        -- purchases in expiry order, everything up to the cumulative total is already spent:
+        -- a purchase keeps least(its size, cumulative - drawn), which is 0 once the draws
+        -- have passed it and never negative. Expired purchases contribute nothing.
+        -- CUR does not say which purchase a draw came from, so the allocation is a
+        -- reconstruction of the documented order, not a reading of it.
+        addon_ledger AS (
+          SELECT
+            p."account_id"
+          , p."region"
+          , p."expires_date"
+          , CASE WHEN p."expires_date" >= "date_trunc"('day', current_date)
+                 THEN "least"(
+                        p."addon_purchased",
+                        "greatest"(
+                          "sum"(p."addon_purchased") OVER (
+                              PARTITION BY p."account_id", p."region"
+                              ORDER BY p."expires_date"
+                              ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+                          ) - COALESCE(t."addon_drawn_total", 0E0),
+                          0E0)
+                      )
+                 ELSE 0E0 END "addon_remaining"
+          FROM addon_purchases p
+          LEFT JOIN pool_totals t
+            ON p."account_id" = t."account_id" AND p."region" = t."region"
         )
       SELECT
         "usage_date"
       , "payer_account_id"
-      , "account_id"
-      , "region"
+      , m."account_id"
+      , m."region"
       , "resource_id"
       , "user_email"
       , "product_code"
@@ -487,7 +581,7 @@ views:
       , "is_pool_line"
       , "is_credit_addon"
       , "bill_type"
-      , "expires_date"
+      , m."expires_date"
       , "activity_credits"
       , "activity_last_date"
       , "usage_quantity"
@@ -503,4 +597,21 @@ views:
       , CASE WHEN "month_row" = 1
              THEN "greatest"("pool_month_granted" - "pool_month_consumed", 0E0)
              ELSE 0E0 END "pool_month_unused"
-      FROM monthly
+        -- Carried on one row per purchase; the dashboard reads it PRE_FILTER, because a balance
+        -- is a position today rather than something the billing period selects.
+      , CASE WHEN "is_credit_addon" = 1 AND "addon_row" = 1
+             THEN COALESCE(al."addon_remaining", 0E0)
+             ELSE 0E0 END "addon_remaining"
+        -- Broadcast to every row of the pool so any surviving row carries it, whatever the
+        -- billing period selects.
+      , COALESCE(pt."latest_month_unused", 0E0) "pool_latest_month_unused"
+        -- IS NOT DISTINCT FROM, not =: product['region'] is NULL on some rows, and an equality
+        -- join would silently drop exactly those pools instead of reading zero for them.
+      FROM monthly m
+      LEFT JOIN addon_ledger al
+        ON m."account_id" IS NOT DISTINCT FROM al."account_id"
+       AND m."region" IS NOT DISTINCT FROM al."region"
+       AND m."expires_date" IS NOT DISTINCT FROM al."expires_date"
+      LEFT JOIN pool_totals pt
+        ON m."account_id" IS NOT DISTINCT FROM pt."account_id"
+       AND m."region" IS NOT DISTINCT FROM pt."region"
