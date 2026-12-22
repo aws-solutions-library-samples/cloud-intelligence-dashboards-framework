@@ -494,22 +494,17 @@ views:
           FROM monthly
           GROUP BY 1, 2, 3
         ),
-        -- Per pool: total drawn from purchases, and the newest month's unused seat credits.
-        -- Only the newest month's remain spendable; earlier months lapse with their cycle.
+        -- Per pool: total drawn from purchases, and THIS month's unused seat credits. Earlier
+        -- months expire with their billing cycle, so a pool with no rows yet this month has
+        -- nothing available rather than an earlier month's remainder.
         pool_totals AS (
           SELECT
             "account_id"
           , "region"
           , "sum"("month_drawn") "addon_drawn_total"
-          , "max"(CASE WHEN "month_rank" = 1 THEN "month_unused" ELSE 0E0 END) "latest_month_unused"
-          FROM (
-            SELECT
-              pm.*
-            , "row_number"() OVER (
-                  PARTITION BY "account_id", "region" ORDER BY "pool_month" DESC
-              ) "month_rank"
-            FROM pool_months pm
-          )
+          , "sum"(CASE WHEN "pool_month" = "date_trunc"('month', current_date)
+                       THEN "month_unused" ELSE 0E0 END) "latest_month_unused"
+          FROM pool_months
           GROUP BY 1, 2
         ),
         addon_purchases AS (

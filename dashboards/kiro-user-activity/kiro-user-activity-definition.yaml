@@ -112,7 +112,8 @@ CalculatedFields:
   Expression: '{pool_credits_unused} * 0.04'
   Name: pool_unused_value
 - DataSetIdentifier: kiro_user_activity
-  Expression: distinct_count(ifelse({monthly_pooled_no_limit} = 1, {userid}, NULL))
+  Expression: distinct_count(ifelse({monthly_pooled_no_limit} = 1 AND {monthly_pooled_blocked} = 0, {userid},
+    NULL))
   Name: pool_users_no_limit
 - DataSetIdentifier: kiro_user_activity
   Expression: distinct_count(concat({userid}, '|', {year}, '-', {month}))
@@ -191,6 +192,9 @@ CalculatedFields:
 - DataSetIdentifier: kiro_user_activity
   Expression: ifelse({monthly_pooled_no_limit} = 1, NULL, {monthly_plan_utilization_pct})
   Name: monthly_utilization_display
+- DataSetIdentifier: kiro_user_activity
+  Expression: ifelse({monthly_is_pooled} = 1, NULL, {monthly_overage_credits})
+  Name: monthly_overage_display
 - DataSetIdentifier: kiro_user_activity
   Expression: "ifelse(\n  {monthly_is_pooled} = 1, 'POOLING',\n  {monthly_plan_credits} = 10000, 'POWER',\n  {monthly_plan_credits}\
     \ = 5000, 'PRO_MAX',\n  {monthly_plan_credits} = 2000, 'PRO_PLUS',\n  {monthly_plan_credits} = 1000, 'PRO',\n  {monthly_plan_credits}\
@@ -1885,8 +1889,9 @@ Sheets:
   - Content: "<text-box>\n  &#128197; Billing period scopes every widget here. Across several months a user counts once if\
       \ any month qualifies.\n  <br/>\n  &#128202; <b>At Risk</b> is 80%+ of allowance: on an open month those users are on\
       \ course to run out, on a closed one their allowance was tight. <b>Below 25%</b> is the reclaim conversation - a manager's\
-      \ call, not a direct action - and only means something on a closed month; it shares its threshold with the Downgrade\
-      \ Candidate and Pooled - Lower Limit recommendations, so the counts agree.\n  <br/>\n  &#128101; <b>Overage is individual\
+      \ call, not a direct action - and only means something on a closed month. It shares its 25% threshold with the Downgrade\
+      \ Candidate and Pooled - Lower Limit recommendations, but not their wait for the month to close, so on an open month\
+      \ it counts users those recommendations still call Right-Sized.\n  <br/>\n  &#128101; <b>Overage is individual\
       \ subscriptions only</b> - credit pooling has no overages, so Users in Overage, Overage Cost and Overage Credits stay\
       \ at zero for a pooled estate. Pooled users reach At Risk and Below 25% only where an administrator set them a limit.\n\
       </text-box>"
@@ -2135,10 +2140,6 @@ Sheets:
               FieldValue: user
             Width: 210px
           - DataPathList:
-            - FieldId: field-model-ov1
-              FieldValue: subscription_model
-            Width: 130px
-          - DataPathList:
             - FieldId: field-tier-ov1
               FieldValue: monthly_plan
             Width: 130px
@@ -2173,9 +2174,6 @@ Sheets:
             Visibility: VISIBLE
           - CustomLabel: User
             FieldId: field-user-ov1
-          - CustomLabel: Model
-            FieldId: field-model-ov1
-            Visibility: VISIBLE
           - CustomLabel: Plan
             FieldId: field-tier-ov1
             Visibility: VISIBLE
@@ -2219,11 +2217,6 @@ Sheets:
                   ColumnName: user
                   DataSetIdentifier: kiro_user_activity
                 FieldId: field-user-ov1
-            - CategoricalDimensionField:
-                Column:
-                  ColumnName: subscription_model
-                  DataSetIdentifier: kiro_user_activity
-                FieldId: field-model-ov1
             - CategoricalDimensionField:
                 Column:
                   ColumnName: monthly_plan
@@ -2271,7 +2264,7 @@ Sheets:
                 AggregationFunction:
                   SimpleNumericalAggregation: SUM
                 Column:
-                  ColumnName: overage_credits_used_num
+                  ColumnName: monthly_overage_display
                   DataSetIdentifier: kiro_user_activity
                 FieldId: field-overage-ov2
                 FormatConfiguration:
