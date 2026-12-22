@@ -100,6 +100,7 @@ def map(ctx, **kwargs):
      --simple                              Use simple account mapping (legacy mode for backwards compatibility)
      --file PATH                           Path to CSV file for file-based taxonomy dimensions
      --database TEXT                       Source database containing organization_data (skips discovery)
+   --athena-profile TEXT                 AWS profile of the data account (hub-and-spoke)
     """
     ctx.obj.map(**kwargs)
 
@@ -131,9 +132,10 @@ def deploy(ctx, **kwargs):
      --dashboard-id TEXT                   QuickSight dashboard id (cudos, cost_intelligence_dashboard, kpi_dashboard, ta-organizational-view, trends-dashboard etc)
      --athena-database TEXT                Athena database
      --athena-workgroup TEXT               Athena workgroup
+     --athena-profile TEXT                 AWS profile of the account that holds Athena, Glue and S3 data (hub-and-spoke). Requires --quicksight-datasource-id of a DataSource with ConsumerAccountRoleArn. Repeat both on every update
      --glue-data-catalog TEXT              Glue data catalog
      --cur-table-name TEXT                 CUR table name
-     --quicksight-datasource-id TEXT       QuickSight Datasource ARN (if not found one with provided Athena workgroup)
+     --quicksight-datasource-id TEXT       QuickSight Datasource ID (if not found one with provided Athena workgroup)
      --quicksight-datasource-role-arn TEXT IAM Role used for DataSource Creation (if not provided, will use the default QS Role). Must have access to Athena and S3 buckets.
      --allow-buckets                       Comma separated list of buckets names to add to the default Cid QuickSight role
      --quicksight-user TEXT                QuickSight user
@@ -179,6 +181,7 @@ def export(ctx, **kwargs):
         --export-tables (no|yes).    If 'yes' the export will include Tables. Default: no = only Views
         --category TEXT              The dashboards category. Default = Custom
         --output                     A filename (.yaml) If provided an existing file it will be analyzed for default values and overridden 
+      --athena-profile             AWS profile of the data account (hub-and-spoke)
     """
     ctx.obj.export(**kwargs)
 
@@ -204,6 +207,7 @@ def delete(ctx, dashboard_id, **kwargs):
     Command options:
      --dashboard-id TEXT                   QuickSight dashboard id (cudos, cost_intelligence_dashboard, kpi_dashboard, ta-organizational-view, trends-dashboard etc)
      --athena-database TEXT                Athena database
+     --athena-profile TEXT                 AWS profile of the account that holds Athena, Glue and S3 data (hub-and-spoke). Must be passed on every run
      """
     ctx.obj.delete(dashboard_id, **kwargs)
 
@@ -224,6 +228,7 @@ def update(ctx, dashboard_id, force, recursive, **kwargs):
      --rls TEXT                            Desired RLS status (CLEAR|ENABLED|DISABLED) Clear = No RLS configuration.
      --rls-dataset-id TEXT                 ID of RLS Dataset that will be used
      --share-with-account (yes|no)         Grant or revoke dashboard visibility to everyone in the account. Not changed if omitted.
+     --athena-profile TEXT                 AWS profile of the account that holds Athena, Glue and S3 data (hub-and-spoke). Pass it together with --quicksight-datasource-id on every update
 
     """
     ctx.obj.update(dashboard_id, force=force, recursive=recursive, **kwargs)
@@ -308,6 +313,7 @@ def create_cur_proxy(ctx, cur_version, fields, **kwargs):
      --cur-table-name TEXT       CUR table name
      --cur-database TEXT         Athena database of CUR
      --athena-database TEXT      Athena database to create proxy
+   --athena-profile TEXT       AWS profile of the data account (hub-and-spoke)
     """
 
     ctx.obj.create_cur_proxy(cur_version=cur_version, fields=fields, **kwargs)
@@ -400,6 +406,10 @@ def teardown(ctx, **kwargs):
 
     \b
     THIS IS VERY DANGEROUS. DO NOT USE THIS COMMAND.
+
+    \b
+    Command options:
+     --athena-profile TEXT                 AWS profile of the data account (hub-and-spoke)
     """
 
     ctx.obj.teardown(**kwargs)
