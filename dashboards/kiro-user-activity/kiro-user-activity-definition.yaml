@@ -193,8 +193,8 @@ CalculatedFields:
   Expression: ifelse({monthly_pooled_no_limit} = 1, NULL, {monthly_plan_utilization_pct})
   Name: monthly_utilization_display
 - DataSetIdentifier: kiro_user_activity
-  Expression: ifelse({monthly_is_pooled} = 1, NULL, {monthly_overage_credits})
-  Name: monthly_overage_display
+  Expression: ifelse({is_pooled} = 1, NULL, {overage_credits_used_num})
+  Name: overage_display
 - DataSetIdentifier: kiro_user_activity
   Expression: "ifelse(\n  {monthly_is_pooled} = 1, 'POOLING',\n  {monthly_plan_credits} = 10000, 'POWER',\n  {monthly_plan_credits}\
     \ = 5000, 'PRO_MAX',\n  {monthly_plan_credits} = 2000, 'PRO_PLUS',\n  {monthly_plan_credits} = 1000, 'PRO',\n  {monthly_plan_credits}\
@@ -2264,14 +2264,14 @@ Sheets:
                 AggregationFunction:
                   SimpleNumericalAggregation: SUM
                 Column:
-                  ColumnName: monthly_overage_display
+                  ColumnName: overage_display
                   DataSetIdentifier: kiro_user_activity
                 FieldId: field-overage-ov2
                 FormatConfiguration:
                   FormatConfiguration:
                     NumberDisplayFormatConfiguration:
                       DecimalPlacesConfiguration:
-                        DecimalPlaces: 0
+                        DecimalPlaces: 2
         SortConfiguration:
           FieldSortOptions:
           - FieldId: field-user-ov1
@@ -2300,8 +2300,8 @@ Sheets:
             \ / Limit</b> is the tier's monthly credits for an individual subscription, or the per-user cap an administrator\
             \ set for a pooled user; an empty cell means a pooled user with no cap at all, so % of Allowance does not apply.\n  <br/>\n\
             \  &#128200; <b>Recommendation</b> suggests a tier change for an individual subscription and a limit change for\
-            \ a pooled one - there is no tier to move a pooled user to.\n  <br/>\n  &#9888; Overage Credits is always 0 for\
-            \ pooled users: credit pooling has no overages.\n</visual-subtitle>"
+            \ a pooled one - there is no tier to move a pooled user to.\n  <br/>\n  &#9888; <b>Overage Credits</b> is an empty\
+            \ cell for a pooled user: credit pooling has no overages.\n</visual-subtitle>"
         Visibility: VISIBLE
       Title:
         FormatText:
