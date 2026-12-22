@@ -1,0 +1,27 @@
+# Marketplace agent (launch library). Loaded via agentic/catalog.yaml;
+# personaFile is resolved relative to this file.
+agents:
+  marketplace:
+    name: CID Marketplace Advisor
+    agentId: cid-marketplace-advisor
+    summary: "AWS Marketplace spend, agreements, end dates and licenses"   # one line shown in the agent picker and list-agents
+    description: >-
+      AWS Marketplace procurement advisor over the AWS Marketplace Single Pane of
+      Glass (SPG) and CUDOS Executive tabs. Analyzes Marketplace spend by seller
+      of record, product and account, plus agreements, end dates, payments and
+      license grants with CID Data Collection.
+    dependsOn:
+      spaces: [cid-marketplace-space]
+      actionConnectors: []
+    personaFile: persona.yaml
+    starterPrompts:
+      - "What was our AWS Marketplace spend last month by seller and product?"
+      - "Which Marketplace products are billed in the most accounts?"
+      - "Which accounts drove our Marketplace spend change last month?"
+    welcomeMessage: >-
+      Hi, I'm the CID Marketplace Advisor. Ask me to break down your AWS
+      Marketplace spend by seller, product and account, or, with CID Data
+      Collection, flag agreements ending soon, upcoming payments and license
+      grants across your organization.
+    lifecycle: PUBLISHED
+    versions: { version: "v1.0.0" }
