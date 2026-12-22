@@ -74,6 +74,10 @@ CalculatedFields:
   Expression: ifelse({charge_type} = 'FlatRatePlanCoveredUsage' AND {is_pool_line} = 1, {usage_quantity}, 0)
   Name: pool_credits_consumed
 - DataSetIdentifier: kiro_cur_view
+  Expression: ifelse(({charge_type} = 'FlatRatePlanCoveredUsage' OR {charge_type} = 'FlatRateAddonCoveredUsage')
+    AND {is_pool_line} = 1, {usage_quantity}, 0)
+  Name: pool_credits_consumed_total
+- DataSetIdentifier: kiro_cur_view
   Expression: ifelse({is_credit_addon} = 1, {usage_quantity}, 0)
   Name: pool_credits_purchased
 - DataSetIdentifier: kiro_cur_view
@@ -2247,7 +2251,7 @@ Sheets:
                   FormatConfiguration:
                     NumberDisplayFormatConfiguration:
                       DecimalPlacesConfiguration:
-                        DecimalPlaces: 0
+                        DecimalPlaces: 2
             - NumericalMeasureField:
                 AggregationFunction:
                   SimpleNumericalAggregation: MIN
@@ -2716,7 +2720,7 @@ Sheets:
               AggregationFunction:
                 SimpleNumericalAggregation: SUM
               Column:
-                ColumnName: pool_credits_consumed
+                ColumnName: pool_credits_consumed_total
                 DataSetIdentifier: kiro_cur_view
               FieldId: field-ring-used
               FormatConfiguration:
@@ -3837,7 +3841,7 @@ Sheets:
                   FormatConfiguration:
                     NumberDisplayFormatConfiguration:
                       DecimalPlacesConfiguration:
-                        DecimalPlaces: 0
+                        DecimalPlaces: 2
             - NumericalMeasureField:
                 AggregationFunction:
                   SimpleNumericalAggregation: MIN

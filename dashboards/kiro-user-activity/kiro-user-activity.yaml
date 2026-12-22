@@ -443,74 +443,59 @@ views:
               AND "line_item_usage_account_id" = monthly_activity."account_id"
               AND "date_trunc"('month', CAST("line_item_usage_start_date" AS date)) = monthly_activity."activity_month"
           WHERE
-            -- A credit-pool top-up is billed under OCBKiro, not Kiro: product_code and
-            -- product_servicecode both read OCBKiro while product['servicename'] still says
-            -- Kiro. Filtering on 'Kiro' alone silently dropped every credit purchase.
+            -- Add-on credit purchases bill under OCBKiro rather than Kiro.
             "line_item_product_code" IN ('Kiro', 'OCBKiro')
             AND coalesce("line_item_operation", '') <> 'q-developer-snapshot'
-            -- A credit-pool SEAT line carries no resource_id: the seat is a pool-level
-            -- charge and Kiro does not attribute it to a user. Dropping those rows hid
-            -- all pooled licence spend, so they are kept and identified by is_pool_line,
-            -- with a null resource_id meaning "pool level, not attributable to a user".
+            -- A pool seat carries no resource_id: it is a pool-level charge, not a user's.
             AND ("line_item_resource_id" <> '' OR "line_item_usage_type" LIKE '%KiroPooling%')
             AND "line_item_usage_start_date" >= (current_date - INTERVAL '18' MONTH)
           GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18
         ),
         monthly AS (
           SELECT base.*
-            -- Per-pool-month totals. These are DATA that QuickSight cannot derive for itself: a
-            -- month's grant and consumption are aggregates, and a drawdown needs an aggregate OF
-            -- those aggregates, which QuickSight will not nest. The arithmetic stays in the
-            -- dashboard; only these two sums come from SQL.
+            -- Per-pool-month totals: a drawdown needs an aggregate of these aggregates, which
+            -- QuickSight will not nest.
           , "sum"(CASE WHEN "is_pool_line" = 1 AND "charge_type" = 'FlatRateSubscription'
                        THEN "unblended_cost" * 25 ELSE 0E0 END) OVER (
                 PARTITION BY "account_id", "region", "date_trunc"('month', "usage_date")
             ) "pool_month_granted"
-            -- is_pool_line, because one profile can run BOTH models at once: "If the console
-            -- also shows the Subscriptions tab, you can keep managing individual subscriptions
-            -- there, or move selected users to the pool." The partition is the whole
-            -- account+Region+month, so without the pool test any covered-usage row belonging to
-            -- a user who is NOT in the pool would be added to the pool's consumption while
-            -- pool_month_granted counted only pooling seats - inflating the add-on draw and
-            -- understating unused credits. Measured pooled usage carries KiroPooling in the
-            -- usage type, so the test is safe.
+            -- is_pool_line, because a profile can run both buying models at once and the
+            -- partition is the whole account, Region and month.
           , "sum"(CASE WHEN "charge_type" = 'FlatRatePlanCoveredUsage' AND "is_pool_line" = 1
                        THEN "usage_quantity" ELSE 0E0 END) OVER (
                 PARTITION BY "account_id", "region", "date_trunc"('month', "usage_date")
             ) "pool_month_consumed"
+            -- Consumption drawn from an add-on purchase, which Kiro bills under its own charge
+            -- type. Read it; do not infer it from consumption above the grant.
+          , "sum"(CASE WHEN "charge_type" = 'FlatRateAddonCoveredUsage' AND "is_pool_line" = 1
+                       THEN "usage_quantity" ELSE 0E0 END) OVER (
+                PARTITION BY "account_id", "region", "date_trunc"('month', "usage_date")
+            ) "pool_month_addon_consumed"
           , "row_number"() OVER (
                 PARTITION BY "account_id", "region", "date_trunc"('month', "usage_date")
-                -- is_pool_line first so the carrier row is always a pooling row where the month
-                -- has one: an account running BOTH individual subscriptions and a pool would
-                -- otherwise carry these figures on a subscription row, which every pool visual
-                -- filters out.
+                -- Pooling rows first, so the carrier row is a pooling row wherever one exists.
                 ORDER BY "is_pool_line" DESC, "usage_date", "usage_type", "charge_type", "resource_id"
             ) "month_row"
-            -- One row per add-on purchase carries its remaining balance, so a sumOver in the
-            -- dashboard counts each purchase once. Partitioning by is_credit_addon keeps the
-            -- numbering independent of the subscription rows sharing the same expiry day.
+            -- One row per purchase carries its balance, so the dashboard counts each once.
           , CASE WHEN "is_credit_addon" = 1 THEN "row_number"() OVER (
                 PARTITION BY "account_id", "region", "expires_date", "is_credit_addon"
                 ORDER BY "usage_date", "usage_type", "charge_type", "resource_id"
             ) END "addon_row"
           FROM base
         ),
-        -- One row per pool-month. pool_month_granted and pool_month_consumed are already
-        -- constant across a month's rows, so max() over the group just reads the value back.
+        -- One row per pool-month; the windowed totals are constant across a month's rows.
         pool_months AS (
           SELECT
             "account_id"
           , "region"
           , "date_trunc"('month', "usage_date") "pool_month"
           , "max"("greatest"("pool_month_granted" - "pool_month_consumed", 0E0)) "month_unused"
-          , "max"("greatest"("pool_month_consumed" - "pool_month_granted", 0E0)) "month_drawn"
+          , "max"("pool_month_addon_consumed") "month_drawn"
           FROM monthly
           GROUP BY 1, 2, 3
         ),
-        -- Per pool: everything ever drawn from purchased credits, and the unused seat credits of
-        -- the pool's most recent month. A month's seat credits expire with the billing cycle, so
-        -- only the newest month's remainder is still spendable - summing every month in the
-        -- window counted credits Kiro had already expired.
+        -- Per pool: total drawn from purchases, and the newest month's unused seat credits.
+        -- Only the newest month's remain spendable; earlier months lapse with their cycle.
         pool_totals AS (
           SELECT
             "account_id"
@@ -537,13 +522,9 @@ views:
           WHERE "is_credit_addon" = 1
           GROUP BY 1, 2, 3
         ),
-        -- Add-on credits expire 12 months from purchase and Kiro draws the earliest-expiring
-        -- first, so the balance is a FIFO ledger, not purchases minus draws. Walking the
-        -- purchases in expiry order, everything up to the cumulative total is already spent:
-        -- a purchase keeps least(its size, cumulative - drawn), which is 0 once the draws
-        -- have passed it and never negative. Expired purchases contribute nothing.
-        -- CUR does not say which purchase a draw came from, so the allocation is a
-        -- reconstruction of the documented order, not a reading of it.
+        -- Add-on credits expire 12 months from purchase and the earliest-expiring is drawn
+        -- first, so the balance is a FIFO ledger: walking purchases in expiry order, each keeps
+        -- least(its size, cumulative - drawn), and an expired purchase keeps nothing.
         addon_ledger AS (
           SELECT
             p."account_id"
@@ -588,25 +569,20 @@ views:
       , "unblended_cost"
       , "pool_month_granted"
       , "pool_month_consumed"
-        -- Carried on ONE row per pool-month and zero on the rest, the same rule the collector uses
-        -- for credits_used: a SUM() in the dashboard then counts each month once instead of
-        -- multiplying it by the number of charge rows in that month.
+        -- Carried on one row per pool-month, zero on the rest, so a SUM() counts each month once.
       , CASE WHEN "month_row" = 1
-             THEN "greatest"("pool_month_consumed" - "pool_month_granted", 0E0)
+             THEN "pool_month_addon_consumed"
              ELSE 0E0 END "pool_month_purchased_used"
       , CASE WHEN "month_row" = 1
              THEN "greatest"("pool_month_granted" - "pool_month_consumed", 0E0)
              ELSE 0E0 END "pool_month_unused"
-        -- Carried on one row per purchase; the dashboard reads it PRE_FILTER, because a balance
-        -- is a position today rather than something the billing period selects.
+        -- One row per purchase; read PRE_FILTER, since a balance is a position today.
       , CASE WHEN "is_credit_addon" = 1 AND "addon_row" = 1
              THEN COALESCE(al."addon_remaining", 0E0)
              ELSE 0E0 END "addon_remaining"
-        -- Broadcast to every row of the pool so any surviving row carries it, whatever the
-        -- billing period selects.
+        -- Broadcast to every row of the pool so any surviving row carries it.
       , COALESCE(pt."latest_month_unused", 0E0) "pool_latest_month_unused"
-        -- IS NOT DISTINCT FROM, not =: product['region'] is NULL on some rows, and an equality
-        -- join would silently drop exactly those pools instead of reading zero for them.
+        -- IS NOT DISTINCT FROM, not =: product['region'] is NULL on some rows.
       FROM monthly m
       LEFT JOIN addon_ledger al
         ON m."account_id" IS NOT DISTINCT FROM al."account_id"
